@@ -123,13 +123,19 @@ export async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Se
  * @param invoice The Stripe Invoice object.
  */
 export async function handleInvoicePaid(invoice: Stripe.Invoice) {
-  const subscriptionId = typeof invoice.parent?.subscription_details?.subscription === 'string' ? invoice.parent?.subscription_details?.subscription : null;
+  // Support both new API (invoice.parent.subscription_details.subscription) and old API (invoice.subscription)
+  const subscriptionId = typeof invoice.parent?.subscription_details?.subscription === 'string'
+    ? invoice.parent.subscription_details.subscription
+    : typeof (invoice as any).subscription === 'string'
+      ? (invoice as any).subscription
+      : null;
   const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
   const invoiceId = invoice.id;
-  const isSubscriptionUpdateInvoice = invoice.billing_reason === 'subscription_update';
+  const billingReason = invoice.billing_reason ?? (invoice as any).billing_reason;
+  const isSubscriptionUpdateInvoice = billingReason === 'subscription_update';
 
-  if (invoice.status !== 'paid' || !subscriptionId || !customerId || !invoiceId || !invoice.billing_reason?.startsWith('subscription')) {
-    console.warn(`Invoice ${invoiceId ?? 'N/A'} is not a paid subscription invoice or missing essential IDs. Status: ${invoice.status}, Subscription: ${subscriptionId}, Customer: ${customerId}, Billing Reason: ${invoice.billing_reason}. Skipping.`);
+  if (invoice.status !== 'paid' || !subscriptionId || !customerId || !invoiceId || !billingReason?.startsWith('subscription')) {
+    console.warn(`Invoice ${invoiceId ?? 'N/A'} is not a paid subscription invoice or missing essential IDs. Status: ${invoice.status}, Subscription: ${subscriptionId}, Customer: ${customerId}, Billing Reason: ${billingReason}. Skipping.`);
     return;
   }
 
@@ -193,7 +199,7 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice) {
   const invoiceData = await stripe.invoices.retrieve(invoice.id as string, { expand: ['payments'] });
   const paymentIntentId = invoiceData.payments?.data[0]?.payment.payment_intent as string | null;
 
-  const orderType = invoice.billing_reason === 'subscription_create' ? ORDER_TYPES.SUBSCRIPTION_INITIAL : ORDER_TYPES.SUBSCRIPTION_RENEWAL;
+  const orderType = billingReason === 'subscription_create' ? ORDER_TYPES.SUBSCRIPTION_INITIAL : ORDER_TYPES.SUBSCRIPTION_RENEWAL;
   const orderData: InferInsertModel<typeof ordersSchema> = {
     userId,
     provider: 'stripe',
@@ -215,7 +221,7 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice) {
       stripeInvoiceId: invoice.id,
       stripeSubscriptionId: subscriptionId,
       stripeCustomerId: customerId,
-      billingReason: invoice.billing_reason,
+      billingReason: billingReason,
       ...(invoice.metadata || {}),
     }
   };
@@ -316,7 +322,12 @@ export async function handleSubscriptionUpdate(
  * @param invoice The Stripe Invoice object.
  */
 export async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
-  const subscriptionId = typeof invoice.parent?.subscription_details?.subscription === 'string' ? invoice.parent?.subscription_details?.subscription : null;
+  // Support both new API (invoice.parent.subscription_details.subscription) and old API (invoice.subscription)
+  const subscriptionId = typeof invoice.parent?.subscription_details?.subscription === 'string'
+    ? invoice.parent.subscription_details.subscription
+    : typeof (invoice as any).subscription === 'string'
+      ? (invoice as any).subscription
+      : null;
   const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
   const invoiceId = invoice.id;
 
