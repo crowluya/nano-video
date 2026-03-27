@@ -498,6 +498,49 @@ Recommended fields:
 | 2026-03-15 | Skipped | sprout24.com | https://sprout24.com/ | Connection timeout |
 | 2026-03-15 | Skipped | gptdemo.net | https://gptdemo.net/ | Connection timeout |
 
+## Blog Comment Backlinks - 2026-03-27
+
+| Date | Status | Site | URL | Notes |
+| --- | --- | --- | --- | --- |
+| 2026-03-27 | Submitted | madrimasd.org | https://www.madrimasd.org/blogs/matematicas/2024/02/11/150483 | Comment posted with backlink - Spanish math blog |
+| 2026-03-27 | Submitted | pixel77.com | https://pixel77.com/typography-rules-technique/ | Comment posted with backlink - Typography design blog |
+| 2026-03-27 | Submitted | bakerella.com | https://www.bakerella.com/sweets-for-the-season/ | Comment posted with backlink - Christmas treats blog |
+| 2026-03-27 | Submitted | blogs.deusto.es | https://blogs.deusto.es/innovandis/llegando-al-nivel-pro-con-lxs-20g-en-innovandis/ | Comment posted with backlink - Spanish innovation blog |
+| 2026-03-27 | Skipped | blogs.uww.edu | https://blogs.uww.edu/artofmakai/2021/03/23/hyper-light-drifter-the-game-that-taught-me-how-to-play-video-games/ | Requires login to comment |
+| 2026-03-27 | Submitted | blogg.ng.se | https://blogg.ng.se/michael-gill/2016/01/jag-och-dottern-oppnar-star-wars-lador | Comment posted with backlink - Swedish gaming blog |
+| 2026-03-27 | Submitted | beautythroughimperfection.com | https://www.beautythroughimperfection.com/reindeer-donuts/ | Comment posted with backlink - Christmas recipe blog |
+| 2026-03-27 | Submitted | holdtoreset.com | https://holdtoreset.com/where-is-the-shipwreck-today-in-gta-online/ | Comment posted with backlink - GTA Online gaming guide |
+| 2026-03-27 | Skipped | greenerideal.com | https://greenerideal.com/wellness/disconnect-to-reconnect-connecting-with-nature-in-the-digital-age | Jetpack iframe comment system failed to load |
+| 2026-03-27 | Submitted | browneyedbaker.com | https://www.browneyedbaker.com/how-to-make-pate-a-choux-fill-eclairs-and-cream-puffs/ | Comment posted with backlink - Baking recipe blog |
+| 2026-03-27 | Skipped | completelydelicious.com | https://www.completelydelicious.com/tips/make-brownies-shiny-crackly-crust/ | Comments closed |
+| 2026-03-27 | Submitted | learnalanguage.com | https://www.learnalanguage.com/blog/italian-greetings-how-are-you-in-italian/ | Comment posted with backlink - Language learning blog |
+| 2026-03-27 | Submitted | feettothefire.blogs.wesleyan.edu | https://feettothefire.blogs.wesleyan.edu/2009/02/26/main-street-marketplace/comment-page-2/ | Comment posted with backlink - Wesleyan University blog |
+| 2026-03-27 | Skipped | soccernet.ng | https://soccernet.ng/2024/03/were-looking-forward-to-it-atalantas-lookman-pumped-ahead-of-nigerias-jollof-derby-against-ghana.html | Cloudflare security verification blocked submission |
+| 2026-03-27 | Submitted | mummyfever.co.uk | https://mummyfever.co.uk/the-best-youtube-home-workouts/ | Comment posted with backlink - Fitness/parenting blog |
+| 2026-03-27 | Submitted | happyhealthymama.com | https://happyhealthymama.com/air-fryer-apples-healthy.html | Comment posted with backlink - Healthy recipe blog |
+| 2026-03-27 | Skipped | stylishpetite.com | https://stylishpetite.com/2023/07/high-tea-at-langham-hotel-pasadena.html | Comment marked as spam and deleted |
+| 2026-03-27 | Submitted | kt.rim.or.jp | http://www.kt.rim.or.jp/~youie/cgi-bin/nanmeri/nanmeri.cgi?mode=comment&no=224 | Comment posted with backlink - Japanese fashion blog |
+| 2026-03-27 | Submitted | blog.bmtmicro.com | https://blog.bmtmicro.com/4449-2/ | Comment posted with backlink - Business marketing blog |
+| 2026-03-27 | Submitted | mae.gov.bi | https://www.mae.gov.bi/en/vacancy-announcement/ | Comment posted with backlink - Government vacancy page |
+| 2026-03-27 | Submitted | chayagrossberg.com | https://chayagrossberg.com/diagnosis-versus-you/ | Comment posted with backlink - Mental health blog |
+| 2026-03-27 | Submitted | proofreadanywhere.com | https://proofreadanywhere.com/get-paid-to-proofread/ | Comment posted with backlink - Freelance proofreading blog |
+| 2026-03-27 | Submitted | lilistravelplans.com | https://www.lilistravelplans.com/chemka-hot-springs-moshi-tanzania/ | Comment posted with backlink - Travel blog Tanzania |
+| 2026-03-27 | Submitted | dinnerwithjulie.com | https://www.dinnerwithjulie.com/2017/12/05/nigels-fruitcake/ | Comment posted with backlink - Recipe blog |
+| 2026-03-27 | Submitted | capturebilling.com | https://capturebilling.com/new-quality-aca-reporting-standards/ | Comment posted with backlink - Medical billing blog |
+| 2026-03-27 | Submitted | premierchess.com | https://premierchess.com/uncategorized/is-chess-a-sport-an-introduction-of-chess-in-and-within-the-sports-world | Comment posted with backlink - Chess education blog |
+| 2026-03-27 | Submitted | diythrill.com | https://diythrill.com/2018/09/23/orange-citrus-poo-pourri-recipe/ | Comment posted with backlink - DIY recipe blog |
+| 2026-03-27 | Skipped | blogs.ucl.ac.uk | https://blogs.ucl.ac.uk/brits/2014/06/01/sales-growth-curves/ | Anti-spam CAPTCHA required |
+| 2026-03-27 | Submitted | godchild.keenspot.com | http://godchild.keenspot.com/comic/chapter-3-page-05/ | Comment posted with backlink - Comic blog |
+| 2026-03-27 | Submitted | blogg.ng.se | https://blogg.ng.se/paparazzibloggen/2021/03/exklusiv-forhandslyssning-av-david-bowies-dotters-nya-musik | Comment posted with backlink - Swedish entertainment blog |
+| 2026-03-27 | Submitted | programas.cooperativa.cl | http://programas.cooperativa.cl/enaccion/2010/09/10/los-reportes-de-sustentabilidad/ | Comment posted with backlink - Chilean sustainability blog |
+| 2026-03-27 | Skipped | sites.williams.edu | https://sites.williams.edu/srd4/methods-exercises/methods-exercise-6/ | Cloudflare security verification |
+| 2026-03-27 | Submitted | blog.myesr.org | https://blog.myesr.org/espanol/los-casos-de-dr-pepe-caso-de-torax-12/ | Comment posted with backlink - Medical radiology blog |
+| 2026-03-27 | Skipped | simonsaysstampblog.com | https://www.simonsaysstampblog.com/blog/amore-laurafadora-3/comment-page-1/ | Cloudflare security verification |
+| 2026-03-27 | Submitted | preview.amplethemes.com | https://preview.amplethemes.com/blog-vlog-pro/2018/12/14/lovely-cat/ | Comment posted with backlink - Blog theme demo |
+| 2026-03-27 | Submitted | arlindovsky.net | https://www.arlindovsky.net/2022/06/calendarizacao-da-mobilidade-por-doenca | Comment posted with backlink - Portuguese education blog |
+| 2026-03-15 | Skipped | sprout24.com | https://sprout24.com/ | Connection timeout |
+| 2026-03-15 | Skipped | gptdemo.net | https://gptdemo.net/ | Connection timeout |
+
 ## Blog Comment Backlinks Attempted - 2026-03-13
 
 | Date | Status | URL | Notes |
