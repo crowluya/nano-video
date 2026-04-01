@@ -1,0 +1,55 @@
+# Nano Banana Video
+
+> Nano Banana Video is a multilingual AI video generation website focused on Nano Banana workflows. It helps users create videos from text prompts or source images, compare model/cost tradeoffs, and move from prompt drafting to final generation.
+
+Primary domain: https://nanobananavideo.net
+
+Important notes:
+- Public marketing and SEO pages are accessible without login.
+- Actual generation tools require sign-in and available credits.
+- Localized routes use the same paths with locale prefixes (for example `/zh/...`, `/ja/...`, `/es/...`).
+- Internal dashboard and API endpoints are not part of the public content surface.
+
+## Core Product Pages
+
+- [Home](https://nanobananavideo.net/): Main product entry for Nano Banana video workflows.
+- [Nano Banana Main Landing](https://nanobananavideo.net/nanabananvideo): Canonical landing page with FAQ and product overview.
+- [Video Generation Tool](https://nanobananavideo.net/video-generation): Main video generation UI (login required to generate).
+- [Prompt Generator](https://nanobananavideo.net/prompt-generator): Prompt drafting and refinement tool.
+
+## SEO Workflow Pages
+
+- [Nano Banana Video Generator](https://nanobananavideo.net/nano-banana-video-generator): Broad-intent hub for Nano Banana video creation.
+- [Nano Banana Image to Video](https://nanobananavideo.net/nano-banana-image-to-video): Image-led workflow guidance.
+- [Nano Banana Text to Video](https://nanobananavideo.net/nano-banana-text-to-video): Prompt-led workflow guidance.
+- [Nano Banana Video Free](https://nanobananavideo.net/nano-banana-video-free): Free-access and trial-entry explanation.
+- [Nano Banana Video Prompts](https://nanobananavideo.net/nano-banana-video-prompts): Prompt frameworks and examples.
+- [Nano Banana Video Pricing and Limits](https://nanobananavideo.net/nano-banana-video-pricing-limits): Credits, settings, length, and quality constraints.
+
+## Guides
+
+- [How to Make Videos With Nano Banana](https://nanobananavideo.net/guides/how-to-make-videos-with-nano-banana): End-to-end beginner workflow.
+- [Best Nano Banana Video Prompts](https://nanobananavideo.net/guides/best-nano-banana-video-prompts): Practical prompt patterns and rewrite strategies.
+- [Nano Banana Video Settings and Limits](https://nanobananavideo.net/guides/nano-banana-video-settings-and-limits): Settings and limit decisions before paid runs.
+
+## Blog and Company
+
+- [Blog](https://nanobananavideo.net/blog): Product updates, examples, and supporting educational content.
+- [About](https://nanobananavideo.net/about): Product/company overview page.
+
+## Policies and Trust
+
+- [Privacy Policy](https://nanobananavideo.net/privacy-policy): Data handling and privacy terms.
+- [Terms of Service](https://nanobananavideo.net/terms-of-service): Usage terms and legal conditions.
+- [Refund Policy](https://nanobananavideo.net/refund-policy): Billing and refund policy.
+
+## Discovery and Indexing
+
+- [Sitemap](https://nanobananavideo.net/sitemap.xml): Full indexable page list.
+- [Robots](https://nanobananavideo.net/robots.txt): Crawl allowances and restrictions.
+
+## Optional
+
+- [AI Demo](https://nanobananavideo.net/ai-demo): Demonstration page, secondary to the main product flow.
+- [Login](https://nanobananavideo.net/login): Authentication entry point.
+- [Payment Success](https://nanobananavideo.net/payment/success): Post-checkout status page.
