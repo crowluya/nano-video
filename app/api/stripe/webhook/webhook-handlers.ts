@@ -82,16 +82,11 @@ export async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Se
       }
     };
 
-    const { order: insertedOrder, existed } = await createOrderWithIdempotency(
+    const { order: insertedOrder } = await createOrderWithIdempotency(
       'stripe',
       orderData,
       paymentIntentId
     );
-
-
-    if (existed) {
-      return;
-    }
 
     if (!insertedOrder) {
       console.error('Error inserting one-time purchase order');
@@ -226,13 +221,15 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice) {
     }
   };
 
-  const { order: insertedOrder, existed } = await createOrderWithIdempotency(
+  const { order: insertedOrder } = await createOrderWithIdempotency(
     'stripe',
     orderData,
     invoiceId
   );
 
-  if (!existed && insertedOrder && planId && userId && subscription && !isSubscriptionUpdateInvoice) {
+  if (!insertedOrder) throw new Error(`Could not resolve invoice order ${invoiceId}`);
+
+  if (insertedOrder && planId && userId && subscription && !isSubscriptionUpdateInvoice) {
     const orderId = insertedOrder.id;
     try {
       const currentPeriodStart = subscription.items.data[0].current_period_start * 1000;
@@ -243,7 +240,7 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice) {
       throw error;
     }
   } else if (!isSubscriptionUpdateInvoice && !planId) {
-    console.warn(`Cannot grant subscription credits for invoice ${invoiceId} because planId (${planId}) or userId (${userId}) is unknown.`);
+    throw new Error(`Cannot grant subscription credits for invoice ${invoiceId}: missing plan.`);
   }
 
   try {

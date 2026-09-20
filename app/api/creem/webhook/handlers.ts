@@ -29,6 +29,7 @@ import {
   updateOrderStatusAfterRefund,
 } from '@/lib/payments/webhook-helpers';
 import { eq, InferInsertModel } from 'drizzle-orm';
+import { normalizePeriodStart } from '@/lib/payments/period-start';
 
 export async function handleCreemPaymentSucceeded(
   payload: CreemCheckoutCompletedEvent
@@ -79,15 +80,11 @@ export async function handleCreemPaymentSucceeded(
     },
   };
 
-  const { order: insertedOrder, existed } = await createOrderWithIdempotency(
+  const { order: insertedOrder } = await createOrderWithIdempotency(
     'creem',
     orderData,
     order.id
   );
-
-  if (existed) {
-    return;
-  }
 
   if (!insertedOrder) {
     throw new Error('Failed to insert Creem payment order');
@@ -163,15 +160,11 @@ export async function handleCreemInvoicePaid(
     },
   };
 
-  const { order: insertedOrder, existed } = await createOrderWithIdempotency(
+  const { order: insertedOrder } = await createOrderWithIdempotency(
     'creem',
     orderData,
     orderId
   );
-
-  if (existed) {
-    return;
-  }
 
   if (!insertedOrder) {
     console.warn(
@@ -189,7 +182,7 @@ export async function handleCreemInvoicePaid(
       userId,
       planId,
       insertedOrder.id,
-      lastTransaction.period_start
+      normalizePeriodStart(lastTransaction.period_start, subscription.current_period_start_date)
     );
     // --- End: [custom] Upgrade the user's benefits ---
   } catch (error) {

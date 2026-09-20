@@ -30,6 +30,7 @@ import type {
   Order,
 } from '@/lib/payments/types';
 import { eq, sql } from 'drizzle-orm';
+import { canGrantOrderCredits } from './credit-grant-guard';
 
 // ============================================================================
 // One-Time Credit Operations
@@ -83,6 +84,7 @@ export async function upgradeOneTimeCredits(userId: string, planId: string, orde
       attempts++;
       try {
         await db.transaction(async (tx) => {
+          if (!await canGrantOrderCredits(tx, orderId, userId, planId, 'one_time_purchase')) return;
           const updatedUsage = await tx
             .insert(usageSchema)
             .values({
@@ -290,6 +292,7 @@ export async function upgradeSubscriptionCredits(userId: string, planId: string,
         attempts++;
         try {
           await db.transaction(async (tx) => {
+            if (!await canGrantOrderCredits(tx, orderId, userId, planId, 'subscription_grant')) return;
             const monthlyDetails = {
               monthlyAllocationDetails: {
                 monthlyCredits: creditsToGrant,
@@ -357,6 +360,7 @@ export async function upgradeSubscriptionCredits(userId: string, planId: string,
         attempts++;
         try {
           await db.transaction(async (tx) => {
+            if (!await canGrantOrderCredits(tx, orderId, userId, planId, 'subscription_grant')) return;
             const startDate = new Date(currentPeriodStart); // currentPeriodStart is a 13 digits timestamp
             const nextCreditDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, startDate.getDate());
 

@@ -72,8 +72,22 @@ export async function createOrderWithIdempotency(
   orderData: OrderInsertData,
   idempotencyKey: string
 ): Promise<CreateOrderResult> {
-  // Idempotency check
-  const existingOrder = await db
+  const [insertedOrder] = await db
+    .insert(ordersSchema)
+    .values(orderData)
+    .onConflictDoNothing({
+      target: [ordersSchema.provider, ordersSchema.providerOrderId],
+    })
+    .returning({ id: ordersSchema.id });
+
+  if (insertedOrder) {
+    return {
+      order: insertedOrder,
+      existed: false,
+    };
+  }
+
+  const [existingOrder] = await db
     .select({ id: ordersSchema.id })
     .from(ordersSchema)
     .where(
@@ -84,22 +98,9 @@ export async function createOrderWithIdempotency(
     )
     .limit(1);
 
-  if (existingOrder.length > 0) {
-    return {
-      order: existingOrder[0],
-      existed: true,
-    };
-  }
-
-  // Create new order
-  const [insertedOrder] = await db
-    .insert(ordersSchema)
-    .values(orderData)
-    .returning({ id: ordersSchema.id });
-
   return {
-    order: insertedOrder || null,
-    existed: false,
+    order: existingOrder ?? null,
+    existed: true,
   };
 }
 

@@ -13,6 +13,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test:credits": "tsx --test tests/yearly-allocation.test.ts tests/credit-grant-guard.test.ts tests/payment-credit-recovery.test.mjs",
     "analyze": "ANALYZE=true next build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

@@ -3,8 +3,10 @@
 import { actionResponse, ActionResult } from '@/lib/action-response';
 import { getSession } from '@/lib/auth/server';
 import { db } from '@/lib/db';
-import { creditLogs as creditLogsSchema, subscriptions as subscriptionsSchema, usage as usageSchema } from '@/lib/db/schema';
+import { subscriptions as subscriptionsSchema, usage as usageSchema } from '@/lib/db/schema';
 import { desc, eq } from 'drizzle-orm';
+import { recoverYearlySubscriptionCredits } from '@/lib/payments/yearly-credit-recovery';
+import { readBalanceObject, readYearlyDetails, type YearlyAllocationDetails } from '@/lib/payments/yearly-allocation';
 
 export interface UserBenefits {
   activePlanId: string | null;
@@ -20,7 +22,7 @@ export interface UserBenefits {
 interface UsageData {
   subscriptionCreditsBalance: number | null;
   oneTimeCreditsBalance: number | null;
-  balanceJsonb: any;
+  balanceJsonb: unknown;
 }
 
 interface SubscriptionData {
@@ -42,7 +44,7 @@ const defaultUserBenefits: UserBenefits = {
 function createUserBenefitsFromData(
   usageData: UsageData | null,
   subscription: SubscriptionData | null,
-  currentYearlyDetails: any | null = null
+  currentYearlyDetails: YearlyAllocationDetails | null = null
 ): UserBenefits {
   const subCredits = (usageData?.subscriptionCreditsBalance ?? 0) as number;
   const oneTimeCredits = (usageData?.oneTimeCreditsBalance ?? 0) as number;
@@ -121,38 +123,21 @@ export async function getUserBenefits(userId: string): Promise<UserBenefits> {
       .from(usageSchema)
       .where(eq(usageSchema.userId, userId));
 
-    const usageData = result.length > 0 ? result[0] : null;
-
-    let finalUsageData: UsageData | null = usageData as UsageData | null;
-
-    // ------------------------------------------
-    // User with no usage data, it means he/she is a new user
-    // ------------------------------------------
-    // if (!usageData) {
-    //   console.log(`New user(${userId}) with no usage data - may grant benefits if needed.`);
-    //   finalUsageData = someFunctionToGrantBenefits(userId);
-    // }
-
-    // ------------------------------------------
-    // Handle user subscription data (subscriptions table) and benefits data (usage table)
-    // ------------------------------------------
-    if (finalUsageData) {
-      // Process yearly subscription catch-up logic
-      finalUsageData = await processYearlySubscriptionCatchUp(userId) ?? finalUsageData;
-
-      const subscription = await fetchSubscriptionData(userId);
-      const currentYearlyDetails = (finalUsageData.balanceJsonb as any)?.yearlyAllocationDetails;
-
-      return createUserBenefitsFromData(
-        finalUsageData,
-        subscription,
-        currentYearlyDetails
-      );
-    } else {
-      const subscription = await fetchSubscriptionData(userId);
-
-      return createUserBenefitsFromData(null, subscription);
+    let finalUsageData: UsageData | null = result[0] ?? null;
+    try {
+      finalUsageData = await recoverYearlySubscriptionCredits(userId) ?? finalUsageData;
+    } catch (error) {
+      // Preserve the actual balance during a transient recovery failure; retry on the next read.
+      console.error('Yearly credit recovery failed for user', userId, error);
     }
+    const subscription = await fetchSubscriptionData(userId);
+    let currentYearlyDetails: YearlyAllocationDetails | null = null;
+    try {
+      currentYearlyDetails = readYearlyDetails(readBalanceObject(finalUsageData?.balanceJsonb).yearlyAllocationDetails);
+    } catch (error) {
+      console.error('Invalid credit allocation metadata for user', userId, error);
+    }
+    return createUserBenefitsFromData(finalUsageData, subscription, currentYearlyDetails);
   } catch (error) {
     console.error(`Unexpected error in getUserBenefits for user ${userId}:`, error);
     return defaultUserBenefits;
@@ -171,114 +156,10 @@ export async function getClientUserBenefits(): Promise<ActionResult<UserBenefits
   try {
     const benefits = await getUserBenefits(user.id);
     return actionResponse.success(benefits);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching user benefits for client:", error);
     return actionResponse.error(
-      error.message || "Failed to fetch user benefits."
+      error instanceof Error ? error.message : "Failed to fetch user benefits."
     );
   }
-}
-
-/**
- * Processes yearly subscription catch-up logic to allocate monthly credits
- * that may have been missed. This function handles the allocation of credits
- * for past months in a yearly subscription plan.
- *
- * @param userId The UUID of the user.
- * @returns A promise resolving to the updated UsageData or null if no usage data exists.
- */
-async function processYearlySubscriptionCatchUp(
-  userId: string
-): Promise<UsageData | null> {
-  let finalUsageData: UsageData | null = null;
-  let shouldContinue = true;
-
-  while (shouldContinue) {
-    shouldContinue = await db.transaction(async (tx) => {
-      const usageResults = await tx
-        .select()
-        .from(usageSchema)
-        .where(eq(usageSchema.userId, userId))
-        .for('update');
-      const usage = usageResults[0];
-
-      if (!usage) {
-        return false;
-      }
-
-      finalUsageData = usage as UsageData;
-      const yearlyDetails = (usage.balanceJsonb as any)?.yearlyAllocationDetails;
-
-      if (
-        !yearlyDetails ||
-        (yearlyDetails.remainingMonths || 0) <= 0 ||
-        !yearlyDetails.nextCreditDate ||
-        new Date() < new Date(yearlyDetails.nextCreditDate)
-      ) {
-        return false;
-      }
-
-      const yearMonthToAllocate = new Date(yearlyDetails.nextCreditDate)
-        .toISOString()
-        .slice(0, 7);
-
-      if (yearlyDetails.lastAllocatedMonth === yearMonthToAllocate) {
-        return false;
-      }
-
-      const allocationDate = new Date(yearlyDetails.nextCreditDate);
-      const creditsToAllocate = yearlyDetails.monthlyCredits;
-
-      const newRemainingMonths = yearlyDetails.remainingMonths - 1;
-      const nextCreditDate = new Date(yearlyDetails.nextCreditDate);
-      nextCreditDate.setMonth(nextCreditDate.getMonth() + 1);
-
-      const newYearlyDetails = {
-        ...yearlyDetails,
-        remainingMonths: newRemainingMonths,
-        nextCreditDate: nextCreditDate.toISOString(),
-        lastAllocatedMonth: yearMonthToAllocate,
-      };
-
-      const newBalanceJsonb = {
-        ...(usage.balanceJsonb as any),
-        yearlyAllocationDetails: newYearlyDetails,
-      };
-
-      const newSubscriptionBalance = creditsToAllocate;
-
-      const updatedUsage = await tx
-        .update(usageSchema)
-        .set({
-          subscriptionCreditsBalance: newSubscriptionBalance,
-          balanceJsonb: newBalanceJsonb,
-        })
-        .where(eq(usageSchema.userId, userId))
-        .returning({
-          oneTimeBalanceAfter: usageSchema.oneTimeCreditsBalance,
-          subscriptionBalanceAfter: usageSchema.subscriptionCreditsBalance,
-        });
-
-      const balances = updatedUsage[0];
-      if (balances) {
-        const relatedOrderId: string | null =
-          yearlyDetails.relatedOrderId || null;
-
-        await tx.insert(creditLogsSchema).values({
-          userId: userId,
-          amount: creditsToAllocate,
-          oneTimeBalanceAfter: balances.oneTimeBalanceAfter,
-          subscriptionBalanceAfter: balances.subscriptionBalanceAfter,
-          type: 'subscription_grant',
-          notes: `Yearly subscription monthly credits allocated`,
-          relatedOrderId: relatedOrderId,
-          createdAt: allocationDate, // use the date of the month to allocate the credits
-        });
-      }
-
-      return newRemainingMonths > 0;
-    });
-  }
-
-  return finalUsageData;
 }
