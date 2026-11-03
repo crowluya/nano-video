@@ -1,13 +1,12 @@
 import { sendEmail } from "@/actions/resend";
 import { siteConfig } from "@/config/site";
-import MagicLinkEmail from '@/emails/magic-link-email';
 import { UserWelcomeEmail } from "@/emails/user-welcome";
 import { db } from "@/lib/db";
 import { account, creditLogs, session, usage, user, verification } from "@/lib/db/schema";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { admin, anonymous, captcha, lastLoginMethod, magicLink, oneTap } from "better-auth/plugins";
+import { admin, captcha, lastLoginMethod, oneTap } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 
@@ -17,6 +16,20 @@ export const auth = betterAuth({
   appName: siteConfig.name,
   baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || process.env.NEXT_PUBLIC_SITE_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  // Keep retired sign-in methods inaccessible even if a plugin is reintroduced.
+  disabledPaths: [
+    "/sign-in/anonymous",
+    "/sign-up/email",
+    "/sign-in/email",
+    "/sign-in/magic-link",
+    "/magic-link/verify",
+    "/email-otp/send-verification-otp",
+    "/email-otp/check-verification-otp",
+    "/email-otp/verify-email",
+    "/sign-in/email-otp",
+    "/forget-password/email-otp",
+    "/email-otp/reset-password",
+  ],
   session: {
     cookieCache: {
       enabled: true,
@@ -29,10 +42,19 @@ export const auth = betterAuth({
   account: {
     accountLinking: {
       enabled: true,
-      trustedProviders: ['google', 'github'],
+      trustedProviders: ['google'],
     },
   },
   user: {
+    // Preserve the stored flag so previously issued anonymous sessions can be rejected.
+    additionalFields: {
+      isAnonymous: {
+        type: "boolean",
+        required: false,
+        input: false,
+        defaultValue: false,
+      },
+    },
     deleteUser: {
       enabled: true,
     },
@@ -52,10 +74,6 @@ export const auth = betterAuth({
     }
   },
   socialProviders: {
-    github: {
-      clientId: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID!,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
-    },
     google: {
       clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
@@ -65,6 +83,9 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (createdUser) => {
+          // Never grant welcome credits or send emails for anonymous sign-ups.
+          if (createdUser.isAnonymous) return;
+
           try {
             await db.transaction(async (tx) => {
               const insertedUsage = await tx
@@ -143,22 +164,8 @@ export const auth = betterAuth({
       provider: "cloudflare-turnstile",
       secretKey: process.env.TURNSTILE_SECRET_KEY!,
     }),
-    magicLink({
-      sendMagicLink: async ({ email, url, token }) => {
-        await sendEmail({
-          email,
-          subject: `Sign in to ${siteConfig.name}`,
-          react: MagicLinkEmail,
-          reactProps: {
-            url
-          }
-        })
-      },
-      expiresIn: 60 * 5,
-    }),
     lastLoginMethod(),
     admin(),
-    anonymous(),
     nextCookies() // make sure this is the last plugin in the array
   ]
 });

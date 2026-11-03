@@ -9,6 +9,7 @@ import { redirect } from 'next/navigation';
 
 export const getSession = async () => {
   const session = await auth.api.getSession({ headers: await headers() });
+  if (session?.user.isAnonymous) return null;
   return session;
 };
 
