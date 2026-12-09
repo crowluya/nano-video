@@ -31,6 +31,8 @@ export function GenerationTypeSelector({
         </Label>
         <div className="flex gap-2">
           <button
+            type="button"
+            aria-pressed={generationType === "text-to-video"}
             onClick={() => onGenerationTypeChange("text-to-video")}
             className={cn(
               "flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all",
@@ -42,6 +44,8 @@ export function GenerationTypeSelector({
             {t("textToVideo")}
           </button>
           <button
+            type="button"
+            aria-pressed={generationType === "image-to-video"}
             onClick={() => onGenerationTypeChange("image-to-video")}
             className={cn(
               "flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all",
@@ -63,6 +67,8 @@ export function GenerationTypeSelector({
           </Label>
           <div className="flex gap-1">
             <button
+              type="button"
+              aria-pressed={imageToVideoMode === "single"}
               onClick={() => onImageToVideoModeChange("single")}
               className={cn(
                 "flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all",
@@ -74,6 +80,8 @@ export function GenerationTypeSelector({
               {t("singleImage")}
             </button>
             <button
+              type="button"
+              aria-pressed={imageToVideoMode === "startEnd"}
               onClick={() => onImageToVideoModeChange("startEnd")}
               className={cn(
                 "flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all",
@@ -85,6 +93,8 @@ export function GenerationTypeSelector({
               {t("startEnd")}
             </button>
             <button
+              type="button"
+              aria-pressed={imageToVideoMode === "reference"}
               onClick={() => onImageToVideoModeChange("reference")}
               className={cn(
                 "flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all",

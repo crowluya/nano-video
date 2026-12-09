@@ -23,6 +23,9 @@ interface PricingCardDisplayProps {
   localizedPlan: PricingPlanTranslation;
 }
 
+const legacyCreditQuota = /^[\d.,\s]+credits?(?:\s*(?:\/|per\s+)\s*(?:month|year))?$/i;
+const legacyVideoClaims = /^(?:Sora 2 Video|(?:720p\s*&\s*)?1080p Output|4K Output)$/i;
+
 export function PricingCardDisplay({
   id,
   plan,
@@ -80,7 +83,12 @@ export function PricingCardDisplay({
   };
 
   const creditsDisplay = getCreditsDisplay();
-  
+  // Benefits drive credit grants. Older plans also store credit amounts and video claims as marketing text.
+  const visibleFeatures = (Array.isArray(features) ? (features as PricingPlanFeature[]) : []).filter((feature) => {
+    if (typeof feature?.description !== "string") return false;
+    const text = feature.description.trim();
+    return !(creditsDisplay && legacyCreditQuota.test(text)) && !legacyVideoClaims.test(text);
+  });
 
   return (
     <div
@@ -157,7 +165,7 @@ export function PricingCardDisplay({
         </div>
       )}
       <ul className="space-y-3 mb-6">
-        {(features as PricingPlanFeature[])?.map(
+        {visibleFeatures.map(
           (
             feature: { description: string; included: boolean; bold?: boolean },
             index: number

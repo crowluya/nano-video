@@ -9,7 +9,8 @@ import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { taskCreditMappings } from "@/lib/db/schema";
 import { getKieClient, KieUpstreamError } from "@/lib/kie";
-import { calculateVideoCredits, checkKieCredits, deductKieCredits, refundKieCredits } from "@/lib/kie/credits";
+import { calculateVideoCredits } from "@/config/credits";
+import { checkKieCredits, deductKieCredits, refundKieCredits } from "@/lib/kie/credits";
 import { z } from 'zod';
 
 type FailureReason =

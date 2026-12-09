@@ -15,7 +15,8 @@ import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { taskCreditMappings } from "@/lib/db/schema";
 import { getKieClient } from "@/lib/kie";
-import { calculateVideoCredits, deductKieCredits, refundKieCredits } from "@/lib/kie/credits";
+import { calculateVideoCredits } from "@/config/credits";
+import { deductKieCredits, refundKieCredits } from "@/lib/kie/credits";
 import { z } from "zod";
 
 const inputSchema = z.object({

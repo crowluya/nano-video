@@ -2,13 +2,11 @@
   "Hero": {
     "badge": {
       "label": "NIEUW",
-      "text": "Gratis AI Video Generator - Geen Watermerk",
-      "href": "#video-Generator"
+      "text": "{welcomeCredits, number} welkomstcredits"
     },
-    "title": "Nano Banana to Video - AI Video Generator met Sora 2 en Veo 3.1",
-    "description": "Converteer Nano Banana afbeeldingen direct naar professionele video's. Ondersteunt Sora 2 en Veo 3.1 Fast. Gratis proefperiode, geen watermerk. Perfect voor UGC-advertenties en e-commerce.",
+    "title": "Nano Banana to Video - AI Video Generator",
+    "description": "Animeer een productfoto, portret of Nano Banana-afbeelding met Veo 3.1 Fast.",
     "getStarted": "Begin Met Maken",
-    "getStartedLink": "#video-Generator",
     "viewGallery": "Bekijk Galerij",
     "sellingPoints": {
       "noCreditCard": "Geen creditcard",
@@ -34,7 +32,7 @@
           },
           {
             "title": "Hoge Kwaliteit Output",
-            "description": "Genereer 1080p video's met professionele kwaliteit, perfect voor commercieel gebruik."
+            "description": "Download video’s van 8 seconden als MP4 in 720p."
           },
           {
             "title": "Snelle Generatie",
@@ -43,27 +41,6 @@
         ],
         "images": [
           "https://cdn.nanobananavideo.net/website/images/brand/feature-video-conversion.webp"
-        ]
-      },
-      {
-        "title": "Meerdere AI Modellen (Sora 2 en Veo 3.1 Fast)",
-        "description": "Kies uit de nieuwste AI video generatiemodellen inclusief OpenAI Sora 2 en Google Veo 3.1 Fast.",
-        "details": [
-          {
-            "title": "Sora 2",
-            "description": "OpenAI's nieuwste video generatiemodel met uitzonderlijke kwaliteit en realisme."
-          },
-          {
-            "title": "Veo 3.1 Fast",
-            "description": "Google's snelste video generatiemodel met meerdere generatiemodi."
-          },
-          {
-            "title": "Model Vergelijking",
-            "description": "Vergelijk Nano Banana vs Sora vs Veo 3 om het beste model voor uw behoeften te kiezen."
-          }
-        ],
-        "images": [
-          "https://cdn.nanobananavideo.net/website/images/brand/feature-ai-models.webp"
         ]
       },
       {
@@ -77,10 +54,6 @@
           {
             "title": "Geen Watermerk",
             "description": "Alle gegenereerde video's zijn watermerk-vrij voor professioneel gebruik."
-          },
-          {
-            "title": "Flexibele Prijzen",
-            "description": "Betaal naar gebruik of abonneer voor onbeperkte video generatie."
           }
         ],
         "images": [
@@ -244,39 +217,31 @@
     "items": [
       {
         "question": "Hoe converteer ik Nano Banana naar video?",
-        "answer": "Het converteren van Nano Banana naar video is eenvoudig: 1) Selecteer uw voorkeurs AI model (Sora 2 of Veo 3.1), 2) Kies uw generatiemodus (tekst-naar-video of afbeelding-naar-video), 3) Upload uw Nano Banana afbeelding bij afbeelding-naar-video, 4) Voer uw prompt in die de videobeweging beschrijft, 5) Klik op genereer en wacht 3-10 minuten tot uw video klaar is."
+        "answer": "Upload een afbeelding, beschrijf de beweging en genereer een video met Veo 3.1 Fast. Nano Banana maakt of bewerkt de bronafbeelding. Veo animeert deze."
       },
       {
         "question": "Is Nano Banana to video gratis?",
-        "answer": "Ja. Nano Banana video is gratis uit te proberen na aanmelding. Nieuwe gebruikers krijgen proefcredits om video generatie te testen en alle gegenereerde video's zijn zonder watermerk. Nadat deze proefcredits zijn verbruikt, kunt u per gebruik betalen of zich abonneren voor meer gebruik."
+        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Veo 3.1 Fast kost {videoCredits, number} credits."
       },
       {
         "question": "Hoe verwijder ik watermerk van Nano Banana video's?",
         "answer": "Alle video's die op ons platform worden gegenereerd zijn automatisch watermerk-vrij! U hoeft niets speciaals te doen. In tegenstelling tot andere platforms voegen wij geen watermerken toe aan uw video's, dus ze zijn direct klaar voor professioneel en commercieel gebruik."
       },
       {
-        "question": "Nano Banana vs Sora vs Veo 3 - welke is beter?",
-        "answer": "Elk model heeft zijn sterke punten: Sora 2 blinkt uit in realistische beweging en hoge kwaliteit output, perfect voor cinematografische video's. Veo 3.1 Fast is de snelste optie met meerdere generatiemodi, ideaal voor snelle oplevering. Nano Banana Edit is geweldig voor afbeeldingsbewerking voor video generatie. We raden aan om alle modellen te proberen met uw gratis credits om te zien welke het beste bij uw behoeften past."
-      },
-      {
         "question": "Kan ik Nano Banana video's commercieel gebruiken?",
         "answer": "Ja! Alle video's die op ons platform worden gegenereerd komen met commerciële gebruiksrechten. U kunt ze gebruiken voor UGC-advertenties, TikTok content, YouTube video's, e-commerce winkels en alle andere commerciële doeleinden zonder beperkingen."
       },
       {
-        "question": "Hoe lang duurt het om een video te genereren?",
-        "answer": "Video generatie duurt typisch 3-10 minuten afhankelijk van het model en de complexiteit. Veo 3.1 Fast is het snelst (3-5 minuten), terwijl Sora 2 5-10 minuten kan duren voor hogere kwaliteit resultaten. U kunt de voortgang in real-time volgen met onze live statusupdates."
+        "question": "Hoe volg ik de voortgang van het genereren?",
+        "answer": "Volg de generatievoortgang met live statusupdates."
       },
       {
         "question": "Welke videoformaten worden ondersteund?",
-        "answer": "Alle video's worden gegenereerd in standaard MP4 formaat met 1080p resolutie. Dit formaat is compatibel met alle grote platforms inclusief TikTok, Instagram, YouTube, Shopify en meer. De video's zijn geoptimaliseerd voor web streaming en download."
+        "answer": "Download video’s van 8 seconden als MP4 in 720p."
       },
       {
         "question": "Moet ik een account maken om het te gebruiken?",
         "answer": "U kunt de interface bekijken zonder in te loggen, maar u moet een account aanmaken om video's te genereren en de Prompt Generator te gebruiken. Een gratis account is snel aangemaakt en geeft u toegang tot proefcredits, opgeslagen geschiedenis en creditbeheer."
-      },
-      {
-        "question": "Hoe krijg ik 1080p video van Nano Banana?",
-        "answer": "Alle video's die op ons platform worden gegenereerd zijn automatisch gemaakt in 1080p resolutie! Genereer eenvoudig uw video normaal met zowel Sora 2 als Veo 3.1, en de output is in Full HD 1080p kwaliteit, perfect voor professioneel gebruik."
       },
       {
         "question": "Wat zijn de beste prompts voor video generatie?",
@@ -286,11 +251,11 @@
   },
   "CTA": {
     "title": "Converteer Nano Banana Pro Afbeeldingen Nu naar Video",
-    "description": "Converteer Nano Banana Pro afbeeldingen naar video's met de krachtige Sora 2 en Veo 3.1. Gratis proefperiode, geen creditcard vereist.",
+    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Veo 3.1 Fast kost {videoCredits, number} credits.",
     "button": "Probeer Nu Gratis",
     "trustText": "Vertrouwd door creators wereldwijd",
     "features": {
-      "deploy": "🎬 Directe Generatie",
+      "deploy": "🎬 720p · 8s",
       "production": "✨ Geen Watermerk",
       "updates": "🚀 Snelle Verwerking",
       "i18n": "💎 Commercieel Gebruik"
@@ -316,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana video generator",
-    "subtitle": "Genereer video's met Sora 2 en Veo 3.1 AI modellen",
+    "subtitle": "Veo 3.1 Fast · 720p · 8s",
     "costPerGeneration": "Kosten per Generatie",
     "selectModel": "Selecteer model",
     "availableCredits": "Beschikbaar",
@@ -435,7 +400,7 @@
       "text": "Video Kwaliteit Galerij"
     },
     "title": "Prachtige AI-Gegenereerde Video's",
-    "description": "Verken onze galerij van video's gemaakt met Sora 2 en Veo 3.1",
+    "description": "Bekijk voorbeelden van video’s die met AI zijn gegenereerd.",
     "tabs": {
       "realistic": "Realistisch",
       "ugc": "UGC Stijl",

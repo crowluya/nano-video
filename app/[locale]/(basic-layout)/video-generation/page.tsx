@@ -4,7 +4,6 @@ import { Locale } from "@/i18n/routing";
 import { constructMetadata } from "@/lib/metadata";
 import { getInternalLinksUiCopy, getLocalizedInternalLinks } from "@/lib/seo/internal-links-localized";
 import { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 
 type Params = Promise<{ locale: string }>;
 
@@ -20,7 +19,7 @@ export async function generateMetadata({
   return constructMetadata({
     page: "VideoGeneration",
     title: "Video Generation - AI Demo",
-    description: "Generate videos using Sora 2 and Veo 3.1 AI models",
+    description: "Generate videos from text, an image, or start and end frames with Veo 3.1 Fast.",
     locale: locale as Locale,
     path: `/video-generation`,
   });
@@ -28,16 +27,23 @@ export async function generateMetadata({
 
 export default async function VideoGenerationRoute({
   params,
+  searchParams,
 }: {
   params: Params;
+  searchParams: Promise<{ mode?: string | string[] }>;
 }) {
   const { locale } = await params;
+  const { mode } = await searchParams;
+  const initialMode =
+    mode === "image-to-video" || mode === "start-end-frame-to-video"
+      ? mode
+      : "text-to-video";
   const copy = getInternalLinksUiCopy(locale);
 
   return (
     <div className="w-full">
-      <div className="h-screen overflow-hidden">
-        <VideoGenerationPage />
+      <div className="lg:h-screen">
+        <VideoGenerationPage key={initialMode} initialMode={initialMode} />
       </div>
       <InternalLinksSection
         eyebrow={copy.videoTool.eyebrow}

@@ -4,38 +4,41 @@ import PromptGeneratorChat from "@/components/prompt-generator/PromptGeneratorCh
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import VideoGenerationPage from "@/components/video-generation/VideoGenerationPage";
+import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
+import { DEFAULT_VIDEO_MODEL_ID } from "@/config/models";
+import { Link as I18nLink } from "@/i18n/routing";
 import { authClient } from "@/lib/auth/auth-client";
 import { Info, LogIn } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 export default function VideoGenerationDemo() {
-  const t = useTranslations("NanoBananaVideo.VideoDemo");
-  const locale = useLocale();
+  const t = useTranslations("NanoBananaVideo");
   const { data: session } = authClient.useSession();
   const [showLoginPrompt, setShowLoginPrompt] = useState(true);
 
   const isLoggedIn = !!session?.user;
 
   return (
-    <section id="video-Generator" className="py-20 bg-gradient-to-b from-background to-muted/20">
+    <section id="video-Generator" className="scroll-mt-16 py-20 bg-gradient-to-b from-background to-muted/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="video-Generator" className="sr-only" />
         <div className="text-center mb-8">
           <h2 className="text-center z-10 text-lg md:text-5xl font-sans font-semibold mb-4">
-            <span className="title-gradient">{t("title")}</span>
+            <span className="title-gradient">{t("VideoDemo.title")}</span>
           </h2>
         </div>
 
         {/* Login Prompt for Non-Logged In Users */}
         {!isLoggedIn && showLoginPrompt && (
           <Card className="mb-6 border-primary/50 bg-primary/5">
-            <CardContent className="flex items-center justify-between p-4">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="flex items-center gap-3">
                 <Info className="h-5 w-5 text-primary shrink-0" />
                 <p className="text-sm text-muted-foreground">
-                  {t("loginPrompt")}
+                  {t("CTA.description", {
+                    welcomeCredits: WELCOME_BONUS_CREDITS,
+                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+                  })}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -44,10 +47,10 @@ export default function VideoGenerationDemo() {
                   size="sm"
                   className="shrink-0"
                 >
-                  <Link href={`/${locale}/login`} className="flex items-center gap-2">
+                  <I18nLink href="/login" className="flex items-center gap-2">
                     <LogIn className="h-4 w-4" />
-                    {t("loginButton")}
-                  </Link>
+                    {t("VideoDemo.loginButton")}
+                  </I18nLink>
                 </Button>
                 <Button
                   variant="ghost"
@@ -64,7 +67,7 @@ export default function VideoGenerationDemo() {
 
         {/* Video Generation Component */}
         <div className="rounded-2xl border-2 border-border overflow-hidden shadow-2xl">
-          <VideoGenerationPage />
+          <VideoGenerationPage initialMode="image-to-video" />
         </div>
 
         <div className="mt-10 rounded-2xl border-2 border-border overflow-hidden shadow-2xl bg-background">

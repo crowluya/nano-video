@@ -84,6 +84,7 @@ export default async function LocaleLayout({
           >
             {messages.LanguageDetection && <LanguageDetectionAlert />}
 
+            {COOKIE_CONSENT_ENABLED && <ConsentBanner variant="inline" />}
             {children}
           </ThemeProvider>
         </NextIntlClientProvider>
@@ -104,7 +105,6 @@ export default async function LocaleLayout({
                   </ConsentGate>
                 </>
               )}
-              <ConsentBanner />
             </>
           ) : (
             <>

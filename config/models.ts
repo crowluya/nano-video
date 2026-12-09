@@ -192,6 +192,8 @@ export const KIE_IMAGE_MODELS = [
 // Kie.ai Video Generation Models
 // =============================================================================
 
+export const DEFAULT_VIDEO_MODEL_ID = "veo-3.1-fast";
+
 export const KIE_VIDEO_MODELS = [
   // Sora 2 Models (Fast Mode)
   {
@@ -238,7 +240,7 @@ export const KIE_VIDEO_MODELS = [
   // Veo 3.1 Models
   {
     provider: "kie",
-    id: "veo-3.1-fast",
+    id: DEFAULT_VIDEO_MODEL_ID,
     name: "Veo 3.1 Fast",
     description: "Google Veo 3.1 Fast - Text/Image to Video",
     features: ["text-to-video", "image-to-video", "start-end-frame-to-video", "reference-to-video"],

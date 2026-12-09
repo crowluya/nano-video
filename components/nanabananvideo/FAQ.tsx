@@ -4,11 +4,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
+import { DEFAULT_VIDEO_MODEL_ID } from "@/config/models";
 import { useTranslations } from "next-intl";
 
 type FAQItem = {
   question: string;
-  answer: string;
 };
 
 export default function NanoBananaFAQ() {
@@ -33,7 +34,7 @@ export default function NanoBananaFAQ() {
           collapsible
           className="bg-card ring-muted w-full rounded-2xl border px-8 py-3 shadow-xs ring-4 dark:ring-0"
         >
-          {faqs.map((item) => (
+          {faqs.map((item, index) => (
             <AccordionItem
               key={item.question}
               value={item.question}
@@ -43,7 +44,12 @@ export default function NanoBananaFAQ() {
                 {item.question}
               </AccordionTrigger>
               <AccordionContent>
-                <p className="text-base">{item.answer}</p>
+                <p className="text-base">
+                  {t(`items.${index}.answer`, {
+                    welcomeCredits: WELCOME_BONUS_CREDITS,
+                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+                  })}
+                </p>
               </AccordionContent>
             </AccordionItem>
           ))}

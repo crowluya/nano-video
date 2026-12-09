@@ -34,7 +34,7 @@ interface WorkflowMedia {
 
 const WORKFLOW_MEDIA: Record<WorkflowKey, WorkflowMedia> = {
   singleImage: {
-    href: "/nano-banana-image-to-video",
+    href: "/video-generation?mode=image-to-video",
     frames: [
       {
         src: "https://cdn.nanobananavideo.net/website/home/workflows/single-image/reference-frame.png",
@@ -48,7 +48,7 @@ const WORKFLOW_MEDIA: Record<WorkflowKey, WorkflowMedia> = {
     },
   },
   firstLast: {
-    href: "/nanabananvideo#video-Generator",
+    href: "/video-generation?mode=start-end-frame-to-video",
     frames: [
       {
         src: "https://cdn.nanobananavideo.net/website/home/workflows/first-last/starting-frame.png",

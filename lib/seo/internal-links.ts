@@ -300,7 +300,7 @@ export const seoLandingPages: Record<
     description:
       "Use this page when your entry point is a still image. It focuses on how to add motion, preserve composition, and improve the first generation pass.",
     badge: "Image-led workflow",
-    primaryCtaHref: "/video-generation",
+    primaryCtaHref: "/video-generation?mode=image-to-video",
     primaryCtaLabel: "Start image to video",
     secondaryCtaHref: "/nano-banana-video-prompts",
     secondaryCtaLabel: "Review prompt examples",

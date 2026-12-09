@@ -1,7 +1,7 @@
 "use client";
 
 import { Label } from "@/components/ui/label";
-import { KIE_VIDEO_MODELS } from "@/config/models";
+import { DEFAULT_VIDEO_MODEL_ID, KIE_VIDEO_MODELS } from "@/config/models";
 import { cn } from "@/lib/utils";
 import { GenerationTypeType, ImageToVideoMode } from "./GenerationTypeSelector";
 import { VideoModel } from "./VideoGenerationPage";
@@ -21,7 +21,7 @@ export function VideoModelSelector({
 }: VideoModelSelectorProps) {
   // Get available models based on generation type
   const getAvailableModels = (): VideoModel[] => {
-    return KIE_VIDEO_MODELS.filter((m) => m.id === "veo-3.1-fast") as VideoModel[];
+    return KIE_VIDEO_MODELS.filter((m) => m.id === DEFAULT_VIDEO_MODEL_ID);
   };
 
   const models = getAvailableModels();

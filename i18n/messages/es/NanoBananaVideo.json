@@ -2,13 +2,11 @@
   "Hero": {
     "badge": {
       "label": "NUEVO",
-      "text": "Generador de Video con IA Gratis - Sin Marca de Agua",
-      "href": "#video-Generator"
+      "text": "{welcomeCredits, number} créditos de bienvenida"
     },
-    "title": "Nano Banana a Video - Generador de Video con IA con Sora 2 y Veo 3.1",
-    "description": "Convierte imágenes Nano Banana a videos profesionales al instante. Soporta Sora 2 y Veo 3.1 Fast. Prueba gratis, sin marca de agua. Perfecto para anuncios UGC y e-commerce.",
+    "title": "Nano Banana a Video - Generador de Video con IA",
+    "description": "Anima una foto de producto, un retrato o una imagen de Nano Banana con Veo 3.1 Fast.",
     "getStarted": "Comenzar a Crear",
-    "getStartedLink": "#video-Generator",
     "viewGallery": "Ver Galería",
     "sellingPoints": {
       "noCreditCard": "Sin tarjeta de crédito",
@@ -34,7 +32,7 @@
           },
           {
             "title": "Salida de Alta Calidad",
-            "description": "Genera videos 1080p con calidad profesional, perfectos para uso comercial."
+            "description": "Descarga vídeos de 8 segundos en MP4 a 720p."
           },
           {
             "title": "Generación Rápida",
@@ -43,27 +41,6 @@
         ],
         "images": [
           "https://cdn.nanobananavideo.net/website/images/brand/feature-video-conversion.webp"
-        ]
-      },
-      {
-        "title": "Múltiples Modelos de IA (Sora 2 y Veo 3.1 Fast)",
-        "description": "Elige entre los últimos modelos de generación de video con IA incluyendo OpenAI Sora 2 y Google Veo 3.1 Fast.",
-        "details": [
-          {
-            "title": "Sora 2",
-            "description": "El último modelo de generación de video de OpenAI con calidad excepcional y realismo."
-          },
-          {
-            "title": "Veo 3.1 Fast",
-            "description": "El modelo de generación de video más rápido de Google con múltiples modos de generación."
-          },
-          {
-            "title": "Comparación de Modelos",
-            "description": "Compara Nano Banana vs Sora vs Veo 3 para elegir el mejor modelo para tus necesidades."
-          }
-        ],
-        "images": [
-          "https://cdn.nanobananavideo.net/website/images/brand/feature-ai-models.webp"
         ]
       },
       {
@@ -77,10 +54,6 @@
           {
             "title": "Sin Marca de Agua",
             "description": "Todos los videos generados están libres de marcas de agua para uso profesional."
-          },
-          {
-            "title": "Precios Flexibles",
-            "description": "Paga según uso o suscríbete para generación ilimitada de videos."
           }
         ],
         "images": [
@@ -244,39 +217,31 @@
     "items": [
       {
         "question": "¿Cómo convertir Nano Banana a video?",
-        "answer": "Convertir Nano Banana a video es simple: 1) Selecciona tu modelo de IA preferido (Sora 2 o Veo 3.1), 2) Elige tu modo de generación (texto-a-video o imagen-a-video), 3) Sube tu imagen Nano Banana si usas imagen-a-video, 4) Ingresa tu prompt describiendo el movimiento del video, 5) Haz clic en generar y espera 3-10 minutos para que tu video esté listo."
+        "answer": "Sube una imagen, describe el movimiento y genera el vídeo con Veo 3.1 Fast. Nano Banana crea o edita la imagen original. Veo la anima."
       },
       {
         "question": "¿Nano Banana a video es gratis?",
-        "answer": "Sí. Nano Banana video se puede probar gratis después de registrarte. Los nuevos usuarios reciben créditos de prueba para generar videos, y todos los videos generados son sin marca de agua. Cuando se terminen esos créditos, puedes pagar por uso o suscribirte para obtener más uso."
+        "answer": "Regístrate con Google y recibe {welcomeCredits, number} créditos. Cada vídeo de Veo 3.1 Fast cuesta {videoCredits, number} créditos."
       },
       {
         "question": "¿Cómo quitar marca de agua de videos Nano Banana?",
         "answer": "¡Todos los videos generados en nuestra plataforma están automáticamente libres de marcas de agua! No necesitas hacer nada especial. A diferencia de otras plataformas, no agregamos marcas de agua a tus videos, así que están listos para uso profesional y comercial inmediatamente."
       },
       {
-        "question": "Nano Banana vs Sora vs Veo 3 - ¿cuál es mejor?",
-        "answer": "Cada modelo tiene sus fortalezas: Sora 2 sobresale en movimiento realista y salida de alta calidad, perfecto para videos cinematográficos. Veo 3.1 Fast es la opción más rápida con múltiples modos de generación, ideal para entrega rápida. Nano Banana Edit es excelente para edición de imágenes antes de la generación de video. Recomendamos probar todos los modelos con tus créditos gratis para ver cuál se ajusta mejor a tus necesidades."
-      },
-      {
         "question": "¿Puedo usar videos Nano Banana comercialmente?",
         "answer": "¡Sí! Todos los videos generados en nuestra plataforma vienen con derechos de uso comercial. Puedes usarlos para anuncios UGC, contenido de TikTok, videos de YouTube, tiendas de e-commerce y cualquier otro propósito comercial sin restricciones."
       },
       {
-        "question": "¿Cuánto tiempo toma generar un video?",
-        "answer": "La generación de video típicamente toma 3-10 minutos dependiendo del modelo y complejidad. Veo 3.1 Fast es el más rápido (3-5 minutos), mientras que Sora 2 puede tomar 5-10 minutos para resultados de mayor calidad. Puedes rastrear el progreso en tiempo real con nuestras actualizaciones de estado en vivo."
+        "question": "¿Cómo puedo seguir el progreso de la generación?",
+        "answer": "Rastrea el progreso de generación con actualizaciones de estado en vivo."
       },
       {
         "question": "¿Qué formatos de video son compatibles?",
-        "answer": "Todos los videos se generan en formato MP4 estándar con resolución 1080p. Este formato es compatible con todas las plataformas principales incluyendo TikTok, Instagram, YouTube, Shopify y más. Los videos están optimizados para streaming y descarga web."
+        "answer": "Descarga vídeos de 8 segundos en MP4 a 720p."
       },
       {
         "question": "¿Necesito crear una cuenta para usarlo?",
         "answer": "Puedes ver la interfaz sin iniciar sesión, pero necesitas crear una cuenta para generar videos y usar el Prompt Generator. Crear una cuenta gratis es rápido y desbloquea tus créditos de prueba, tu historial guardado y la gestión de créditos."
-      },
-      {
-        "question": "¿Cómo obtener video 1080p de Nano Banana?",
-        "answer": "¡Todos los videos generados en nuestra plataforma se crean automáticamente en resolución 1080p! Simplemente genera tu video como de costumbre usando Sora 2 o Veo 3.1, y la salida estará en calidad Full HD 1080p, perfecta para uso profesional."
       },
       {
         "question": "¿Cuáles son los mejores prompts para generación de video?",
@@ -286,11 +251,11 @@
   },
   "CTA": {
     "title": "Convierte Imágenes Nano Banana Pro en Video Ahora",
-    "description": "Convierte imágenes Nano Banana Pro en videos con el más potente Sora 2 y Veo 3.1. Prueba gratis, no se requiere tarjeta de crédito.",
+    "description": "Regístrate con Google y recibe {welcomeCredits, number} créditos. Cada vídeo de Veo 3.1 Fast cuesta {videoCredits, number} créditos.",
     "button": "Probar Gratis Ahora",
     "trustText": "Confiado por creadores de todo el mundo",
     "features": {
-      "deploy": "🎬 Generación Instantánea",
+      "deploy": "🎬 720p · 8s",
       "production": "✨ Sin Marca de Agua",
       "updates": "🚀 Procesamiento Rápido",
       "i18n": "💎 Uso Comercial"
@@ -316,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "generador de videos nano banana",
-    "subtitle": "Genera videos usando modelos de IA Sora 2 y Veo 3.1",
+    "subtitle": "Veo 3.1 Fast · 720p · 8s",
     "costPerGeneration": "Costo por Generación",
     "selectModel": "Seleccionar modelo",
     "availableCredits": "Disponible",
@@ -435,7 +400,7 @@
       "text": "Galería de Calidad de Video"
     },
     "title": "Videos Impresionantes Generados por IA",
-    "description": "Explora nuestra galería de videos creados con Sora 2 y Veo 3.1",
+    "description": "Explora ejemplos de vídeos generados con IA.",
     "tabs": {
       "realistic": "Realista",
       "ugc": "Estilo UGC",

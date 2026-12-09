@@ -4,6 +4,7 @@
  * Server-side helper for deducting credits when using kie.ai features.
  */
 
+import { calculateVideoCredits } from '@/config/credits';
 import { getKieImageModel, getKieMusicModel } from '@/config/models';
 import { getSession } from '@/lib/auth/server';
 import { db } from '@/lib/db';
@@ -26,44 +27,6 @@ export interface CreditRefundResult {
   error?: string;
   creditsRefunded?: number;
   remainingCredits?: number;
-}
-
-/**
- * Calculate video generation credits based on model, resolution, and duration
- * Pricing rules:
- * - Sora 2 (Fast): 720p 10s = 80 credits
- * - Sora 2 Pro (Quality):
- *   - 720p 10s = 150 credits
- *   - 720p 15s = 300 credits
- *   - 1080p 10s = 300 credits
- *   - 1080p 15s = 600 credits
- */
-export function calculateVideoCredits(
-  modelId: string,
-  size?: 'Standard' | 'High',
-  duration?: '10' | '15'
-): number {
-  const isVeo = modelId.startsWith('veo3') || modelId.startsWith('veo-') || modelId.includes('veo');
-  if (isVeo) {
-    return 100;
-  }
-
-  const isPro = modelId.includes('pro');
-  const resolution = size === 'High' ? '1080p' : '720p';
-  const dur = duration || '10';
-
-  if (!isPro) {
-    // Sora 2 (Fast): 720p 10s = 80 credits, 15s = 120 credits
-    return dur === '10' ? 80 : 120;
-  }
-
-  // Sora 2 Pro (Quality)
-  if (resolution === '720p') {
-    return dur === '10' ? 150 : 300;
-  } else {
-    // 1080p
-    return dur === '10' ? 300 : 600;
-  }
 }
 
 /**

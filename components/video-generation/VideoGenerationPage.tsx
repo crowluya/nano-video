@@ -9,7 +9,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { KIE_VIDEO_MODELS, type KieVideoModel } from "@/config/models";
+import { calculateVideoCredits } from "@/config/credits";
+import { DEFAULT_VIDEO_MODEL_ID, KIE_VIDEO_MODELS, type KieVideoModel } from "@/config/models";
 import { useUserBenefits } from "@/hooks/useUserBenefits";
 import { cn } from "@/lib/utils";
 import {
@@ -250,26 +251,31 @@ function ChatBotPromptBox({
   );
 }
 
-export default function VideoGenerationPage() {
+interface VideoGenerationPageProps {
+  initialMode?: GenerationTypeType | "start-end-frame-to-video";
+}
+
+export default function VideoGenerationPage({
+  initialMode = "text-to-video",
+}: VideoGenerationPageProps) {
   const t = useTranslations("NanoBananaVideo.VideoGeneration");
   const { benefits } = useUserBenefits();
 
   // Generation Type State
-  const [generationType, setGenerationType] = useState<GenerationTypeType>("text-to-video");
-  const [imageToVideoMode, setImageToVideoMode] = useState<ImageToVideoMode>("single");
+  const [generationType, setGenerationType] = useState<GenerationTypeType>(
+    initialMode === "text-to-video" ? "text-to-video" : "image-to-video"
+  );
+  const [imageToVideoMode, setImageToVideoMode] = useState<ImageToVideoMode>(
+    initialMode === "start-end-frame-to-video" ? "startEnd" : "single"
+  );
 
-  // Model State - initially null, will be set by effect
-  const [selectedModel, setSelectedModel] = useState<VideoModel | null>(null);
-
-  // Initialize model based on default generation type
-  useEffect(() => {
-    const defaultModel = KIE_VIDEO_MODELS.find(m => m.id === "veo-3.1-fast");
-    if (defaultModel) setSelectedModel(defaultModel);
-  }, []);
+  const [selectedModel, setSelectedModel] = useState<VideoModel | null>(
+    () => KIE_VIDEO_MODELS.find((model) => model.id === DEFAULT_VIDEO_MODEL_ID) ?? null
+  );
 
   // Update model when generation type or image mode changes
   useEffect(() => {
-    const veoModel = KIE_VIDEO_MODELS.find(m => m.id === "veo-3.1-fast");
+    const veoModel = KIE_VIDEO_MODELS.find((model) => model.id === DEFAULT_VIDEO_MODEL_ID);
     if (veoModel) setSelectedModel(veoModel);
   }, [generationType, imageToVideoMode]);
 
@@ -449,38 +455,9 @@ export default function VideoGenerationPage() {
     setLoading(false);
   };
 
-  // Calculate credits cost dynamically based on model, resolution, and duration
-  const calculateCreditsCost = (
-    modelId: string,
-    size: 'Standard' | 'High' | undefined,
-    duration: '10' | '15' | undefined
-  ): number => {
-    const isVeo = modelId.startsWith('veo-') || modelId.startsWith('veo3') || modelId.includes('veo');
-    if (isVeo) {
-      return 100;
-    }
-
-    const isPro = modelId.includes('pro');
-    const resolution = size === 'High' ? '1080p' : '720p';
-    const dur = duration || '10';
-
-    if (!isPro) {
-      // Sora 2 (Fast): 720p 10s = 80 credits, 15s = 120 credits
-      return dur === '10' ? 80 : 120;
-    }
-
-    // Sora 2 Pro (Quality)
-    if (resolution === '720p') {
-      return dur === '10' ? 150 : 300;
-    } else {
-      // 1080p
-      return dur === '10' ? 300 : 600;
-    }
-  };
-
   const getCreditsCost = () => {
     if (!selectedModel) return 0;
-    return calculateCreditsCost(selectedModel.id, params.size, params.n_frames);
+    return calculateVideoCredits(selectedModel.id, params.size, params.n_frames);
   };
 
   const hasEnoughCredits = () => {
@@ -810,7 +787,7 @@ export default function VideoGenerationPage() {
         {/* Right Panel: Preview (Top) + Prompt (Bottom) */}
         <div className="flex-1 flex flex-col overflow-hidden min-h-0">
           {/* 预览区域 */}
-          <div className="flex-1 min-h-0 bg-black">
+          <div className="flex-1 min-h-48 bg-black lg:min-h-0">
             <VideoPreviewPanel
               taskId={taskId}
               videoUrl={resultVideoUrl}

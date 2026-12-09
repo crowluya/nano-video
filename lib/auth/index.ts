@@ -1,4 +1,5 @@
 import { sendEmail } from "@/actions/resend";
+import { WELCOME_BONUS_CREDITS } from "@/config/credits";
 import { siteConfig } from "@/config/site";
 import { UserWelcomeEmail } from "@/emails/user-welcome";
 import { db } from "@/lib/db";
@@ -9,8 +10,6 @@ import { nextCookies } from "better-auth/next-js";
 import { admin, captcha, lastLoginMethod, oneTap } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
-
-const WELCOME_BONUS_CREDITS = 100;
 
 export const auth = betterAuth({
   appName: siteConfig.name,

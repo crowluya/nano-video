@@ -2,6 +2,7 @@
 
 import FeatureBadge from "@/components/shared/FeatureBadge";
 import { Button } from "@/components/ui/button";
+import { WELCOME_BONUS_CREDITS } from "@/config/credits";
 import { Link as I18nLink } from "@/i18n/routing";
 import { Check, Images, MousePointerClick, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -108,8 +109,6 @@ function VideoPlayer() {
 
 export default function NanoBananaHero() {
   const t = useTranslations("NanoBananaVideo.Hero");
-  const tCommon = useTranslations("common");
-
   const sellingPoints = [
     { icon: Check, text: t("sellingPoints.noCreditCard") },
     { icon: Check, text: t("sellingPoints.exportMp4") },
@@ -124,8 +123,8 @@ export default function NanoBananaHero() {
           <div className="flex flex-col gap-6 lg:gap-8 w-full lg:w-1/2 max-w-xl">
             <FeatureBadge
               label={t("badge.label")}
-              text={t("badge.text")}
-              href={t("badge.href")}
+              text={t("badge.text", { welcomeCredits: WELCOME_BONUS_CREDITS })}
+              href="#video-Generator"
             />
 
             <h1 className="text-left z-10 text-4xl md:text-5xl lg:text-6xl font-sans font-bold">
@@ -142,7 +141,7 @@ export default function NanoBananaHero() {
                 className="h-11 rounded-xl px-8 py-2 text-white border-2 border-primary"
               >
                 <I18nLink
-                  href="/#video-Generator"
+                  href="#video-Generator"
                   className="flex items-center gap-2"
                 >
                   <MousePointerClick className="w-4 h-4" />

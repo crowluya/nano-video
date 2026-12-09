@@ -1,5 +1,7 @@
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { RainbowButton } from "@/components/ui/rainbow-button";
+import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
+import { DEFAULT_VIDEO_MODEL_ID } from "@/config/models";
 import { Link as I18nLink } from "@/i18n/routing";
 import { MousePointerClick } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -35,7 +37,10 @@ export default function NanoBananaCTA() {
               </h2>
 
               <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto leading-relaxed">
-                {t("description")}
+                {t("description", {
+                  welcomeCredits: WELCOME_BONUS_CREDITS,
+                  videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+                })}
               </p>
 
               <div className="flex flex-col sm:flex-row justify-center items-center gap-4">

@@ -2,13 +2,11 @@
   "Hero": {
     "badge": {
       "label": "最新",
-      "text": "免费AI视频生成器 - 无水印",
-      "href": "#video-Generator"
+      "text": "注册赠送 {welcomeCredits, number} 积分"
     },
-    "title": "Nano Banana 转视频 - Sora 2 & Veo 3.1 AI 视频生成器",
-    "description": "即时将 Nano Banana 图像转换为专业视频。支持 Sora 2 和 Veo 3.1 Fast。免费试用，无水印。非常适合 UGC 广告和电商。",
+    "title": "Nano Banana 转视频 - AI 视频生成器",
+    "description": "用 Veo 3.1 Fast 把商品图、人像或 Nano Banana 生成的图片做成视频。",
     "getStarted": "开始创作",
-    "getStartedLink": "#video-Generator",
     "viewGallery": "查看画廊",
     "sellingPoints": {
       "noCreditCard": "无需信用卡",
@@ -34,7 +32,7 @@
           },
           {
             "title": "高质量输出",
-            "description": "生成 1080p 专业品质视频，非常适合商业用途。"
+            "description": "可下载 8 秒的 720p MP4 视频。"
           },
           {
             "title": "快速生成",
@@ -43,27 +41,6 @@
         ],
         "images": [
           "https://cdn.nanobananavideo.net/website/images/brand/feature-video-conversion.webp"
-        ]
-      },
-      {
-        "title": "多种 AI 模型 (Sora 2 & Veo 3.1 Fast)",
-        "description": "从最新的 AI 视频生成模型中选择，包括 OpenAI Sora 2 和 Google Veo 3.1 Fast。",
-        "details": [
-          {
-            "title": "Sora 2",
-            "description": "OpenAI 最新的视频生成模型，具有卓越的质量和真实感。"
-          },
-          {
-            "title": "Veo 3.1 Fast",
-            "description": "Google 最快的视频生成模型，具有多种生成模式。"
-          },
-          {
-            "title": "模型对比",
-            "description": "比较 Nano Banana vs Sora vs Veo 3，选择最适合您需求的模型。"
-          }
-        ],
-        "images": [
-          "https://cdn.nanobananavideo.net/website/images/brand/feature-ai-models.webp"
         ]
       },
       {
@@ -77,10 +54,6 @@
           {
             "title": "无水印",
             "description": "所有生成的视频均无水印，可用于专业用途。"
-          },
-          {
-            "title": "灵活定价",
-            "description": "按需付费或订阅无限视频生成。"
           }
         ],
         "images": [
@@ -244,39 +217,31 @@
     "items": [
       {
         "question": "如何将 Nano Banana 转换为视频？",
-        "answer": "将 Nano Banana 转换为视频很简单：1) 选择您喜欢的 AI 模型（Sora 2 或 Veo 3.1），2) 选择生成模式（文本转视频或图像转视频），3) 如果使用图像转视频，上传您的 Nano Banana 图像，4) 输入描述视频运动的提示，5) 点击生成并等待 3-10 分钟即可完成视频。"
+        "answer": "上传图片，描述画面和镜头要怎么动，再用 Veo 3.1 Fast 生成视频。Nano Banana 用于创建或编辑原图，Veo 负责把图做成视频。"
       },
       {
         "question": "Nano Banana 转视频免费吗？",
-        "answer": "是的。Nano Banana Video 在注册后可以免费试用。新用户会获得用于测试视频生成的试用积分，且所有生成的视频都无水印。试用积分用完后，您可以选择按次付费或订阅以获得更多使用额度。"
+        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Veo 3.1 Fast 视频需要 {videoCredits, number} 积分。"
       },
       {
         "question": "如何去除 Nano Banana 视频的水印？",
         "answer": "我们平台上生成的所有视频都自动无水印！您无需做任何特殊操作。与其他平台不同，我们不会在您的视频中添加水印，因此它们可以立即用于专业和商业用途。"
       },
       {
-        "question": "Nano Banana vs Sora vs Veo 3 - 哪个更好？",
-        "answer": "每个模型都有其优势：Sora 2 擅长真实运动和高质量输出，非常适合电影级视频。Veo 3.1 Fast 是最快的选择，具有多种生成模式，适合快速交付。Nano Banana Edit 非常适合在视频生成之前进行图像编辑。我们建议使用免费积分尝试所有模型，看看哪个最适合您的需求。"
-      },
-      {
         "question": "我可以将 Nano Banana 视频用于商业用途吗？",
         "answer": "是的！我们平台上生成的所有视频都附带商业使用权。您可以将它们用于 UGC 广告、TikTok 内容、YouTube 视频、电商商店和任何其他商业目的，没有任何限制。"
       },
       {
-        "question": "生成视频需要多长时间？",
-        "answer": "视频生成通常需要 3-10 分钟，具体取决于模型和复杂度。Veo 3.1 Fast 最快（3-5 分钟），而 Sora 2 可能需要 5-10 分钟才能获得更高质量的结果。您可以通过我们的实时状态更新实时跟踪进度。"
+        "question": "如何查看生成进度？",
+        "answer": "通过实时状态更新跟踪生成进度。"
       },
       {
         "question": "支持哪些视频格式？",
-        "answer": "所有视频均以标准 MP4 格式生成，分辨率为 1080p。此格式与所有主要平台兼容，包括 TikTok、Instagram、YouTube、Shopify 等。这些视频针对网络流媒体和下载进行了优化。"
+        "answer": "可下载 8 秒的 720p MP4 视频。"
       },
       {
         "question": "我需要创建帐户才能使用吗？",
         "answer": "您无需登录即可预览界面，但若要生成视频并使用 Prompt Generator，则需要创建帐户。免费帐户创建很快，同时会解锁试用积分、保存历史和积分管理功能。"
-      },
-      {
-        "question": "如何从 Nano Banana 获取 1080p 视频？",
-        "answer": "我们平台上生成的所有视频都会自动创建为 1080p 分辨率！只需像往常一样使用 Sora 2 或 Veo 3.1 生成视频，输出将为全高清 1080p 质量，非常适合专业使用。"
       },
       {
         "question": "视频生成的最佳提示是什么？",
@@ -286,11 +251,11 @@
   },
   "CTA": {
     "title": "立刻将 Nano Banana Pro Images 转换为视频",
-    "description": "立刻将 nano banana pro images 使用现在最强的 sora2，veo3.1 转换为视频，免费试用，无需信用卡。",
+    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Veo 3.1 Fast 视频需要 {videoCredits, number} 积分。",
     "button": "立即免费试用",
     "trustText": "深受全球创作者信赖",
     "features": {
-      "deploy": "即时生成",
+      "deploy": "🎬 720p · 8s",
       "production": "无水印",
       "updates": "快速处理",
       "i18n": "商业用途"
@@ -316,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana 视频生成器",
-    "subtitle": "使用 Sora 2 和 Veo 3.1 AI 模型生成视频",
+    "subtitle": "Veo 3.1 Fast · 720p · 8s",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
     "availableCredits": "可用",
@@ -435,7 +400,7 @@
       "text": "视频质量画廊"
     },
     "title": "AI 生成的精彩视频",
-    "description": "探索我们使用 Sora 2 和 Veo 3.1 创建的视频画廊",
+    "description": "查看 AI 生成的视频示例。",
     "tabs": {
       "realistic": "写实风格",
       "ugc": "UGC 风格",

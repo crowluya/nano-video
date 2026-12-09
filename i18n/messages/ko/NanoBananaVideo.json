@@ -2,13 +2,11 @@
   "Hero": {
     "badge": {
       "label": "새로운 기능",
-      "text": "무료 AI 비디오 생성기 - 워터마크 없음",
-      "href": "#video-Generator"
+      "text": "가입 시 {welcomeCredits, number} 크레딧"
     },
-    "title": "Nano Banana를 비디오로 - Sora 2 및 Veo 3.1 AI 비디오 생성기",
-    "description": "Nano Banana 이미지를 즉시 전문 비디오로 변환하세요. Sora 2 및 Veo 3.1 Fast를 지원합니다. 무료 체험, 워터마크 없음. UGC 광고 및 이커머스에 완벽합니다.",
+    "title": "Nano Banana를 비디오로 - AI 비디오 생성기",
+    "description": "상품 사진, 인물 사진 또는 Nano Banana로 만든 이미지를 Veo 3.1 Fast로 영상으로 만들어 보세요.",
     "getStarted": "지금 시작하기",
-    "getStartedLink": "#video-Generator",
     "viewGallery": "갤러리 보기",
     "sellingPoints": {
       "noCreditCard": "신용카드 불필요",
@@ -34,7 +32,7 @@
           },
           {
             "title": "고품질 출력",
-            "description": "상업용으로 완벽한 전문 품질의 1080p 비디오를 생성하세요."
+            "description": "8초 길이의 720p MP4 영상을 다운로드할 수 있습니다."
           },
           {
             "title": "빠른 생성",
@@ -43,27 +41,6 @@
         ],
         "images": [
           "https://cdn.nanobananavideo.net/website/images/brand/feature-video-conversion.webp"
-        ]
-      },
-      {
-        "title": "다중 AI 모델 (Sora 2 및 Veo 3.1 Fast)",
-        "description": "OpenAI Sora 2 및 Google Veo 3.1 Fast를 포함한 최신 AI 비디오 생성 모델 중에서 선택하세요.",
-        "details": [
-          {
-            "title": "Sora 2",
-            "description": "탁월한 품질과 리얼리즘을 갖춘 OpenAI의 최신 비디오 생성 모델입니다."
-          },
-          {
-            "title": "Veo 3.1 Fast",
-            "description": "다양한 생성 모드를 갖춘 Google의 가장 빠른 비디오 생성 모델입니다."
-          },
-          {
-            "title": "모델 비교",
-            "description": "Nano Banana vs Sora vs Veo 3를 비교하여 요구 사항에 가장 적합한 모델을 선택하세요."
-          }
-        ],
-        "images": [
-          "https://cdn.nanobananavideo.net/website/images/brand/feature-ai-models.webp"
         ]
       },
       {
@@ -77,10 +54,6 @@
           {
             "title": "워터마크 없음",
             "description": "생성된 모든 비디오는 전문 용도로 사용할 수 있는 워터마크가 없습니다."
-          },
-          {
-            "title": "유연한 가격",
-            "description": "사용량에 따라 지불하거나 무제한 비디오 생성을 위해 구독하세요."
           }
         ],
         "images": [
@@ -244,39 +217,31 @@
     "items": [
       {
         "question": "Nano Banana를 비디오로 변환하는 방법은?",
-        "answer": "Nano Banana를 비디오로 변환하는 것은 간단합니다: 1) 선호하는 AI 모델(Sora 2 또는 Veo 3.1)을 선택하고, 2) 생성 모드(텍스트-투-비디오 또는 이미지-투-비디오)를 선택하고, 3) 이미지-투-비디오를 사용하는 경우 Nano Banana 이미지를 업로드하고, 4) 비디오 움직임을 설명하는 프롬프트를 입력하고, 5) 생성을 클릭하고 비디오가 준비될 때까지 3-10분 기다리세요."
+        "answer": "이미지를 업로드하고 원하는 움직임을 설명한 뒤 Veo 3.1 Fast로 영상을 생성하세요. Nano Banana는 원본 이미지를 만들거나 편집하고, Veo는 이미지에 움직임을 더합니다."
       },
       {
         "question": "Nano Banana 비디오는 무료인가요?",
-        "answer": "네. Nano Banana 비디오는 회원가입 후 무료로 체험할 수 있습니다. 신규 사용자는 비디오 생성을 테스트할 수 있는 체험 크레딧을 받으며, 생성된 모든 비디오는 워터마크가 없습니다. 체험 크레딧을 모두 사용한 뒤에는 사용량 기반 결제 또는 추가 사용을 위한 구독을 선택할 수 있습니다."
+        "answer": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Veo 3.1 Fast 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다."
       },
       {
         "question": "Nano Banana 비디오에서 워터마크를 제거하는 방법은?",
         "answer": "우리 플랫폼에서 생성된 모든 비디오는 자동으로 워터마크가 없습니다! 특별히 할 일이 없습니다. 다른 플랫폼과 달리 비디오에 워터마크를 추가하지 않으므로 즉시 전문 및 상업용으로 사용할 수 있습니다."
       },
       {
-        "question": "Nano Banana vs Sora vs Veo 3 - 무엇이 더 좋은가요?",
-        "answer": "각 모델은 장점이 있습니다: Sora 2는 사실적인 움직임과 높은 출력 품질에서 뛰어나며 영화 같은 비디오에 완벽합니다. Veo 3.1 Fast는 여러 생성 모드를 갖춘 가장 빠른 옵션이며 빠른 전달에 이상적입니다. Nano Banana Edit는 비디오 생성 전 이미지 편집에 탁월합니다. 요구 사항에 가장 적합한 모델을 확인하기 위해 무료 크레딧으로 모든 모델을 시도해 보는 것이 좋습니다."
-      },
-      {
         "question": "Nano Banana 비디오를 상업적으로 사용할 수 있나요?",
         "answer": "네! 우리 플랫폼에서 생성된 모든 비디오는 상업용 사용 권한이 포함되어 있습니다. UGC 광고, TikTok 콘텐츠, YouTube 비디오, 이커머스 상점 및 기타 상업적 목적으로 제한 없이 사용할 수 있습니다."
       },
       {
-        "question": "비디오를 생성하는 데 얼마나 걸리나요?",
-        "answer": "비디오 생성은 일반적으로 모델과 복잡성에 따라 3-10분 걸립니다. Veo 3.1 Fast가 가장 빠르며(3-5분), Sora 2는 더 높은 품질의 결과를 위해 5-10분 걸릴 수 있습니다. 라이브 상태 업데이트로 진행 상황을 실시간으로 추적할 수 있습니다."
+        "question": "생성 진행 상황은 어떻게 확인하나요?",
+        "answer": "라이브 상태 업데이트로 생성 진행 상황을 추적하세요."
       },
       {
         "question": "지원되는 비디오 형식은 무엇인가요?",
-        "answer": "모든 비디오는 1080p 해상도의 표준 MP4 형식으로 생성됩니다. 이 형식은 TikTok, Instagram, YouTube, Shopify 등을 포함한 모든 주요 플랫폼과 호환됩니다. 비디오는 웹 스트리밍 및 다운로드에 최적화되어 있습니다."
+        "answer": "8초 길이의 720p MP4 영상을 다운로드할 수 있습니다."
       },
       {
         "question": "사용하기 위해 계정을 만들어야 하나요?",
         "answer": "로그인 없이도 화면을 미리 볼 수는 있지만, 비디오 생성과 Prompt Generator 사용을 위해서는 계정을 만들어야 합니다. 무료 계정은 빠르게 만들 수 있으며 체험 크레딧, 저장된 기록, 크레딧 관리를 사용할 수 있게 해줍니다."
-      },
-      {
-        "question": "Nano Banana에서 1080p 비디오를 얻는 방법은?",
-        "answer": "우리 플랫폼에서 생성된 모든 비디오는 자동으로 1080p 해상도로 생성됩니다! Sora 2 또는 Veo 3.1을 사용하여 평소처럼 비디오를 생성하기만 하면 전문 용도로 완벽한 Full HD 1080p 품질로 출력됩니다."
       },
       {
         "question": "비디오 생성을 위한 최고의 프롬프트는 무엇인가요?",
@@ -286,11 +251,11 @@
   },
   "CTA": {
     "title": "지금 Nano Banana Pro 이미지를 비디오로 변환하세요",
-    "description": "가장 강력한 Sora 2 및 Veo 3.1로 Nano Banana Pro 이미지를 비디오로 변환하세요. 무료 체험, 신용카드 불필요.",
+    "description": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Veo 3.1 Fast 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다.",
     "button": "지금 무료로 시도",
     "trustText": "전 세계 크리에이터들의 신뢰를 받습니다",
     "features": {
-      "deploy": "🎬 즉시 생성",
+      "deploy": "🎬 720p · 8s",
       "production": "✨ 워터마크 없음",
       "updates": "🚀 빠른 처리",
       "i18n": "💎 상업용 사용"
@@ -316,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana 비디오 생성기",
-    "subtitle": "Sora 2 및 Veo 3.1 AI 모델을 사용하여 비디오 생성",
+    "subtitle": "Veo 3.1 Fast · 720p · 8s",
     "costPerGeneration": "생성당 비용",
     "selectModel": "모델 선택",
     "availableCredits": "사용 가능",
@@ -435,7 +400,7 @@
       "text": "비디오 품질 갤러리"
     },
     "title": "AI로 생성된 놀라운 비디오",
-    "description": "Sora 2 및 Veo 3.1로 만든 비디오 갤러리를 탐색하세요",
+    "description": "AI로 만든 영상 예시를 살펴보세요.",
     "tabs": {
       "realistic": "리얼리스틱",
       "ugc": "UGC 스타일",

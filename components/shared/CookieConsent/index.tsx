@@ -15,7 +15,7 @@ import * as React from "react";
 
 // Define prop types
 interface CookieConsentProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "default" | "small" | "mini";
+  variant?: "default" | "small" | "mini" | "inline";
   demo?: boolean;
   onAcceptCallback?: () => void;
   onDeclineCallback?: () => void;
@@ -73,6 +73,37 @@ const CookieConsent = React.forwardRef<HTMLDivElement, CookieConsentProps>(
     }, [demo]);
 
     if (hide) return null;
+
+    if (variant === "inline") {
+      if (!isOpen) return null;
+
+      return (
+        <div
+          ref={ref}
+          role="region"
+          aria-label="Cookie preferences"
+          className={cn("border-b border-border bg-muted", className)}
+          {...props}
+        >
+          <div className="container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+            <p className="flex-1 basis-56 text-sm text-muted-foreground">
+              {description}{" "}
+              <a href={learnMoreHref} className="text-primary underline underline-offset-4">
+                Learn more
+              </a>
+            </p>
+            <div className="flex gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={handleDecline}>
+                Decline
+              </Button>
+              <Button type="button" size="sm" onClick={handleAccept}>
+                Accept
+              </Button>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     const containerClasses = cn(
       "fixed z-50 transition-all duration-700",

@@ -4,7 +4,7 @@ import CookieConsent from "@/components/shared/CookieConsent";
 import { useCookieConsent } from "@/hooks/useCookieConsent";
 
 type ConsentBannerProps = {
-  variant?: "default" | "small" | "mini";
+  variant?: "default" | "small" | "mini" | "inline";
   description?: string;
   learnMoreHref?: string;
 };
