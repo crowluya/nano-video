@@ -1,5 +1,5 @@
 /**
- * Kie.ai Task Status API Route
+ * Generation task status route
  * 
  * GET /api/kie/status?taskId=xxx&type=image|video|music
  * - Checks the status of a generation task
@@ -7,6 +7,7 @@
  */
 
 import { createActivityLog } from "@/actions/usage/activity-logs";
+import { APIMartVideoClient, getAPIMartTaskId } from "@/lib/apimart/video";
 import { apiResponse } from "@/lib/api-response";
 import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
@@ -91,11 +92,6 @@ async function hasExistingFinalLog(params: {
 
 export async function GET(req: Request) {
   try {
-    const apiKey = process.env.KIE_API_KEY;
-    if (!apiKey) {
-      return apiResponse.serverError("Server configuration error: Missing KIE_API_KEY");
-    }
-
     const session = await getSession();
     const userId = session?.user?.id;
     if (!userId) {
@@ -106,7 +102,7 @@ export async function GET(req: Request) {
     const rawParams = {
       taskId: url.searchParams.get("taskId"),
       type: url.searchParams.get("type"),
-      modelId: url.searchParams.get("modelId"),
+      modelId: url.searchParams.get("modelId") ?? undefined,
     };
 
     const validationResult = querySchema.safeParse(rawParams);
@@ -118,14 +114,34 @@ export async function GET(req: Request) {
     }
 
     const { taskId, type, modelId } = validationResult.data;
-    const client = getKieClient();
+    const apimartTaskId = getAPIMartTaskId(taskId);
+    if (apimartTaskId !== undefined && (type !== "video" || !apimartTaskId)) {
+      return apiResponse.notFound("Task not found");
+    }
 
     let status: "pending" | "processing" | "success" | "failed" = "pending";
     let resultUrls: string[] = [];
     let upstreamErrorMessage: string | null = null;
     let upstreamErrorCode: string | null = null;
 
-    if (type === "image") {
+    if (apimartTaskId !== undefined) {
+      const [mapping] = await db
+        .select({ id: taskCreditMappings.id })
+        .from(taskCreditMappings)
+        .where(and(eq(taskCreditMappings.taskId, taskId), eq(taskCreditMappings.userId, userId)))
+        .limit(1);
+      if (!mapping) return apiResponse.notFound("Task not found");
+
+      const apiKey = process.env.APIMART_API_KEY?.trim();
+      if (!apiKey) return apiResponse.serverError("Video provider is not configured");
+
+      const video = await new APIMartVideoClient(apiKey).getVideoStatus(apimartTaskId);
+      status = video.status;
+      resultUrls = video.resultUrls ?? [];
+      upstreamErrorMessage = video.errorMessage ?? null;
+      upstreamErrorCode = video.errorCode ?? null;
+    } else if (type === "image") {
+      const client = getKieClient();
       // Determine which image status endpoint to use based on modelId
       if (modelId === "gpt4o-image") {
         const imageStatus = await client.get4oImageStatus(taskId);
@@ -194,6 +210,7 @@ export async function GET(req: Request) {
         }
       }
     } else if (type === "video") {
+      const client = getKieClient();
       // Determine which video status endpoint to use based on modelId
       if (modelId === "veo3" || modelId === "veo3_fast" || (modelId?.startsWith("veo-3") ?? false)) {
         const veoStatus = await client.getVeo3Status(taskId);
@@ -258,66 +275,8 @@ export async function GET(req: Request) {
           status = "processing";
         }
       }
-
-      // If task failed, check if we need to refund credits
-      if (status === "failed" && type === "video") {
-        try {
-          // Find the credit log mapping for this task
-          const mapping = await db.select()
-            .from(taskCreditMappings)
-            .where(and(
-              eq(taskCreditMappings.taskId, taskId),
-              eq(taskCreditMappings.refunded, false)
-            ))
-            .limit(1);
-
-          if (mapping.length > 0 && mapping[0].creditLogId) {
-            const creditLogId = mapping[0].creditLogId;
-
-            // Get the original credit log to find the amount
-            const creditLog = await db.select()
-              .from(creditLogsSchema)
-              .where(eq(creditLogsSchema.id, creditLogId))
-              .limit(1);
-
-            if (creditLog.length > 0) {
-              const amountToRefund = Math.abs(creditLog[0].amount);
-
-              // Refund credits
-              const refundResult = await refundKieCredits(
-                amountToRefund,
-                `Refund for failed video generation task: ${taskId}`,
-                creditLogId
-              );
-
-              if (refundResult.success) {
-                // Mark as refunded
-                await db.update(taskCreditMappings)
-                  .set({ refunded: true })
-                  .where(eq(taskCreditMappings.id, mapping[0].id));
-
-                // Log activity
-                await createActivityLog({
-                  action: 'video_generation_failed_refunded',
-                  resourceType: 'video',
-                  resourceId: taskId,
-                  metadata: {
-                    taskId,
-                    creditsRefunded: amountToRefund,
-                  },
-                }).catch(err => console.error('Failed to log activity:', err));
-
-                console.log(`Credits refunded for failed task ${taskId}: ${amountToRefund}`);
-              }
-            }
-          }
-        } catch (refundError) {
-          console.error(`Failed to refund credits for task ${taskId}:`, refundError);
-          // Don't fail the status check, just log the error
-        }
-      }
     } else if (type === "music") {
-      const sunoStatus = await client.getSunoStatus(taskId);
+      const sunoStatus = await getKieClient().getSunoStatus(taskId);
 
       if (sunoStatus.status === "SUCCESS") {
         status = "success";
@@ -330,6 +289,61 @@ export async function GET(req: Request) {
         upstreamErrorMessage = null;
       } else {
         status = "processing";
+      }
+    }
+
+    // If task failed, check if we need to refund credits
+    if (status === "failed" && type === "video") {
+      try {
+        // Find the credit log mapping for this task
+        const mapping = await db.select()
+          .from(taskCreditMappings)
+          .where(and(
+            eq(taskCreditMappings.taskId, taskId),
+            eq(taskCreditMappings.userId, userId),
+            eq(taskCreditMappings.refunded, false)
+          ))
+          .limit(1);
+
+        if (mapping.length > 0 && mapping[0].creditLogId) {
+          const creditLogId = mapping[0].creditLogId;
+
+          // Get the original credit log to find the amount
+          const creditLog = await db.select()
+            .from(creditLogsSchema)
+            .where(eq(creditLogsSchema.id, creditLogId))
+            .limit(1);
+
+          if (creditLog.length > 0) {
+            const amountToRefund = Math.abs(creditLog[0].amount);
+
+            // Refund credits
+            const refundResult = await refundKieCredits(
+              amountToRefund,
+              `Refund for failed video generation task: ${taskId}`,
+              creditLogId
+            );
+
+            if (refundResult.success) {
+              // Mark as refunded
+              await db.update(taskCreditMappings)
+                .set({ refunded: true })
+                .where(eq(taskCreditMappings.id, mapping[0].id));
+
+              if (refundResult.creditsRefunded) {
+                await createActivityLog({
+                  action: 'video_generation_failed_refunded',
+                  resourceType: 'video',
+                  resourceId: taskId,
+                  metadata: { taskId, creditsRefunded: refundResult.creditsRefunded },
+                }).catch(err => console.error('Failed to log activity:', err));
+              }
+            }
+          }
+        }
+      } catch (refundError) {
+        console.error(`Failed to refund credits for task ${taskId}:`, refundError);
+        // Don't fail the status check, just log the error
       }
     }
 
@@ -379,7 +393,7 @@ export async function GET(req: Request) {
     if (status === "failed" && type === "video") {
       const mapping = await db.select()
         .from(taskCreditMappings)
-        .where(eq(taskCreditMappings.taskId, taskId))
+        .where(and(eq(taskCreditMappings.taskId, taskId), eq(taskCreditMappings.userId, userId)))
         .limit(1)
         .catch(() => []);
 

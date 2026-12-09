@@ -12,7 +12,7 @@ import {
   creditLogs as creditLogsSchema,
   usage as usageSchema,
 } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { and, eq, like } from 'drizzle-orm';
 
 export interface CreditDeductionResult {
   success: boolean;
@@ -211,29 +211,9 @@ export async function refundKieCredits(
   }
 
   try {
-    // Check if already refunded by looking for existing refund log
-    if (originalLogId) {
-      const existingRefund = await db.select()
-        .from(creditLogsSchema)
-        .where(
-          eq(creditLogsSchema.userId, user.id)
-        )
-        .limit(100); // Get recent logs to check
+    const originalLogNote = originalLogId ? `(Original log: ${originalLogId})` : undefined;
 
-      // Check if there's already a refund for this original log
-      const hasRefund = existingRefund.some(log =>
-        log.type === 'refund_failed_generation' &&
-        log.notes?.includes(`Original log: ${originalLogId}`)
-      );
-
-      if (hasRefund) {
-        return { success: false, error: 'Credits already refunded' };
-      }
-    }
-
-    let remainingCredits = 0;
-
-    await db.transaction(async (tx) => {
+    return await db.transaction(async (tx) => {
       // Lock the user's usage row
       const usageResults = await tx.select({
         oneTimeCreditsBalance: usageSchema.oneTimeCreditsBalance,
@@ -249,6 +229,27 @@ export async function refundKieCredits(
         throw new Error('USER_NOT_FOUND');
       }
 
+      // Polls for the same task can finish concurrently. Check after locking the balance.
+      if (originalLogNote) {
+        const [existingRefund] = await tx
+          .select({ id: creditLogsSchema.id })
+          .from(creditLogsSchema)
+          .where(and(
+            eq(creditLogsSchema.userId, user.id),
+            eq(creditLogsSchema.type, 'refund_failed_generation'),
+            like(creditLogsSchema.notes, `%${originalLogNote}`)
+          ))
+          .limit(1);
+
+        if (existingRefund) {
+          return {
+            success: true,
+            creditsRefunded: 0,
+            remainingCredits: usage.oneTimeCreditsBalance + usage.subscriptionCreditsBalance,
+          };
+        }
+      }
+
       // Refund priority: First to subscription, then to one-time (opposite of deduction)
       // This means we need to track how much was deducted from each type
       // For simplicity, we'll refund proportionally or to subscription first
@@ -262,7 +263,7 @@ export async function refundKieCredits(
       const newSubBalance = usage.subscriptionCreditsBalance + refundToSub;
       const newOneTimeBalance = usage.oneTimeCreditsBalance + refundToOneTime;
 
-      remainingCredits = newSubBalance + newOneTimeBalance;
+      const remainingCredits = newSubBalance + newOneTimeBalance;
 
       await tx.update(usageSchema)
         .set({
@@ -278,17 +279,15 @@ export async function refundKieCredits(
           oneTimeBalanceAfter: newOneTimeBalance,
           subscriptionBalanceAfter: newSubBalance,
           type: 'refund_failed_generation',
-          notes: originalLogId
-            ? `${notes} (Original log: ${originalLogId})`
-            : notes,
+          notes: originalLogNote ? `${notes} ${originalLogNote}` : notes,
         });
-    });
 
-    return {
-      success: true,
-      creditsRefunded: amount,
-      remainingCredits,
-    };
+      return {
+        success: true,
+        creditsRefunded: amount,
+        remainingCredits,
+      };
+    });
 
   } catch (e: unknown) {
     const error = e instanceof Error ? e : new Error(String(e));
