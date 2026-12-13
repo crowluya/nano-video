@@ -75,9 +75,10 @@ const HeaderLinks = () => {
   }
 
   const scrollToSection = (sectionId: string, behavior: ScrollBehavior = "smooth") => {
+    const offset=(document.querySelector("header")?.getBoundingClientRect().height||72)+8;
     const byId = document.getElementById(sectionId);
     if (byId) {
-      const top = byId.getBoundingClientRect().top + window.scrollY;
+      const top = byId.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top, behavior });
       return true;
     }
@@ -100,7 +101,7 @@ const HeaderLinks = () => {
           if (!target.id) {
             target.id = sectionId;
           }
-          const top = target.getBoundingClientRect().top + window.scrollY;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
           window.scrollTo({ top, behavior });
           return true;
         }
@@ -111,13 +112,13 @@ const HeaderLinks = () => {
   };
 
   return (
-    <NavigationMenu viewport={false} className="hidden lg:block">
-      <NavigationMenuList className="flex-wrap lg:flex-nowrap">
+    <NavigationMenu viewport={false} className="hidden xl:block">
+      <NavigationMenuList className="flex-wrap justify-center">
         {headerLinks.map((link) => (
           <NavigationMenuItem key={link.name}>
             {link.items ? (
               <>
-                <NavigationMenuTrigger className="bg-transparent rounded-xl px-3 py-2 lg:px-4 lg:py-2 flex items-center gap-x-1 hover:bg-accent-foreground/10 hover:text-accent-foreground text-sm font-normal text-muted-foreground whitespace-nowrap">
+                <NavigationMenuTrigger className="bg-transparent rounded-xl px-3 py-2 lg:px-2 lg:py-2 flex items-center gap-x-1 hover:bg-accent-foreground/10 hover:text-accent-foreground text-sm font-normal text-muted-foreground whitespace-nowrap">
                   {link.name}
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
@@ -202,7 +203,7 @@ const HeaderLinks = () => {
                 target={link.target || "_self"}
                 rel={link.rel || undefined}
                 className={cn(
-                  "bg-transparent rounded-xl px-3 py-2 lg:px-4 lg:py-2 flex items-center gap-x-1 text-sm font-normal text-muted-foreground hover:bg-accent-foreground/10 hover:text-accent-foreground whitespace-nowrap",
+                  "bg-transparent rounded-xl px-3 py-2 lg:px-2 lg:py-2 flex items-center gap-x-1 text-sm font-normal text-muted-foreground hover:bg-accent-foreground/10 hover:text-accent-foreground whitespace-nowrap",
                   pathname === link.href && "font-medium text-accent-foreground"
                 )}
               >

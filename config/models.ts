@@ -192,9 +192,23 @@ export const KIE_IMAGE_MODELS = [
 // Kie.ai Video Generation Models
 // =============================================================================
 
-export const DEFAULT_VIDEO_MODEL_ID = "veo-3.1-fast";
+export const VEO_3_1_FAST_MODEL_ID = "veo-3.1-fast";
+export const GEMINI_OMNI_MODEL_ID = "google/gemini-omni-flash-1-1";
+export const DEFAULT_VIDEO_MODEL_ID: string = GEMINI_OMNI_MODEL_ID;
 
 export const KIE_VIDEO_MODELS = [
+  {
+    provider: "kie",
+    id: GEMINI_OMNI_MODEL_ID,
+    name: "Gemini Omni 1.1 Flash",
+    description: "Google Gemini Omni 1.1 Flash",
+    features: ["text-to-video", "image-to-video", "start-end-frame-to-video", "reference-to-video"],
+    aspectRatios: ["16:9", "9:16"],
+    durations: ["4", "6", "8", "10"],
+    resolutions: ["360p", "720p", "1080p", "4k"],
+    maxReferenceImages: 7,
+    hasNativeAudio: true,
+  },
   // Sora 2 Models (Fast Mode)
   {
     provider: "kie",
@@ -240,7 +254,8 @@ export const KIE_VIDEO_MODELS = [
   // Veo 3.1 Models
   {
     provider: "kie",
-    id: DEFAULT_VIDEO_MODEL_ID,
+    id: VEO_3_1_FAST_MODEL_ID,
+    maxReferenceImages: 4,
     name: "Veo 3.1 Fast",
     description: "Google Veo 3.1 Fast - Text/Image to Video",
     features: ["text-to-video", "image-to-video", "start-end-frame-to-video", "reference-to-video"],

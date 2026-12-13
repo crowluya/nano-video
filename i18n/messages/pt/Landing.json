@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NEW",
-      "text": "Veo 3.1 para imagem em video e controle com primeiro e ultimo frame",
+      "text": "Gemini Omni 1.1 Flash para imagem em video e controle com primeiro e ultimo frame",
       "href": "/nanabananvideo"
     },
     "title": "Transforme uma imagem em video ou guie o final com o primeiro e o ultimo frame",
-    "description": "Gere videos Veo 3.1 a partir de uma unica imagem de referencia ou fixe o inicio e o fim da cena para ter mais continuidade em anuncios, reveals e conteudo social.",
-    "getStarted": "Testar Veo 3.1",
+    "description": "Gere videos Gemini Omni 1.1 Flash a partir de uma unica imagem de referencia ou fixe o inicio e o fim da cena para ter mais continuidade em anuncios, reveals e conteudo social.",
+    "getStarted": "Testar Gemini Omni 1.1 Flash",
     "getStartedLink": "/nanabananvideo",
     "viewDocs": "Ver Documentação",
     "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
@@ -339,7 +339,7 @@
       "text": "Imagem para video e controle com primeiro e ultimo frame"
     },
     "title": "Crie movimento a partir de uma imagem ou guie a cena com o primeiro e o ultimo frame",
-    "description": "Com Veo 3.1, voce pode animar uma unica imagem ou travar o inicio e o fim da cena quando precisa de mais continuidade para anuncios, reveals e videos sociais.",
+    "description": "Com Gemini Omni 1.1 Flash, voce pode animar uma unica imagem ou travar o inicio e o fim da cena quando precisa de mais continuidade para anuncios, reveals e videos sociais.",
     "singleImage": {
       "eyebrow": "Imagem para video",
       "title": "Comece com um frame e transforme-o em uma cena em movimento refinada",

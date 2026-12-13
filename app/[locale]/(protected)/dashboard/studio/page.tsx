@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { DEFAULT_VIDEO_MODEL_ID, GEMINI_OMNI_MODEL_ID } from "@/config/models";
+import { calculateVideoCredits } from "@/config/credits";
+import {
+  defaults,
+  OmniOptions,
+} from "@/components/video-generation/OmniOptions";
+import { uploadImage, videoBody } from "@/components/video-generation/upload";
+import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -59,9 +66,20 @@ export default function StudioPage() {
   const [imagePrompt, setImagePrompt] = useState("");
 
   // Video step state
-  const [videoModelId, setVideoModelId] = useState("veo3_fast");
+  const [videoModelId, setVideoModelId] = useState(DEFAULT_VIDEO_MODEL_ID);
+  const [options, setOptions] = useState(defaults);
+  const [submitting, setSubmitting] = useState(false);
+  const lock = useRef(false);
+  const omni = videoModelId === GEMINI_OMNI_MODEL_ID;
+  const cost = calculateVideoCredits(
+    videoModelId,
+    omni ? options.resolution : undefined,
+    omni ? options.duration : undefined,
+  );
   const [videoPrompt, setVideoPrompt] = useState("");
-  const [selectedImageForVideo, setSelectedImageForVideo] = useState<string | null>(null);
+  const [selectedImageForVideo, setSelectedImageForVideo] = useState<
+    string | null
+  >(null);
 
   // Music step state
   const [musicModelId, setMusicModelId] = useState("V4");
@@ -137,7 +155,7 @@ Respond with ONLY the prompt, no explanations.`,
 
       // Fallback: if no structured data found, use raw result
       const finalPrompt = fullText || result.trim();
-      
+
       if (finalPrompt) {
         setGeneratedPrompt(finalPrompt);
         setImagePrompt(finalPrompt);
@@ -202,21 +220,32 @@ Respond with ONLY the prompt, no explanations.`,
       return;
     }
 
+    if (lock.current) return;
+    lock.current = true;
+    setSubmitting(true);
     try {
       const body: Record<string, unknown> = {
         modelId: videoModelId,
         prompt: videoPrompt,
-        aspectRatio: "16:9",
+        aspectRatio: videoModelId.startsWith("sora") ? "landscape" : "16:9",
+        ...(omni ? options : {}),
       };
 
       if (selectedImageForVideo) {
-        body.imageUrl = selectedImageForVideo;
+        const response = await fetch(selectedImageForVideo);
+        if (!response.ok) throw new Error("Cannot load image");
+        const url = await uploadImage(await response.blob());
+        if (url.startsWith("data:")) body.images = [url];
+        else body.imageUrl = url;
       }
 
       const response = await fetch("/api/kie/video", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        headers: {
+          "Idempotency-Key": crypto.randomUUID(),
+          "Content-Type": "application/json",
+        },
+        body: videoBody(body),
       });
 
       const result = await response.json();
@@ -239,6 +268,9 @@ Respond with ONLY the prompt, no explanations.`,
     } catch (error) {
       console.error(error);
       toast.error("Failed to start video generation");
+    } finally {
+      lock.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -286,11 +318,15 @@ Respond with ONLY the prompt, no explanations.`,
 
   // Handle task completion
   const handleTaskComplete = useCallback(
-    (taskId: string, type: "image" | "video" | "music", resultUrls: string[]) => {
+    (
+      taskId: string,
+      type: "image" | "video" | "music",
+      resultUrls: string[],
+    ) => {
       setTasks((prev) =>
         prev.map((t) =>
-          t.taskId === taskId ? { ...t, status: "success" as const } : t
-        )
+          t.taskId === taskId ? { ...t, status: "success" as const } : t,
+        ),
       );
 
       // Add results to assets
@@ -306,7 +342,7 @@ Respond with ONLY the prompt, no explanations.`,
         setAssets((prev) => [...prev, newAsset]);
       });
     },
-    []
+    [],
   );
 
   // Save asset to R2
@@ -332,13 +368,17 @@ Respond with ONLY the prompt, no explanations.`,
       prev.map((a) =>
         a.id === asset.id
           ? { ...a, url: result.data.url, source: "r2" as const }
-          : a
-      )
+          : a,
+      ),
     );
   };
 
   const steps: { id: WorkflowStep; label: string; icon: React.ReactNode }[] = [
-    { id: "prompt", label: "Prompt", icon: <MessageSquare className="h-4 w-4" /> },
+    {
+      id: "prompt",
+      label: "Prompt",
+      icon: <MessageSquare className="h-4 w-4" />,
+    },
     { id: "image", label: "Image", icon: <ImageIcon className="h-4 w-4" /> },
     { id: "video", label: "Video", icon: <Film className="h-4 w-4" /> },
     { id: "music", label: "Music", icon: <Music className="h-4 w-4" /> },
@@ -503,9 +543,13 @@ Respond with ONLY the prompt, no explanations.`,
                   <Label>Model</Label>
                   <ModelSelector
                     type="video"
+                    videoCost={cost}
                     value={videoModelId}
                     onChange={setVideoModelId}
                   />
+                  {omni && (
+                    <OmniOptions value={options} onChange={setOptions} />
+                  )}
                 </div>
 
                 <div>
@@ -531,7 +575,9 @@ Respond with ONLY the prompt, no explanations.`,
                         <SelectValue placeholder="Select an image" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No image (text-to-video)</SelectItem>
+                        <SelectItem value="none">
+                          No image (text-to-video)
+                        </SelectItem>
                         {assets
                           .filter((a) => a.type === "image")
                           .map((a) => (
@@ -546,11 +592,11 @@ Respond with ONLY the prompt, no explanations.`,
 
                 <Button
                   onClick={handleGenerateVideo}
-                  disabled={!videoPrompt.trim()}
+                  disabled={submitting || !videoPrompt.trim()}
                   className="w-full"
                 >
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Generate Video
+                  Generate Video · {cost}
                 </Button>
               </CardContent>
             </Card>
@@ -647,8 +693,8 @@ Respond with ONLY the prompt, no explanations.`,
                         prev.map((t) =>
                           t.taskId === task.taskId
                             ? { ...t, status: "failed" as const }
-                            : t
-                        )
+                            : t,
+                        ),
                       );
                     }}
                   />

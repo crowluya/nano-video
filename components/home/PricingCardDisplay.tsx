@@ -1,3 +1,5 @@
+import {DEFAULT_VIDEO_MODEL_ID} from "@/config/models";
+import {calculateVideoCredits} from "@/config/credits";
 import PricingCTA from "@/components/home/PricingCTA";
 import { pricingPlans as pricingPlansSchema } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
@@ -24,7 +26,7 @@ interface PricingCardDisplayProps {
 }
 
 const legacyCreditQuota = /^[\d.,\s]+credits?(?:\s*(?:\/|per\s+)\s*(?:month|year))?$/i;
-const legacyVideoClaims = /^(?:Sora 2 Video|(?:720p\s*&\s*)?1080p Output|4K Output)$/i;
+const legacyVideoClaims = /^Sora 2 Video$/i;
 
 export function PricingCardDisplay({
   id,
@@ -83,6 +85,7 @@ export function PricingCardDisplay({
   };
 
   const creditsDisplay = getCreditsDisplay();
+  const count=Math.floor((isOneTimePaymentType(plan.paymentType)?oneTimeCredits:monthlyCredits)/calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID));
   // Benefits drive credit grants. Older plans also store credit amounts and video claims as marketing text.
   const visibleFeatures = (Array.isArray(features) ? (features as PricingPlanFeature[]) : []).filter((feature) => {
     if (typeof feature?.description !== "string") return false;
@@ -161,7 +164,7 @@ export function PricingCardDisplay({
       {creditsDisplay && (
         <div className="flex items-center gap-2 mb-6 text-lg font-medium text-primary">
           <Coins className="w-5 h-5" />
-          <span>{creditsDisplay}</span>
+          <span>{creditsDisplay}<br/>≈ {count} videos (720p · 8s)</span>
         </div>
       )}
       <ul className="space-y-3 mb-6">

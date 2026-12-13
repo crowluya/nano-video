@@ -3,7 +3,7 @@
 import { TaskProgress } from "@/components/kie/TaskProgress";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Download, Loader2 } from "lucide-react";
-import { useState } from "react";
+
 
 interface VideoPreviewPanelProps {
   taskId: string | null;
@@ -24,16 +24,8 @@ export function VideoPreviewPanel({
   onComplete,
   onError,
 }: VideoPreviewPanelProps) {
-  const [completedVideoUrl, setCompletedVideoUrl] = useState<string | null>(null);
-  const displayVideoUrl = completedVideoUrl ?? videoUrl;
-
-  const handleTaskComplete = (urls: string[]) => {
-    if (urls.length > 0) {
-      setCompletedVideoUrl(urls[0]);
-    }
-    onComplete?.(urls);
-  };
-
+  const displayVideoUrl=videoUrl;
+  const handleTaskComplete=onComplete;
   const handleTaskError = (errorMsg: string) => {
     onError?.(errorMsg);
   };

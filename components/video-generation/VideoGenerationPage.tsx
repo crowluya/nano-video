@@ -10,7 +10,11 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { calculateVideoCredits } from "@/config/credits";
-import { DEFAULT_VIDEO_MODEL_ID, KIE_VIDEO_MODELS, type KieVideoModel } from "@/config/models";
+import {
+  DEFAULT_VIDEO_MODEL_ID,
+  KIE_VIDEO_MODELS,
+  type KieVideoModel,
+} from "@/config/models";
 import { useUserBenefits } from "@/hooks/useUserBenefits";
 import { cn } from "@/lib/utils";
 import {
@@ -21,14 +25,20 @@ import {
   X,
   Zap,
   ZoomIn,
-  ZoomOut
+  ZoomOut,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { uploadImage, videoBody } from "./upload";
+import { defaults } from "./OmniOptions";
+import { useRef, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { GenerationTypeSelector, GenerationTypeType, ImageToVideoMode } from "./GenerationTypeSelector";
+import {
+  GenerationTypeSelector,
+  GenerationTypeType,
+  ImageToVideoMode,
+} from "./GenerationTypeSelector";
 import { VideoModelSelector } from "./VideoModelSelector";
 import { VideoParameterPanel } from "./VideoParameterPanel";
 import { VideoPreviewPanel } from "./VideoPreviewPanel";
@@ -39,6 +49,9 @@ export type Sora2Frames = "10" | "15";
 export type Sora2Size = "Standard" | "High"; // Standard = 720p, High = 1080p
 
 export interface VideoGenerationParams {
+  duration?: string;
+  resolution?: string;
+  aspectRatio?: "16:9" | "9:16";
   // Sora 2 parameters
   aspect_ratio?: Sora2AspectRatio;
   n_frames?: Sora2Frames;
@@ -52,7 +65,8 @@ interface ChatBotPromptBoxProps {
   images: string[];
   onImagesChange: (images: string[]) => void;
   loading: boolean;
-  modelType: "sora2" | "veo3";
+  modelType: "sora2" | "veo3" | "omni";
+  frameMode: string;
   showInsufficientCredits: boolean;
   insufficientCreditsText: string;
   creditsLinkText: string;
@@ -71,6 +85,7 @@ function ChatBotPromptBox({
   onImagesChange,
   loading,
   modelType,
+  frameMode,
   showInsufficientCredits,
   insufficientCreditsText,
   creditsLinkText,
@@ -123,10 +138,11 @@ function ChatBotPromptBox({
       const response = await fetch("/api/generation/storyboard-prompt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: videoBody({
           images,
           mode: "fast",
           modelType,
+          frameMode,
         }),
       });
       const data = await response.json();
@@ -139,7 +155,8 @@ function ChatBotPromptBox({
       onPromptChange(data.prompt);
       toast.success("Prompt optimized");
     } catch (e: unknown) {
-      const errorMessage = e instanceof Error ? e.message : "Failed to optimize prompt";
+      const errorMessage =
+        e instanceof Error ? e.message : "Failed to optimize prompt";
       toast.error(errorMessage);
     } finally {
       setOptimizing(false);
@@ -166,7 +183,11 @@ function ChatBotPromptBox({
             disabled={loading || optimizing || images.length === 0}
             className="gap-1 h-6 text-xs text-muted-foreground hover:text-foreground"
           >
-            {optimizing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+            {optimizing ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Sparkles className="h-3 w-3" />
+            )}
             {optimizing ? optimizingLabel : "Optimize"}
           </Button>
         </div>
@@ -184,7 +205,9 @@ function ChatBotPromptBox({
           <div className="flex flex-col justify-end gap-1 shrink-0">
             {showInsufficientCredits && (
               <span className="text-[10px] text-destructive max-w-[100px] text-right">
-                <Link href="/pricing" className="underline">{creditsLinkText}</Link>
+                <Link href="/pricing" className="underline">
+                  {creditsLinkText}
+                </Link>
               </span>
             )}
 
@@ -192,7 +215,7 @@ function ChatBotPromptBox({
               type="button"
               onClick={onGenerate}
               disabled={!canGenerate}
-              className="h-8 px-3 text-xs"
+              className="min-h-10 px-3 text-xs"
               size="sm"
             >
               {loading ? (
@@ -239,7 +262,10 @@ function ChatBotPromptBox({
                     width={1200}
                     height={800}
                     className="max-w-full max-h-full object-contain"
-                    style={{ transform: `scale(${previewScale})`, transformOrigin: "center center" }}
+                    style={{
+                      transform: `scale(${previewScale})`,
+                      transformOrigin: "center center",
+                    }}
                   />
                 </div>
               </div>
@@ -259,26 +285,28 @@ export default function VideoGenerationPage({
   initialMode = "text-to-video",
 }: VideoGenerationPageProps) {
   const t = useTranslations("NanoBananaVideo.VideoGeneration");
-  const { benefits } = useUserBenefits();
+  const { benefits, mutate } = useUserBenefits();
 
   // Generation Type State
   const [generationType, setGenerationType] = useState<GenerationTypeType>(
-    initialMode === "text-to-video" ? "text-to-video" : "image-to-video"
+    initialMode === "text-to-video" ? "text-to-video" : "image-to-video",
   );
   const [imageToVideoMode, setImageToVideoMode] = useState<ImageToVideoMode>(
-    initialMode === "start-end-frame-to-video" ? "startEnd" : "single"
+    initialMode === "start-end-frame-to-video" ? "startEnd" : "single",
   );
 
   const [selectedModel, setSelectedModel] = useState<VideoModel | null>(
-    () => KIE_VIDEO_MODELS.find((model) => model.id === DEFAULT_VIDEO_MODEL_ID) ?? null
+    () =>
+      KIE_VIDEO_MODELS.find((model) => model.id === DEFAULT_VIDEO_MODEL_ID) ??
+      null,
   );
 
-  // Update model when generation type or image mode changes
-  useEffect(() => {
-    const veoModel = KIE_VIDEO_MODELS.find((model) => model.id === DEFAULT_VIDEO_MODEL_ID);
-    if (veoModel) setSelectedModel(veoModel);
-  }, [generationType, imageToVideoMode]);
-
+  const submitLock = useRef(false);
+  const [submittedModel, setSubmittedModel] = useState<string>();
+  const maxImages =
+    selectedModel && "maxReferenceImages" in selectedModel
+      ? selectedModel.maxReferenceImages
+      : 4;
   const [prompt, setPrompt] = useState("");
   const [images, setImages] = useState<string[]>([]);
   // 首位帧模式的图片
@@ -288,7 +316,8 @@ export default function VideoGenerationPage({
   const [referenceImages, setReferenceImages] = useState<string[]>([]);
 
   const [params, setParams] = useState<VideoGenerationParams>({
-    aspect_ratio: "landscape",
+    ...defaults,
+    aspectRatio: "16:9",
     n_frames: "10",
     size: "Standard", // Default to 720p
     remove_watermark: true,
@@ -299,7 +328,6 @@ export default function VideoGenerationPage({
   const [resultVideoUrl, setResultVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const isSora2 = selectedModel?.id.startsWith("sora-2");
   const isVeo3 = selectedModel?.id.startsWith("veo-3");
 
   // Auto-set generation mode based on model and images
@@ -320,6 +348,61 @@ export default function VideoGenerationPage({
     return "text-to-video";
   };
 
+  const activeImages =
+    generationType === "text-to-video"
+      ? []
+      : imageToVideoMode === "single"
+        ? images
+        : imageToVideoMode === "startEnd"
+          ? [startImage, endImage].filter((img): img is string => !!img)
+          : referenceImages;
+  const lockedRatio =
+    isVeo3 && getEffectiveGenerationMode() === "reference-to-video";
+  const [uploads, setUploads] = useState<Map<string, string>>(new Map());
+  const pending = useRef(new Set<string>());
+  const upload = async (src: string) => {
+    if (pending.current.has(src)) return;
+    pending.current.add(src);
+    setUploads((prev) => new Map(prev).set(src, "pending"));
+    try {
+      const url = await uploadImage(await (await fetch(src)).blob());
+      setUploads((prev) => new Map(prev).set(src, url));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+      setUploads((prev) => new Map(prev).set(src, "failed"));
+    } finally {
+      pending.current.delete(src);
+    }
+  };
+  useEffect(() => {
+    const selected = [...images, ...referenceImages, startImage, endImage];
+    if (benefits)
+      for (const src of selected)
+        if (src && !uploads.has(src)) void upload(src);
+    for (const src of uploads.keys())
+      if (!selected.includes(src))
+        setUploads((prev) => {
+          const next = new Map(prev);
+          next.delete(src);
+          return next;
+        });
+    if (referenceImages.length > maxImages) {
+      toast.info("Reference image limit: " + maxImages);
+      setReferenceImages((prev) => prev.slice(0, maxImages));
+    }
+  }, [
+    images,
+    referenceImages,
+    startImage,
+    endImage,
+    benefits,
+    uploads,
+    maxImages,
+  ]);
+  const ready = activeImages.every((src) =>
+    /^(https:|data:)/.test(uploads.get(src) ?? ""),
+  );
+  const inputs = ready ? activeImages.map((src) => uploads.get(src)!) : [];
   const handleGenerate = async () => {
     if (!selectedModel) {
       toast.error("Please select a model");
@@ -332,11 +415,13 @@ export default function VideoGenerationPage({
     }
 
     if (!hasEnoughCredits()) {
-      toast.error(`Insufficient credits. Required: ${getCreditsCost()}, Available: ${benefits?.totalAvailableCredits || 0}`);
+      toast.error(
+        `Insufficient credits. Required: ${getCreditsCost()}, Available: ${benefits?.totalAvailableCredits || 0}`,
+      );
       return;
     }
 
-    const effectiveMode = getEffectiveGenerationMode();
+    if (submitLock.current || !ready) return;
 
     // Validate images based on mode
     if (generationType === "image-to-video") {
@@ -358,66 +443,49 @@ export default function VideoGenerationPage({
       }
     }
 
+    submitLock.current = true;
+    setSubmittedModel(isVeo3 ? "veo3_fast" : selectedModel.id);
     setLoading(true);
     setError(null);
     setResultVideoUrl(null);
     setTaskId(null);
 
     try {
-      const requestBody: any = {
+      const requestBody = {
         modelId: selectedModel.id,
-        provider: selectedModel.provider,
+        provider: "kie",
         prompt: prompt.trim(),
-        ...params,
+        aspectRatio: lockedRatio ? "16:9" : params.aspectRatio,
+        ...(!isVeo3
+          ? { resolution: params.resolution, duration: params.duration }
+          : {}),
+        generationType:
+          generationType === "text-to-video"
+            ? "TEXT_2_VIDEO"
+            : imageToVideoMode === "single"
+              ? "IMAGE_2_VIDEO"
+              : imageToVideoMode === "reference"
+                ? "REFERENCE_2_VIDEO"
+                : "FIRST_AND_LAST_FRAMES_2_VIDEO",
+        ...(inputs[0]?.startsWith("data:")
+          ? { images: inputs }
+          : { imageUrls: inputs }),
       };
-
-      // Veo 3.1 Fast: 固定 720p / 8s，仅发送必要字段
-      if (isVeo3) {
-        const veoAspectRatio = params.aspect_ratio === "portrait" ? "9:16" : "16:9";
-        requestBody.aspectRatio = veoAspectRatio;
-
-        // 根据 generationType 和 imageToVideoMode 确定 Veo 的 generationType
-        if (generationType === "text-to-video") {
-          // Text-to-Video 模式
-          requestBody.generationType = "TEXT_2_VIDEO";
-        } else if (imageToVideoMode === "startEnd") {
-          // Start/End Frame 模式
-          requestBody.generationType = "FIRST_AND_LAST_FRAMES_2_VIDEO";
-          requestBody.images = [startImage, endImage].filter(Boolean);
-        } else if (imageToVideoMode === "reference") {
-          // Reference 模式
-          requestBody.generationType = "REFERENCE_2_VIDEO";
-          requestBody.images = referenceImages;
-        } else {
-          // Single Image 模式
-          requestBody.generationType = "IMAGE_2_VIDEO";
-          requestBody.images = images;
-        }
-
-        // 清理 Sora 2 参数避免后端/模型误用
-        delete requestBody.aspect_ratio;
-        delete requestBody.n_frames;
-        delete requestBody.size;
-        delete requestBody.remove_watermark;
-      } else {
-        // Sora 2: Add images if available (for image-to-video mode)
-        if (generationType === "image-to-video" && imageToVideoMode === "single" && images.length > 0) {
-          requestBody.images = images;
-        }
-      }
-
       const response = await fetch("/api/generation/video", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Idempotency-Key": crypto.randomUUID(),
         },
-        body: JSON.stringify(requestBody),
+        body: videoBody(requestBody),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || `HTTP error! status: ${response.status}`);
+        throw new Error(
+          result.error || `HTTP error! status: ${response.status}`,
+        );
       }
 
       if (!result.success) {
@@ -427,9 +495,11 @@ export default function VideoGenerationPage({
       // If async mode (taskId returned)
       if (result.data?.taskId) {
         setTaskId(result.data.taskId);
+        void mutate();
       } else if (result.data?.videoUrl) {
         // If sync mode (videoUrl returned directly)
         setResultVideoUrl(result.data.videoUrl);
+        submitLock.current = false;
         setLoading(false);
       } else {
         throw new Error("API did not return a video URL or task ID");
@@ -439,6 +509,7 @@ export default function VideoGenerationPage({
       const errorMessage = err.message || "Failed to generate video";
       setError(errorMessage);
       toast.error(errorMessage);
+      submitLock.current = false;
       setLoading(false);
     }
   };
@@ -447,17 +518,24 @@ export default function VideoGenerationPage({
     if (videoUrls.length > 0) {
       setResultVideoUrl(videoUrls[0]);
     }
+    submitLock.current = false;
     setLoading(false);
   };
 
   const handleVideoError = (error: string) => {
+    void mutate();
     setError(error);
+    submitLock.current = false;
     setLoading(false);
   };
 
   const getCreditsCost = () => {
     if (!selectedModel) return 0;
-    return calculateVideoCredits(selectedModel.id, params.size, params.n_frames);
+    return calculateVideoCredits(
+      selectedModel.id,
+      params.resolution,
+      params.duration,
+    );
   };
 
   const hasEnoughCredits = () => {
@@ -467,19 +545,14 @@ export default function VideoGenerationPage({
   };
 
   const canGenerate = () => {
-    return !loading && !!selectedModel && !!prompt.trim() && hasEnoughCredits();
+    return (
+      ready &&
+      !loading &&
+      !!selectedModel &&
+      !!prompt.trim() &&
+      hasEnoughCredits()
+    );
   };
-
-  useEffect(() => {
-    if (!isVeo3) return;
-    if (params.size !== 'Standard' || params.n_frames !== '15') {
-      setParams(prev => ({
-        ...prev,
-        size: 'Standard',
-        n_frames: '15',
-      }));
-    }
-  }, [isVeo3, params.size, params.n_frames]);
 
   return (
     <div className="w-full h-full flex flex-col bg-background">
@@ -489,14 +562,23 @@ export default function VideoGenerationPage({
           <div>
             <h1 className="text-lg font-bold">{t("title")}</h1>
             <p className="text-xs opacity-90">
-              {t("subtitle")}
+              {selectedModel?.name} ·{" "}
+              {isVeo3
+                ? "720p"
+                : params.resolution === "4k"
+                  ? "4K"
+                  : params.resolution}{" "}
+              · {isVeo3 ? "8" : params.duration}s · {getCreditsCost()}{" "}
+              {t("parameterPanel.credits")}
             </p>
           </div>
           {benefits && (
             <div className="text-right">
               <div className="text-sm flex items-center gap-1 justify-end">
                 <Coins className="h-4 w-4" />
-                <span>{t("availableCredits")}: {benefits.totalAvailableCredits}</span>
+                <span>
+                  {t("availableCredits")}: {benefits.totalAvailableCredits}
+                </span>
               </div>
             </div>
           )}
@@ -504,9 +586,9 @@ export default function VideoGenerationPage({
       </div>
 
       {/* Main Layout - 左右分栏 */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0">
         {/* Left Panel: Generation Type + Model + Parameters */}
-        <div className="bg-muted/30 border-r border-border overflow-y-auto p-4 lg:w-[220px] lg:shrink-0 space-y-4">
+        <div className="bg-muted/30 border-b lg:border-b-0 lg:border-r border-border lg:overflow-y-auto p-4 lg:w-[260px] lg:shrink-0 space-y-4">
           {/* Generation Type Selector */}
           <GenerationTypeSelector
             generationType={generationType}
@@ -529,8 +611,11 @@ export default function VideoGenerationPage({
           {generationType === "image-to-video" && (
             <div>
               <Label className="text-xs text-muted-foreground mb-2 block">
-                {imageToVideoMode === "single" ? "Reference Image" :
-                  imageToVideoMode === "startEnd" ? "Start & End Frames" : "Reference Images"}
+                {imageToVideoMode === "single"
+                  ? "Reference Image"
+                  : imageToVideoMode === "startEnd"
+                    ? "Start & End Frames"
+                    : "Reference Images"}
               </Label>
 
               {/* 单图模式 */}
@@ -568,11 +653,13 @@ export default function VideoGenerationPage({
                       htmlFor="param-image-upload"
                       className={cn(
                         "flex flex-col items-center justify-center w-full h-16 rounded-lg border-2 border-dashed border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors",
-                        loading && "opacity-50 cursor-not-allowed"
+                        loading && "opacity-50 cursor-not-allowed",
                       )}
                     >
                       <Upload className="h-4 w-4 text-muted-foreground mb-1" />
-                      <span className="text-xs text-muted-foreground">Click to upload</span>
+                      <span className="text-xs text-muted-foreground">
+                        Click to upload
+                      </span>
                     </label>
                   ) : (
                     <div className="relative">
@@ -597,7 +684,7 @@ export default function VideoGenerationPage({
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground mt-1">
-                    Optional: for image-to-video
+                    PNG · JPEG · WebP · ≤ 10 MB
                   </p>
                 </>
               )}
@@ -607,7 +694,9 @@ export default function VideoGenerationPage({
                 <div className="space-y-2">
                   {/* Start Frame */}
                   <div>
-                    <p className="text-xs text-muted-foreground mb-1">Start Frame</p>
+                    <p className="text-xs text-muted-foreground mb-1">
+                      Start Frame
+                    </p>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
@@ -635,19 +724,31 @@ export default function VideoGenerationPage({
                         htmlFor="start-frame-upload"
                         className={cn(
                           "flex flex-col items-center justify-center w-full h-14 rounded-lg border-2 border-dashed border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors",
-                          loading && "opacity-50 cursor-not-allowed"
+                          loading && "opacity-50 cursor-not-allowed",
                         )}
                       >
                         <Upload className="h-3 w-3 text-muted-foreground mb-0.5" />
-                        <span className="text-xs text-muted-foreground">Start</span>
+                        <span className="text-xs text-muted-foreground">
+                          Start
+                        </span>
                       </label>
                     ) : (
                       <div className="relative">
                         <div className="w-full h-14 rounded-lg overflow-hidden border border-border">
-                          <Image src={startImage} alt="Start" width={200} height={56} className="w-full h-full object-cover" />
+                          <Image
+                            src={startImage}
+                            alt="Start"
+                            width={200}
+                            height={56}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                         {!loading && (
-                          <button type="button" onClick={() => setStartImage(null)} className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() => setStartImage(null)}
+                            className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                          >
                             <X className="h-2.5 w-2.5" />
                           </button>
                         )}
@@ -656,7 +757,9 @@ export default function VideoGenerationPage({
                   </div>
                   {/* End Frame */}
                   <div>
-                    <p className="text-xs text-muted-foreground mb-1">End Frame</p>
+                    <p className="text-xs text-muted-foreground mb-1">
+                      End Frame
+                    </p>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
@@ -684,19 +787,31 @@ export default function VideoGenerationPage({
                         htmlFor="end-frame-upload"
                         className={cn(
                           "flex flex-col items-center justify-center w-full h-14 rounded-lg border-2 border-dashed border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors",
-                          loading && "opacity-50 cursor-not-allowed"
+                          loading && "opacity-50 cursor-not-allowed",
                         )}
                       >
                         <Upload className="h-3 w-3 text-muted-foreground mb-0.5" />
-                        <span className="text-xs text-muted-foreground">End</span>
+                        <span className="text-xs text-muted-foreground">
+                          End
+                        </span>
                       </label>
                     ) : (
                       <div className="relative">
                         <div className="w-full h-14 rounded-lg overflow-hidden border border-border">
-                          <Image src={endImage} alt="End" width={200} height={56} className="w-full h-full object-cover" />
+                          <Image
+                            src={endImage}
+                            alt="End"
+                            width={200}
+                            height={56}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                         {!loading && (
-                          <button type="button" onClick={() => setEndImage(null)} className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() => setEndImage(null)}
+                            className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                          >
                             <X className="h-2.5 w-2.5" />
                           </button>
                         )}
@@ -719,17 +834,27 @@ export default function VideoGenerationPage({
                     onChange={(e) => {
                       const files = e.target.files;
                       if (files) {
-                        Array.from(files).forEach(file => {
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error("File size exceeds 10MB limit");
-                            return;
-                          }
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            setReferenceImages(prev => [...prev, reader.result as string].slice(0, 4));
-                          };
-                          reader.readAsDataURL(file);
-                        });
+                        const remaining = maxImages - referenceImages.length;
+                        if (files.length > remaining)
+                          toast.info("Reference image limit: " + maxImages);
+                        Array.from(files)
+                          .slice(0, remaining)
+                          .forEach((file) => {
+                            if (file.size > 10 * 1024 * 1024) {
+                              toast.error("File size exceeds 10MB limit");
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setReferenceImages((prev) =>
+                                [...prev, reader.result as string].slice(
+                                  0,
+                                  maxImages,
+                                ),
+                              );
+                            };
+                            reader.readAsDataURL(file);
+                          });
                       }
                       e.currentTarget.value = "";
                     }}
@@ -738,30 +863,46 @@ export default function VideoGenerationPage({
                     {referenceImages.map((img, idx) => (
                       <div key={idx} className="relative">
                         <div className="w-full h-14 rounded-lg overflow-hidden border border-border">
-                          <Image src={img} alt={`Ref ${idx + 1}`} width={100} height={56} className="w-full h-full object-cover" />
+                          <Image
+                            src={img}
+                            alt={`Ref ${idx + 1}`}
+                            width={100}
+                            height={56}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                         {!loading && (
-                          <button type="button" onClick={() => setReferenceImages(prev => prev.filter((_, i) => i !== idx))} className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReferenceImages((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
+                            className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                          >
                             <X className="h-2.5 w-2.5" />
                           </button>
                         )}
                       </div>
                     ))}
-                    {referenceImages.length < 4 && (
+                    {referenceImages.length < maxImages && (
                       <label
                         htmlFor="reference-images-upload"
                         className={cn(
                           "flex flex-col items-center justify-center w-full h-14 rounded-lg border-2 border-dashed border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors",
-                          loading && "opacity-50 cursor-not-allowed"
+                          loading && "opacity-50 cursor-not-allowed",
                         )}
                       >
                         <Upload className="h-3 w-3 text-muted-foreground mb-0.5" />
-                        <span className="text-xs text-muted-foreground">Add</span>
+                        <span className="text-xs text-muted-foreground">
+                          Add
+                        </span>
                       </label>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Up to 4 reference images
+                    Up to {maxImages} reference images
                   </p>
                 </div>
               )}
@@ -769,6 +910,25 @@ export default function VideoGenerationPage({
           )}
 
           {/* 参数面板 */}
+          {benefits &&
+            activeImages.map((src, index) => (
+              <div className="text-xs" key={index}>
+                #{index + 1}{" "}
+                {uploads.get(src) === "failed" ? (
+                  <button
+                    type="button"
+                    className="underline min-h-10"
+                    onClick={() => upload(src)}
+                  >
+                    Retry upload
+                  </button>
+                ) : uploads.get(src) === "pending" ? (
+                  "Uploading…"
+                ) : (
+                  "✓"
+                )}
+              </div>
+            ))}
           {selectedModel && (
             <div>
               <Label className="text-sm font-semibold mb-3 block">
@@ -785,7 +945,7 @@ export default function VideoGenerationPage({
         </div>
 
         {/* Right Panel: Preview (Top) + Prompt (Bottom) */}
-        <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+        <div className="flex-1 min-w-0 flex flex-col lg:overflow-hidden min-h-0">
           {/* 预览区域 */}
           <div className="flex-1 min-h-48 bg-black lg:min-h-0">
             <VideoPreviewPanel
@@ -793,27 +953,39 @@ export default function VideoGenerationPage({
               videoUrl={resultVideoUrl}
               loading={loading}
               error={error}
-              modelId={selectedModel?.id?.startsWith("veo-") ? "veo3_fast" : selectedModel?.id}
+              modelId={submittedModel}
               onComplete={handleVideoComplete}
               onError={handleVideoError}
             />
           </div>
 
           {/* Prompt 区域 - 调整高度 */}
-          <div className="h-[130px] shrink-0 border-t border-border bg-background p-3 overflow-hidden">
+          <div className="min-h-[150px] shrink-0 border-t border-border bg-background p-3 overflow-hidden">
             <ChatBotPromptBox
               prompt={prompt}
               onPromptChange={setPrompt}
-              images={images}
+              images={inputs}
+              frameMode={getEffectiveGenerationMode()}
               onImagesChange={setImages}
               loading={loading}
-              modelType={isVeo3 ? "veo3" : "sora2"}
-              showInsufficientCredits={!!benefits && !hasEnoughCredits() && !!selectedModel}
-              insufficientCreditsText={t("insufficientCredits", { required: getCreditsCost(), available: benefits?.totalAvailableCredits || 0 }) + "."}
+              modelType={isVeo3 ? "veo3" : "omni"}
+              showInsufficientCredits={
+                !!benefits && !hasEnoughCredits() && !!selectedModel
+              }
+              insufficientCreditsText={
+                t("insufficientCredits", {
+                  required: getCreditsCost(),
+                  available: benefits?.totalAvailableCredits || 0,
+                }) + "."
+              }
               creditsLinkText={t("getMoreCredits")}
               onGenerate={handleGenerate}
               canGenerate={canGenerate()}
-              generateLabel={loading ? t("generating") : `${getCreditsCost()} ${t("generate")}`}
+              generateLabel={
+                loading
+                  ? t("generating")
+                  : `${getCreditsCost()} ${t("generate")}`
+              }
               optimizingLabel={t("generating")}
               placeholder={t("promptPlaceholder")}
               promptLabel={t("prompt")}

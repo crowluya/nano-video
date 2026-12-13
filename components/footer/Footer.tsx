@@ -228,7 +228,7 @@ export default async function Footer() {
                 name: siteConfig.name,
               })}
             </p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 md:mt-0">
               <I18nLink
                 href="/about"
                 title={tFooter("About")}

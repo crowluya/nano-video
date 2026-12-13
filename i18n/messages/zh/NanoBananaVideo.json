@@ -5,7 +5,7 @@
       "text": "注册赠送 {welcomeCredits, number} 积分"
     },
     "title": "Nano Banana 转视频 - AI 视频生成器",
-    "description": "用 Veo 3.1 Fast 把商品图、人像或 Nano Banana 生成的图片做成视频。",
+    "description": "用 Gemini Omni 1.1 Flash 把商品图、人像或 Nano Banana 生成的图片做成视频。",
     "getStarted": "开始创作",
     "viewGallery": "查看画廊",
     "sellingPoints": {
@@ -32,7 +32,7 @@
           },
           {
             "title": "高质量输出",
-            "description": "可下载 8 秒的 720p MP4 视频。"
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图. Veo 3.1 Fast · 720p · 8s."
           },
           {
             "title": "快速生成",
@@ -108,7 +108,7 @@
         "details": [
           {
             "title": "快速交付",
-            "description": "使用 Veo 3.1 Fast，大多数视频在 3-5 分钟内准备就绪。"
+            "description": "Gemini Omni 1.1 Flash · 原生音频 · 最多 7 张参考图."
           },
           {
             "title": "实时进度",
@@ -171,7 +171,7 @@
       "text": "单图生视频与首尾帧控制"
     },
     "title": "既能从一张图生成动态镜头，也能用首尾帧精确控制镜头走向",
-    "description": "使用 Veo 3.1，你可以把单张静态图转成动态视频，也可以同时锁定起始帧和结束帧，在广告、转场、产品展示和社交短视频里获得更稳定的连续性。",
+    "description": "使用 Gemini Omni 1.1 Flash，你可以把单张静态图转成动态视频，也可以同时锁定起始帧和结束帧，在广告、转场、产品展示和社交短视频里获得更稳定的连续性。",
     "singleImage": {
       "eyebrow": "单图生视频",
       "title": "从一张图出发，生成完整且精致的动态镜头",
@@ -217,11 +217,11 @@
     "items": [
       {
         "question": "如何将 Nano Banana 转换为视频？",
-        "answer": "上传图片，描述画面和镜头要怎么动，再用 Veo 3.1 Fast 生成视频。Nano Banana 用于创建或编辑原图，Veo 负责把图做成视频。"
+        "answer": "上传图片，描述画面和镜头要怎么动，再用 Gemini Omni 1.1 Flash 生成视频。Nano Banana 用于创建或编辑原图，Gemini Omni 1.1 Flash 负责把图做成视频。"
       },
       {
         "question": "Nano Banana 转视频免费吗？",
-        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Veo 3.1 Fast 视频需要 {videoCredits, number} 积分。"
+        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (720p · 8s) 视频需要 {videoCredits, number} 积分。"
       },
       {
         "question": "如何去除 Nano Banana 视频的水印？",
@@ -237,7 +237,7 @@
       },
       {
         "question": "支持哪些视频格式？",
-        "answer": "可下载 8 秒的 720p MP4 视频。"
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图. Veo 3.1 Fast · 720p · 8s."
       },
       {
         "question": "我需要创建帐户才能使用吗？",
@@ -251,7 +251,7 @@
   },
   "CTA": {
     "title": "立刻将 Nano Banana Pro Images 转换为视频",
-    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Veo 3.1 Fast 视频需要 {videoCredits, number} 积分。",
+    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (720p · 8s) 视频需要 {videoCredits, number} 积分。",
     "button": "立即免费试用",
     "trustText": "深受全球创作者信赖",
     "features": {
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana 视频生成器",
-    "subtitle": "Veo 3.1 Fast · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
     "availableCredits": "可用",
@@ -302,6 +302,8 @@
     "imagesRequired": "张图片必需",
     "parameters": "参数设置",
     "parameterPanel": {
+      "nativeAudio": "原生音频",
+      "credits": "积分",
       "aspectRatio": {
         "label": "画面比例",
         "portrait": "9:16",
@@ -334,7 +336,7 @@
       "upgradeRequired": "升级以使用专业模式",
       "noImages": "请先上传图片",
       "singleImageRequired": "为 Sora 2 上传 1 张图片",
-      "dualImageRequired": "为 Veo 3.1 上传 2 张图片",
+      "dualImageRequired": "为 Gemini Omni 1.1 Flash 上传 2 张图片",
       "result": "生成的分镜提示词",
       "applyToPrompt": "应用到提示词",
       "fast": "快速",
@@ -368,6 +370,8 @@
     "referenceImage": "参考图片",
     "parameters": "参数设置",
     "parameterPanel": {
+      "nativeAudio": "原生音频",
+      "credits": "积分",
       "aspectRatio": {
         "label": "画面比例",
         "help": "生成图像的画面比例（1:1 方形，16:9 横屏，9:16 竖屏）"

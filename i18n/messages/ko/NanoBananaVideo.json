@@ -5,7 +5,7 @@
       "text": "가입 시 {welcomeCredits, number} 크레딧"
     },
     "title": "Nano Banana를 비디오로 - AI 비디오 생성기",
-    "description": "상품 사진, 인물 사진 또는 Nano Banana로 만든 이미지를 Veo 3.1 Fast로 영상으로 만들어 보세요.",
+    "description": "상품 사진, 인물 사진 또는 Nano Banana로 만든 이미지를 Gemini Omni 1.1 Flash로 영상으로 만들어 보세요.",
     "getStarted": "지금 시작하기",
     "viewGallery": "갤러리 보기",
     "sellingPoints": {
@@ -32,7 +32,7 @@
           },
           {
             "title": "고품질 출력",
-            "description": "8초 길이의 720p MP4 영상을 다운로드할 수 있습니다."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장. Veo 3.1 Fast · 720p · 8s."
           },
           {
             "title": "빠른 생성",
@@ -108,7 +108,7 @@
         "details": [
           {
             "title": "빠른 전달",
-            "description": "Veo 3.1 Fast를 사용하면 대부분의 비디오가 3-5분 내에 준비됩니다."
+            "description": "Gemini Omni 1.1 Flash · 기본 오디오 · 참조 이미지 최대 7장."
           },
           {
             "title": "실시간 진행 상황",
@@ -171,7 +171,7 @@
       "text": "단일 이미지 투 비디오와 시작·끝 프레임 제어"
     },
     "title": "한 장의 이미지로 움직임을 만들거나 시작 프레임과 끝 프레임으로 장면을 제어하세요",
-    "description": "Veo 3.1을 사용하면 한 장의 정지 이미지를 영상으로 만들 수 있고, 시작 프레임과 끝 프레임을 함께 고정해 광고, 리빌, 소셜 영상에서 더 안정적인 연속성을 얻을 수 있습니다.",
+    "description": "Gemini Omni 1.1 Flash을 사용하면 한 장의 정지 이미지를 영상으로 만들 수 있고, 시작 프레임과 끝 프레임을 함께 고정해 광고, 리빌, 소셜 영상에서 더 안정적인 연속성을 얻을 수 있습니다.",
     "singleImage": {
       "eyebrow": "단일 이미지 투 비디오",
       "title": "한 장의 프레임으로 시작해 완성도 높은 움직이는 장면으로 확장하세요",
@@ -217,11 +217,11 @@
     "items": [
       {
         "question": "Nano Banana를 비디오로 변환하는 방법은?",
-        "answer": "이미지를 업로드하고 원하는 움직임을 설명한 뒤 Veo 3.1 Fast로 영상을 생성하세요. Nano Banana는 원본 이미지를 만들거나 편집하고, Veo는 이미지에 움직임을 더합니다."
+        "answer": "이미지를 업로드하고 원하는 움직임을 설명한 뒤 Gemini Omni 1.1 Flash로 영상을 생성하세요. Nano Banana는 원본 이미지를 만들거나 편집하고, Gemini Omni 1.1 Flash는 이미지에 움직임을 더합니다."
       },
       {
         "question": "Nano Banana 비디오는 무료인가요?",
-        "answer": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Veo 3.1 Fast 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다."
+        "answer": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Gemini Omni 1.1 Flash (720p · 8s) 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다."
       },
       {
         "question": "Nano Banana 비디오에서 워터마크를 제거하는 방법은?",
@@ -237,7 +237,7 @@
       },
       {
         "question": "지원되는 비디오 형식은 무엇인가요?",
-        "answer": "8초 길이의 720p MP4 영상을 다운로드할 수 있습니다."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장. Veo 3.1 Fast · 720p · 8s."
       },
       {
         "question": "사용하기 위해 계정을 만들어야 하나요?",
@@ -251,7 +251,7 @@
   },
   "CTA": {
     "title": "지금 Nano Banana Pro 이미지를 비디오로 변환하세요",
-    "description": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Veo 3.1 Fast 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다.",
+    "description": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Gemini Omni 1.1 Flash (720p · 8s) 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다.",
     "button": "지금 무료로 시도",
     "trustText": "전 세계 크리에이터들의 신뢰를 받습니다",
     "features": {
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana 비디오 생성기",
-    "subtitle": "Veo 3.1 Fast · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
     "costPerGeneration": "생성당 비용",
     "selectModel": "모델 선택",
     "availableCredits": "사용 가능",
@@ -302,6 +302,8 @@
     "imagesRequired": "이미지 필요",
     "parameters": "매개변수",
     "parameterPanel": {
+      "nativeAudio": "기본 오디오",
+      "credits": "크레딧",
       "aspectRatio": {
         "label": "화면 비율",
         "portrait": "9:16",
@@ -334,7 +336,7 @@
       "upgradeRequired": "마스터 모드를 사용하려면 업그레이드하세요",
       "noImages": "먼저 이미지를 업로드하세요",
       "singleImageRequired": "Sora 2를 위해 1개 이미지 업로드",
-      "dualImageRequired": "Veo 3.1을 위해 2개 이미지 업로드",
+      "dualImageRequired": "Gemini Omni 1.1 Flash을 위해 2개 이미지 업로드",
       "result": "생성된 스토리보드 프롬프트",
       "applyToPrompt": "프롬프트에 적용",
       "fast": "빠름",
@@ -368,6 +370,8 @@
     "referenceImage": "참조 이미지",
     "parameters": "매개변수",
     "parameterPanel": {
+      "nativeAudio": "기본 오디오",
+      "credits": "크레딧",
       "aspectRatio": {
         "label": "화면 비율",
         "help": "생성된 이미지의 화면 비율(1:1 정사각형, 16:9 가로, 9:16 세로)"

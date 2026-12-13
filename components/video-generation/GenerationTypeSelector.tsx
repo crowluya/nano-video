@@ -35,7 +35,7 @@ export function GenerationTypeSelector({
             aria-pressed={generationType === "text-to-video"}
             onClick={() => onGenerationTypeChange("text-to-video")}
             className={cn(
-              "flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all",
+              "flex-1 min-h-10 min-w-0 break-words px-3 py-2 rounded-md text-sm font-medium transition-all",
               generationType === "text-to-video"
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted hover:bg-muted/80"
@@ -48,7 +48,7 @@ export function GenerationTypeSelector({
             aria-pressed={generationType === "image-to-video"}
             onClick={() => onGenerationTypeChange("image-to-video")}
             className={cn(
-              "flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all",
+              "flex-1 min-h-10 min-w-0 break-words px-3 py-2 rounded-md text-sm font-medium transition-all",
               generationType === "image-to-video"
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted hover:bg-muted/80"
@@ -71,7 +71,7 @@ export function GenerationTypeSelector({
               aria-pressed={imageToVideoMode === "single"}
               onClick={() => onImageToVideoModeChange("single")}
               className={cn(
-                "flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all",
+                "flex-1 min-h-10 min-w-0 break-words px-2 py-1.5 rounded-md text-xs font-medium transition-all",
                 imageToVideoMode === "single"
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted hover:bg-muted/80"
@@ -84,7 +84,7 @@ export function GenerationTypeSelector({
               aria-pressed={imageToVideoMode === "startEnd"}
               onClick={() => onImageToVideoModeChange("startEnd")}
               className={cn(
-                "flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all",
+                "flex-1 min-h-10 min-w-0 break-words px-2 py-1.5 rounded-md text-xs font-medium transition-all",
                 imageToVideoMode === "startEnd"
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted hover:bg-muted/80"
@@ -97,7 +97,7 @@ export function GenerationTypeSelector({
               aria-pressed={imageToVideoMode === "reference"}
               onClick={() => onImageToVideoModeChange("reference")}
               className={cn(
-                "flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all",
+                "flex-1 min-h-10 min-w-0 break-words px-2 py-1.5 rounded-md text-xs font-medium transition-all",
                 imageToVideoMode === "reference"
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted hover:bg-muted/80"

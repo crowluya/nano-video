@@ -1,0 +1,258 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac, randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { GEMINI_OMNI_MODEL_ID as modelId } from "../config/models";
+
+// Run against a local scratch database initialized with drizzle-kit push.
+// The mocked session and fetch prevent external authentication or generation.
+test(
+  "Kie submission and settlement",
+  { skip: !process.env.VIDEO_TEST_DATABASE_URL },
+  async (t) => {
+    const url = new URL(process.env.VIDEO_TEST_DATABASE_URL!);
+    assert.ok(
+      ["localhost", "127.0.0.1"].includes(url.hostname) &&
+        /^\/(omni_|test_)/.test(url.pathname),
+    );
+    process.env.DATABASE_URL = url.href;
+    process.env.KIE_API_KEY = "mock";
+    process.env.KIE_WEBHOOK_HMAC_KEY = "test-key";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://site.example";
+    const id = randomUUID();
+    let current: string | null = id;
+    function mockModule(path: string, exports: object) {
+      const filename = require.resolve(path);
+      require.cache[filename] = { loaded: true, exports } as NodeModule;
+    }
+    mockModule("../lib/auth/server", {
+      getSession: async () => (current ? { user: { id: current } } : null),
+    });
+    mockModule("../actions/usage/activity-logs", {
+      createActivityLog: async () => {},
+    });
+    const { db } = await import("../lib/db");
+    const { user, usage, creditLogs, activityLogs } = await import(
+      "../lib/db/schema"
+    );
+    const { POST } = await import("../app/api/generation/video/route");
+    const { GET } = await import("../app/api/kie/status/route");
+    const { POST: callback } = await import("../app/api/kie/callback/route");
+    const { refundKieCredits } = await import("../lib/kie/credits");
+    let taskId = randomUUID();
+    let state = "waiting",
+      creates = 0,
+      reads = 0,
+      reject = false;
+    const calls: Record<string, unknown>[] = [];
+    t.mock.method(
+      globalThis,
+      "fetch",
+      async (path: string, init: RequestInit) => {
+        if (init.method === "POST") {
+          creates++;
+          calls.push(JSON.parse(String(init.body)));
+          return Response.json(
+            reject
+              ? { code: 400, msg: "rejected" }
+              : { code: 200, data: { taskId } },
+          );
+        }
+        reads++;
+        if (path.includes("/veo/record-info"))
+          return Response.json({
+            code: 200,
+            data: {
+              successFlag: 1,
+              response: { resultUrls: ["https://cdn.example/veo.mp4"] },
+            },
+          });
+        return Response.json({
+          code: 200,
+          data: {
+            taskId,
+            state,
+            resultJson: JSON.stringify({
+              result_urls: ["https://cdn.example/result.mp4"],
+            }),
+          },
+        });
+      },
+    );
+    const submit = (extra: object = {}, key = randomUUID()) =>
+      POST(
+        new Request("https://site.example/api/generation/video", {
+          method: "POST",
+          headers: { "Idempotency-Key": key },
+          body: JSON.stringify({ prompt: "pan", modelId, ...extra }),
+        }),
+      );
+    const poll = () =>
+      GET(
+        new Request(
+          "https://site.example/api/kie/status?type=video&modelId=veo3_fast&taskId=" +
+            taskId,
+        ),
+      );
+    const hook = (offset = 0, invalid = false) => {
+      const timestamp = String(Math.floor(Date.now() / 1000) + offset);
+      const signature = createHmac("sha256", "test-key")
+        .update(taskId + "." + timestamp)
+        .digest("base64");
+      return callback(
+        new Request("https://site.example/api/kie/callback", {
+          method: "POST",
+          headers: {
+            "X-Webhook-Timestamp": timestamp,
+            "X-Webhook-Signature": invalid ? "bad" : signature,
+          },
+          body: JSON.stringify({ data: { taskId, state: "fail" } }),
+        }),
+      );
+    };
+    const logs = () =>
+      db.select().from(creditLogs).where(eq(creditLogs.userId, id));
+    const balance = async () => {
+      const [u] = await db.select().from(usage).where(eq(usage.userId, id));
+      return [u.subscriptionCreditsBalance, u.oneTimeCreditsBalance];
+    };
+    try {
+      await db.insert(user).values({ id, email: id + "@example.invalid" });
+      await db
+        .insert(usage)
+        .values({
+          userId: id,
+          subscriptionCreditsBalance: 30,
+          oneTimeCreditsBalance: 170,
+        });
+      await t.test(
+        "invalid or unaffordable requests never charge",
+        async () => {
+          assert.equal(
+            (await submit({ generationType: "IMAGE_2_VIDEO" })).status,
+            400,
+          );
+          assert.equal(
+            (await submit({ duration: "10", resolution: "4k" })).status,
+            400,
+          );
+          assert.equal(
+            (await submit({ prompt: "a".repeat(3145728) })).status,
+            413,
+          );
+          assert.equal((await logs()).length, 0);
+          assert.equal(creates, 0);
+        },
+      );
+      await t.test("duplicate requests produce one upstream job", async () => {
+        const key = randomUUID();
+        const results = await Promise.all(
+          Array.from({ length: 6 }, () => submit({}, key)),
+        );
+        assert.equal(results.filter((r) => r.ok).length, 1);
+        assert.equal(creates, 1);
+        assert.deepEqual(calls[0], {
+          model: modelId,
+          callBackUrl: "https://site.example/api/kie/callback",
+          input: {
+            prompt: "pan",
+            duration: "8",
+            resolution: "720p",
+            aspect_ratio: "16:9",
+          },
+        });
+        assert.deepEqual(await balance(), [0, 100]);
+      });
+      await t.test(
+        "ownership, HMAC, timestamp and untrusted failure body",
+        async () => {
+          current = randomUUID();
+          assert.equal((await poll()).status, 404);
+          current = null;
+          await hook(-600);
+          await hook(0, true);
+          assert.equal(reads, 0);
+          await hook();
+          assert.equal(reads, 3);
+          assert.equal((await logs()).length, 1);
+          current = id;
+        },
+      );
+      await t.test(
+        "concurrent callback and poll restore exact split once",
+        async () => {
+          state = "fail";
+          const results = await Promise.all(
+            Array.from({ length: 10 }, (_, i) => (i % 2 ? hook() : poll())),
+          );
+          assert.ok(results.every((r) => r.ok));
+          assert.deepEqual(await balance(), [30, 170]);
+          assert.equal((await logs()).length, 2);
+          assert.equal(
+            (
+              await db
+                .select()
+                .from(activityLogs)
+                .where(eq(activityLogs.userId, id))
+            ).length,
+            1,
+          );
+        },
+      );
+      await t.test("Veo portrait, Sora and successful callbacks", async () => {
+        for (const legacy of ["veo-3.1-fast", "sora-2-text-to-video"]) {
+          taskId = randomUUID();
+          state = "success";
+          const response = await submit(
+            legacy.startsWith("veo")
+              ? { modelId: legacy, aspectRatio: "9:16" }
+              : { modelId: legacy, n_frames: "10" },
+          );
+          assert.equal(response.status, 200);
+          if (legacy.startsWith("veo"))
+            assert.equal(calls.at(-1)?.aspectRatio, "9:16");
+          await Promise.all([hook(), hook()]);
+          const body = await (await poll()).json();
+          assert.equal(body.data.status, "success");
+          assert.deepEqual(body.data.resultUrls, [
+            legacy.startsWith("veo")
+              ? "https://cdn.example/veo.mp4"
+              : "https://cdn.example/result.mp4",
+          ]);
+          assert.equal(
+            (
+              await db
+                .select()
+                .from(activityLogs)
+                .where(eq(activityLogs.resourceId, taskId))
+            ).length,
+            1,
+          );
+        }
+      });
+      await t.test(
+        "rejected submissions restore welcome balance once",
+        async () => {
+          await db
+            .update(usage)
+            .set({ subscriptionCreditsBalance: 0, oneTimeCreditsBalance: 100 })
+            .where(eq(usage.userId, id));
+          reject = true;
+          assert.equal((await submit()).status, 500);
+          const [log] = (await logs()).filter(
+            (l) => l.amount === -100 && l.oneTimeBalanceAfter === 0,
+          );
+          assert.ok(log);
+          await Promise.all([
+            refundKieCredits(100, "retry", log.id),
+            refundKieCredits(100, "retry", log.id),
+          ]);
+          assert.deepEqual(await balance(), [0, 100]);
+        },
+      );
+    } finally {
+      await db.delete(user).where(eq(user.id, id));
+      await db.$client.end();
+    }
+  },
+);

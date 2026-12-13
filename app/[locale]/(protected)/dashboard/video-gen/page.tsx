@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { DEFAULT_VIDEO_MODEL_ID, GEMINI_OMNI_MODEL_ID } from "@/config/models";
+import { calculateVideoCredits } from "@/config/credits";
+import {
+  defaults,
+  OmniOptions,
+} from "@/components/video-generation/OmniOptions";
+import { uploadImage, videoBody } from "@/components/video-generation/upload";
+import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +20,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Film, Sparkles, Download, ExternalLink, Loader2, Upload } from "lucide-react";
+import {
+  Film,
+  Sparkles,
+  Download,
+  ExternalLink,
+  Loader2,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 import { ModelSelector, ModelCard } from "@/components/kie";
 import { TaskProgress } from "@/components/kie";
@@ -25,10 +39,19 @@ interface GeneratedVideo {
 }
 
 export default function VideoGenPage() {
-  const [modelId, setModelId] = useState("veo3_fast");
+  const [modelId, setModelId] = useState(DEFAULT_VIDEO_MODEL_ID);
+  const [options, setOptions] = useState(defaults);
+  const [submitting, setSubmitting] = useState(false);
+  const lock = useRef(false);
+  const omni = modelId === GEMINI_OMNI_MODEL_ID;
+  const cost = calculateVideoCredits(
+    modelId,
+    omni ? options.resolution : undefined,
+    omni ? options.duration : undefined,
+  );
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState("16:9");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState<File>();
   const [isGenerating, setIsGenerating] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [generatedVideos, setGeneratedVideos] = useState<GeneratedVideo[]>([]);
@@ -42,21 +65,34 @@ export default function VideoGenPage() {
     }
 
     setIsGenerating(true);
+    if (lock.current) return;
+    lock.current = true;
+    setSubmitting(true);
     try {
       const body: Record<string, unknown> = {
         modelId,
         prompt,
-        aspectRatio,
+        aspectRatio: modelId.startsWith("sora")
+          ? aspectRatio === "9:16"
+            ? "portrait"
+            : "landscape"
+          : aspectRatio,
+        ...(omni ? options : {}),
       };
 
-      if (imageUrl.trim()) {
-        body.imageUrl = imageUrl;
+      if (imageFile) {
+        const url = await uploadImage(imageFile);
+        if (url.startsWith("data:")) body.images = [url];
+        else body.imageUrl = url;
       }
 
       const response = await fetch("/api/kie/video", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        headers: {
+          "Idempotency-Key": crypto.randomUUID(),
+          "Content-Type": "application/json",
+        },
+        body: videoBody(body),
       });
 
       const result = await response.json();
@@ -71,20 +107,26 @@ export default function VideoGenPage() {
       console.error(error);
       toast.error("Failed to start generation");
       setIsGenerating(false);
+    } finally {
+      lock.current = false;
+      setSubmitting(false);
     }
   };
 
-  const handleComplete = useCallback((resultUrls: string[]) => {
-    resultUrls.forEach((url) => {
-      setGeneratedVideos((prev) => [
-        { url, taskId: activeTaskId || "" },
-        ...prev,
-      ]);
-    });
-    setActiveTaskId(null);
-    setIsGenerating(false);
-    toast.success("Video generated!");
-  }, [activeTaskId]);
+  const handleComplete = useCallback(
+    (resultUrls: string[]) => {
+      resultUrls.forEach((url) => {
+        setGeneratedVideos((prev) => [
+          { url, taskId: activeTaskId || "" },
+          ...prev,
+        ]);
+      });
+      setActiveTaskId(null);
+      setIsGenerating(false);
+      toast.success("Video generated!");
+    },
+    [activeTaskId],
+  );
 
   const handleError = useCallback(() => {
     setActiveTaskId(null);
@@ -100,7 +142,8 @@ export default function VideoGenPage() {
           Video Generation
         </h1>
         <p className="text-muted-foreground">
-          Create stunning videos with AI - Sora 2 & Veo 3.1
+          Create stunning videos with AI - Gemini Omni 1.1 Flash, Veo 3.1 Fast &
+          Sora 2
         </p>
       </div>
 
@@ -116,10 +159,12 @@ export default function VideoGenPage() {
               <Label>Select Model</Label>
               <ModelSelector
                 type="video"
+                videoCost={cost}
                 value={modelId}
                 onChange={setModelId}
                 className="mt-2"
               />
+              {omni && <OmniOptions value={options} onChange={setOptions} />}
             </div>
 
             {/* Prompt */}
@@ -135,17 +180,13 @@ export default function VideoGenPage() {
 
             {/* Starting Image (Optional) */}
             <div>
-              <Label>Starting Image URL (Optional)</Label>
+              <Label>Starting Image (Optional)</Label>
               <Input
-                placeholder="https://example.com/image.jpg"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => setImageFile(e.target.files?.[0])}
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Provide an image URL for image-to-video generation
-              </p>
             </div>
-
             {/* Aspect Ratio */}
             <div>
               <Label>Aspect Ratio</Label>
@@ -156,7 +197,6 @@ export default function VideoGenPage() {
                 <SelectContent>
                   <SelectItem value="16:9">Landscape (16:9)</SelectItem>
                   <SelectItem value="9:16">Portrait (9:16)</SelectItem>
-                  <SelectItem value="Auto">Auto</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -164,7 +204,7 @@ export default function VideoGenPage() {
             {/* Generate Button */}
             <Button
               onClick={handleGenerate}
-              disabled={isGenerating || !prompt.trim()}
+              disabled={submitting || isGenerating || !prompt.trim()}
               className="w-full"
             >
               {isGenerating ? (
@@ -175,7 +215,7 @@ export default function VideoGenPage() {
               ) : (
                 <>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Generate Video
+                  Generate Video · {cost}
                 </>
               )}
             </Button>
@@ -194,7 +234,8 @@ export default function VideoGenPage() {
 
             {/* Note about processing time */}
             <p className="text-xs text-muted-foreground text-center">
-              Video generation typically takes 2-10 minutes depending on the model
+              Video generation typically takes 2-10 minutes depending on the
+              model
             </p>
           </CardContent>
         </Card>
@@ -250,4 +291,3 @@ export default function VideoGenPage() {
     </div>
   );
 }
-

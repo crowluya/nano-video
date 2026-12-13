@@ -1481,7 +1481,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         bullets: [
           "Use text-to-video when you only have an idea and need the scene, action, and camera built from scratch.",
           "Use image-to-video when the product, character, or composition is already approved and you only need motion.",
-          "Use Veo 3.1 Fast for short 8-second iterations, and use Sora 2 when you need 10-second or 15-second runs.",
+          "Start with Gemini Omni 1.1 Flash at 360p for a 4-second test, or use Veo 3.1 Fast for an 8-second clip.",
         ],
       },
       {
@@ -1489,7 +1489,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         description:
           "This project does not expose one generic black-box model. The available options shape what users can realistically expect.",
         bullets: [
-          "The current video tool exposes Sora 2, Sora 2 Pro, and Veo 3.1 Fast rather than a single default video model.",
+          "Gemini Omni 1.1 Flash is the default (4–10s, 360p–4K, native audio, up to 7 references). Veo 3.1 Fast remains available.",
           "The workflow supports both text-to-video and image-to-video, with 16:9 and 9:16 framing in the public tool.",
           "Generation is not instant: the product warns users to expect roughly 2 to 10 minutes depending on the model.",
         ],
@@ -1664,7 +1664,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         description:
           "These numbers help users decide whether they are still exploring or ready for higher-quality runs.",
         bullets: [
-          "Veo 3.1 Fast is charged at 100 credits per generation in the current tool.",
+          "Gemini Omni 1.1 Flash costs 25–350 credits. Its 720p, 8-second default and Veo 3.1 Fast each cost 100 credits.",
           "Sora 2 Fast costs 80 credits for 10 seconds and 120 credits for 15 seconds.",
           "Sora 2 Pro costs 150 or 300 credits at 720p, and 300 or 600 credits at 1080p, depending on duration.",
         ],
@@ -1700,7 +1700,7 @@ const localizedLandingPageContent: Record<
           bullets: [
             "如果你只有想法，没有现成画面，就先走文生视频，让模型把场景、动作和镜头先搭起来。",
             "如果商品图、角色图或关键构图已经确定，就先走图生视频，把控制重点放在运动和镜头上。",
-            "如果你要先快速试方向，优先用 Veo 3.1 Fast 的 8 秒短输出；如果你需要 10 秒或 15 秒时长，再看 Sora 2。",
+            "可先用 Gemini Omni 1.1 Flash 的 360p、4 秒配置试拍，也可切换至 Veo 3.1 Fast 生成 8 秒视频。",
           ],
         },
         {
@@ -1708,7 +1708,7 @@ const localizedLandingPageContent: Record<
           description:
             "这个项目不是一个抽象的“视频 AI”，而是明确接了几种不同模型和参数组合。",
           bullets: [
-            "当前视频工具接的是 Sora 2、Sora 2 Pro 和 Veo 3.1 Fast，而不是一个默认黑盒模型。",
+            "默认使用 Gemini Omni 1.1 Flash，支持 4–10 秒、360p–4K、原生音频和最多 7 张参考图，也可切换至 Veo 3.1 Fast。",
             "实际流程同时支持文生视频和图生视频，公开工具里也给出了 16:9 和 9:16 两种主流画幅。",
             "生成不是秒出，产品内明确提示不同模型大约需要 2 到 10 分钟，所以内容里应该提前管理预期。",
           ],
@@ -1883,7 +1883,7 @@ const localizedLandingPageContent: Record<
           description:
             "这些数字能帮用户判断自己现在是在探索阶段，还是已经值得切到更高质量。",
           bullets: [
-            "Veo 3.1 Fast 当前每次生成扣 100 credits。",
+            "Gemini Omni 1.1 Flash 消耗 25–350 积分，默认 720p、8 秒与 Veo 3.1 Fast 均消耗 100 积分。",
             "Sora 2 Fast 的 10 秒和 15 秒分别是 80 credits 和 120 credits。",
             "Sora 2 Pro 在 720p 下是 150 或 300 credits，在 1080p 下是 300 或 600 credits，取决于时长。",
           ],
@@ -1914,13 +1914,12 @@ const landingPageComparisons: Partial<
       "Most broad traffic is really trying to answer one decision question: which option gets me to a usable result with the least wasted time or credits?",
     comparisonCards: [
       {
-        title: "Veo 3.1 Fast",
-        summary:
-          "Best when you want quick iterations and short outputs without waiting on a longer quality pass.",
+        title: "Gemini Omni 1.1 Flash",
+        summary: "The default model supports native audio, first and last frames, and up to seven reference images.",
         bullets: [
-          "Supports text-to-video and image-to-video in the current product flow.",
-          "Runs at 8 seconds and 720p with 16:9 or 9:16 framing.",
-          "Good default for testing concept, pacing, and prompt logic before spending more.",
+          "360p · 4s · 25 credits",
+          "720p · 8s · 100 credits",
+          "4K · 10s · 350 credits",
         ],
       },
       {
@@ -1951,13 +1950,12 @@ const landingPageComparisons: Partial<
       "Users searching pro, 2, limit, or length are usually trying to compare real tradeoffs, not just read a pricing box.",
     comparisonCards: [
       {
-        title: "Fastest path: Veo 3.1 Fast",
-        summary:
-          "Use this when you want a short, lower-friction test before committing to longer or more expensive runs.",
+        title: "Gemini Omni 1.1 Flash",
+        summary: "The default model supports native audio, first and last frames, and up to seven reference images.",
         bullets: [
-          "8-second output, 720p, 100 credits per run in the current codebase.",
-          "Best for checking whether the prompt logic and motion direction are working.",
-          "If 8 seconds is too restrictive, move to Sora 2 rather than trying to solve everything in the prompt.",
+          "360p · 4s · 25 credits",
+          "720p · 8s · 100 credits",
+          "4K · 10s · 350 credits",
         ],
       },
       {
@@ -1995,13 +1993,12 @@ const localizedLandingPageComparisons: Record<
         "很多总词流量表面上在搜 generator，实际上是在问一个决策问题：哪种选项能让我用最少的时间和 credits 得到第一条可用结果。",
       comparisonCards: [
         {
-          title: "Veo 3.1 Fast",
-          summary:
-            "适合想快速试方向、先验证概念和动作是否成立的用户。",
+          title: "Gemini Omni 1.1 Flash",
+          summary: "默认模型，支持原生音频、首尾帧和最多 7 张参考图。",
           bullets: [
-            "当前产品流程里支持文生视频和图生视频。",
-            "输出为 8 秒、720p，画幅是 16:9 或 9:16。",
-            "很适合先验证概念、节奏和 prompt 逻辑，再决定要不要升级成本。",
+            "360p · 4s · 25 积分",
+            "720p · 8s · 100 积分",
+            "4K · 10s · 350 积分",
           ],
         },
         {
@@ -2032,13 +2029,12 @@ const localizedLandingPageComparisons: Record<
         "搜 pro、2、limit、length 这类词的用户，本质是在比较真实取舍，而不是单纯看一个价格表。",
       comparisonCards: [
         {
-          title: "最快试错：Veo 3.1 Fast",
-          summary:
-            "适合先跑一个短、快、阻力更低的测试，再决定是否投入更长或更贵的生成。",
+          title: "Gemini Omni 1.1 Flash",
+          summary: "默认模型，支持原生音频、首尾帧和最多 7 张参考图。",
           bullets: [
-            "当前代码里是 8 秒、720p、每次 100 credits。",
-            "最适合先验证 prompt 逻辑和动作方向是否成立。",
-            "如果 8 秒太短，就切去 Sora 2，而不是在 prompt 里硬塞更多内容试图补时长。",
+            "360p · 4s · 25 积分",
+            "720p · 8s · 100 积分",
+            "4K · 10s · 350 积分",
           ],
         },
         {
@@ -2416,7 +2412,7 @@ const guidePageContent: Record<GuidePageKey, GuidePageContentSection> = {
         description:
           "Users checking settings and limits are often only one step away from purchase or generation.",
         bullets: [
-          "Veo 3.1 Fast currently runs at 8 seconds, 720p, and 100 credits per generation.",
+          "Gemini Omni 1.1 Flash costs 25–350 credits (100 for 720p, 8s). Veo 3.1 Fast runs at 8 seconds, 720p, and 100 credits per generation.",
           "Sora 2 Fast runs at 10 or 15 seconds, with 80 or 120 credits depending on duration.",
           "Sora 2 Pro adds 1080p quality mode, with credit cost rising as duration and quality increase.",
         ],
@@ -2534,7 +2530,7 @@ const localizedGuidePageContent: Record<
           description:
             "搜 settings 和 limits 的用户，通常离购买或正式生成只差一步。",
           bullets: [
-            "Veo 3.1 Fast 当前是 8 秒、720p、每次 100 credits。",
+            "Gemini Omni 1.1 Flash 消耗 25–350 积分（720p、8 秒为 100）。Veo 3.1 Fast 当前是 8 秒、720p、每次 100 credits。",
             "Sora 2 Fast 当前支持 10 秒或 15 秒，对应 80 或 120 credits。",
             "Sora 2 Pro 增加 1080p 质量模式，credits 会随着时长和质量上升。",
           ],

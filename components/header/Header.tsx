@@ -19,7 +19,7 @@ const Header = async () => {
   return (
     <header className="py-2 backdrop-blur-md sticky top-0 z-50">
       <nav className="flex justify-between items-center container max-w-8xl mx-auto">
-        <div className="flex items-center space-x-6 md:space-x-12">
+        <div className="flex items-center space-x-6 md:space-x-4">
           <I18nLink
             href="/"
             title={t("title")}
@@ -29,7 +29,7 @@ const Header = async () => {
             <Image src="/logo.png" alt="Logo" width={28} height={28} />
             <span
               className={cn(
-                "text-xl font-semibold highlight-text font-science-gothic"
+                "text-base sm:text-xl font-semibold highlight-text font-science-gothic"
               )}
             >
               {t("title")}
@@ -42,14 +42,14 @@ const Header = async () => {
 
         <div className="flex items-center gap-x-2 flex-1 justify-end">
           {/* Desktop controls */}
-          <div className="hidden lg:flex items-center gap-x-2">
+          <div className="hidden xl:flex items-center gap-x-2">
             <LocaleSwitcher />
             <ThemeToggle />
             <UserAvatar user={user as User} />
           </div>
 
           {/* Mobile controls */}
-          <div className="flex lg:hidden items-center gap-x-2">
+          <div className="flex xl:hidden items-center gap-x-2">
             <UserAvatar user={user as User} />
             <MobileMenu />
           </div>

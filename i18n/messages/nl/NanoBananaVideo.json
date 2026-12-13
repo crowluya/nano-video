@@ -5,7 +5,7 @@
       "text": "{welcomeCredits, number} welkomstcredits"
     },
     "title": "Nano Banana to Video - AI Video Generator",
-    "description": "Animeer een productfoto, portret of Nano Banana-afbeelding met Veo 3.1 Fast.",
+    "description": "Animeer een productfoto, portret of Nano Banana-afbeelding met Gemini Omni 1.1 Flash.",
     "getStarted": "Begin Met Maken",
     "viewGallery": "Bekijk Galerij",
     "sellingPoints": {
@@ -32,7 +32,7 @@
           },
           {
             "title": "Hoge Kwaliteit Output",
-            "description": "Download video’s van 8 seconden als MP4 in 720p."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden. Veo 3.1 Fast · 720p · 8s."
           },
           {
             "title": "Snelle Generatie",
@@ -108,7 +108,7 @@
         "details": [
           {
             "title": "Snelle Oplevering",
-            "description": "De meeste video's zijn klaar in 3-5 minuten met Veo 3.1 Fast."
+            "description": "Gemini Omni 1.1 Flash · Ingebouwde audio · Tot 7 referentiebeelden."
           },
           {
             "title": "Real-time Voortgang",
@@ -171,7 +171,7 @@
       "text": "Afbeelding naar video en controle met eerste en laatste frame"
     },
     "title": "Maak beweging vanuit een beeld of stuur de shot met het eerste en laatste frame",
-    "description": "Met Veo 3.1 kun je een stilstaand beeld animeren of zowel het begin- als eindframe vastzetten wanneer je meer continuiteit nodig hebt voor ads, reveals en social video.",
+    "description": "Met Gemini Omni 1.1 Flash kun je een stilstaand beeld animeren of zowel het begin- als eindframe vastzetten wanneer je meer continuiteit nodig hebt voor ads, reveals en social video.",
     "singleImage": {
       "eyebrow": "Afbeelding naar video",
       "title": "Begin met een frame en verander het in een verzorgde bewegende shot",
@@ -217,11 +217,11 @@
     "items": [
       {
         "question": "Hoe converteer ik Nano Banana naar video?",
-        "answer": "Upload een afbeelding, beschrijf de beweging en genereer een video met Veo 3.1 Fast. Nano Banana maakt of bewerkt de bronafbeelding. Veo animeert deze."
+        "answer": "Upload een afbeelding, beschrijf de beweging en genereer een video met Gemini Omni 1.1 Flash. Nano Banana maakt of bewerkt de bronafbeelding. Gemini Omni 1.1 Flash animeert deze."
       },
       {
         "question": "Is Nano Banana to video gratis?",
-        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Veo 3.1 Fast kost {videoCredits, number} credits."
+        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (720p · 8s) kost {videoCredits, number} credits."
       },
       {
         "question": "Hoe verwijder ik watermerk van Nano Banana video's?",
@@ -237,7 +237,7 @@
       },
       {
         "question": "Welke videoformaten worden ondersteund?",
-        "answer": "Download video’s van 8 seconden als MP4 in 720p."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden. Veo 3.1 Fast · 720p · 8s."
       },
       {
         "question": "Moet ik een account maken om het te gebruiken?",
@@ -251,7 +251,7 @@
   },
   "CTA": {
     "title": "Converteer Nano Banana Pro Afbeeldingen Nu naar Video",
-    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Veo 3.1 Fast kost {videoCredits, number} credits.",
+    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (720p · 8s) kost {videoCredits, number} credits.",
     "button": "Probeer Nu Gratis",
     "trustText": "Vertrouwd door creators wereldwijd",
     "features": {
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana video generator",
-    "subtitle": "Veo 3.1 Fast · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
     "costPerGeneration": "Kosten per Generatie",
     "selectModel": "Selecteer model",
     "availableCredits": "Beschikbaar",
@@ -302,6 +302,8 @@
     "imagesRequired": "afbeeldingen vereist",
     "parameters": "Parameters",
     "parameterPanel": {
+      "nativeAudio": "Ingebouwde audio",
+      "credits": "credits",
       "aspectRatio": {
         "label": "Beeldverhouding",
         "portrait": "9:16",
@@ -334,7 +336,7 @@
       "upgradeRequired": "Upgrade om de Master modus te gebruiken",
       "noImages": "Upload eerst afbeelding(en)",
       "singleImageRequired": "Upload 1 afbeelding voor Sora 2",
-      "dualImageRequired": "Upload 2 afbeeldingen voor Veo 3.1",
+      "dualImageRequired": "Upload 2 afbeeldingen voor Gemini Omni 1.1 Flash",
       "result": "Gegenereerde Storyboard Prompt",
       "applyToPrompt": "Toepassen op Prompt",
       "fast": "Snel",
@@ -368,6 +370,8 @@
     "referenceImage": "Referentieafbeelding",
     "parameters": "Parameters",
     "parameterPanel": {
+      "nativeAudio": "Ingebouwde audio",
+      "credits": "credits",
       "aspectRatio": {
         "label": "Beeldverhouding",
         "help": "De beeldverhouding van de gegenereerde afbeelding (1:1 vierkant, 16:9 liggend, 9:16 staand)"

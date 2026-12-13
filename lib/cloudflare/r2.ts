@@ -145,10 +145,12 @@ export const listR2Objects = async (
 export async function createPresignedUploadUrl({
   key,
   contentType,
+  contentLength,
   expiresIn = 600,
 }: {
   key: string;
   contentType: string;
+  contentLength?: number;
   expiresIn?: number;
 }): Promise<{ presignedUrl: string; publicObjectUrl: string }> {
   if (!process.env.R2_BUCKET_NAME || !process.env.R2_PUBLIC_URL) {
@@ -161,9 +163,10 @@ export async function createPresignedUploadUrl({
     Bucket: process.env.R2_BUCKET_NAME,
     Key: key,
     ContentType: contentType,
+    ContentLength: contentLength,
   });
 
-  const presignedUrl = await getSignedUrl(s3Client, command, { expiresIn });
+  const presignedUrl = await getSignedUrl(s3Client, command, { expiresIn, signableHeaders: contentLength ? new Set(["content-type","content-length"]) : undefined });
   const publicObjectUrl = `${process.env.R2_PUBLIC_URL.replace(/\/$/, '')}/${key}`;
 
   return { presignedUrl, publicObjectUrl };

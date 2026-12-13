@@ -1,9 +1,11 @@
+import { getSession } from "@/lib/auth/server";
+import { validImage, MAX_INLINE_BYTES } from "@/lib/kie/omni";
 import { createAIModel } from "@/lib/ai-model-factory";
 import { generateText } from "ai";
 import { NextRequest, NextResponse } from "next/server";
 
 // System prompt for cinematic storyboard generation
-const SYSTEM_PROMPT = `You are a professional cinematographer and AI video prompt engineer. Your task is to analyze images and generate highly detailed, cinematic prompts for AI video generation (Sora 2 and Veo 3.1).
+const SYSTEM_PROMPT = `You are a professional cinematographer and AI video prompt engineer. Your task is to analyze images and generate highly detailed, cinematic prompts for AI video generation (Gemini Omni 1.1 Flash, Sora 2 and Veo 3.1).
 
 When generating prompts, include:
 1. **Emotion & Mood**: Specific emotional atmosphere (e.g., "melancholic tension", "euphoric excitement")
@@ -31,68 +33,46 @@ For Veo 3.1 (two images): Analyze both start and end frames, then generate a pro
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { images, mode, modelType = "sora2" } = body;
-
-    // Validate inputs
-    if (!images || !Array.isArray(images) || images.length === 0) {
-      return NextResponse.json(
-        { error: "Images are required" },
-        { status: 400 }
-      );
-    }
-
-    // Validate model type
-    if (modelType === "sora2" && images.length !== 1) {
-      return NextResponse.json(
-        { error: "Sora 2 requires exactly 1 image" },
-        { status: 400 }
-      );
-    }
-
-    if (modelType === "veo3" && images.length !== 2) {
-      return NextResponse.json(
-        { error: "Veo 3.1 requires exactly 2 images (start and end frames)" },
-        { status: 400 }
-      );
-    }
-
+    const userId = (await getSession())?.user.id;
+    if (!userId)
+      return NextResponse.json({ error: "Login required" }, { status: 401 });
+    const raw = await request.text();
+    if (Buffer.byteLength(raw) > MAX_INLINE_BYTES)
+      return NextResponse.json({ error: "Images too large" }, { status: 413 });
+    const { images, mode, modelType = "sora2", frameMode } = JSON.parse(raw);
+    const max =
+      modelType === "omni"
+        ? 7
+        : modelType === "veo3"
+          ? 4
+          : modelType === "sora2"
+            ? 1
+            : 0;
+    if (
+      !Array.isArray(images) ||
+      !images.length ||
+      images.length > max ||
+      !images.every((src) => typeof src === "string" && validImage(src, userId))
+    )
+      return NextResponse.json({ error: "Invalid images" }, { status: 400 });
     // Determine which model to use based on mode (fast or master)
-    const modelId = mode === "master"
-      ? "google/gemini-2.0-flash-exp:free"  // Use flash for master mode
-      : "google/gemini-2.0-flash-exp:free";  // Use flash-lite for fast mode (using same for now as lite not available)
+    const modelId =
+      mode === "master"
+        ? "google/gemini-2.0-flash-exp:free" // Use flash for master mode
+        : "google/gemini-2.0-flash-exp:free"; // Use flash-lite for fast mode (using same for now as lite not available)
 
     // Create AI model
     const model = createAIModel("openrouter", modelId);
 
     // Prepare user message based on model type
-    let userPrompt = "";
-    const imageParts: any[] = [];
-
-    if (modelType === "sora2") {
-      userPrompt = `Analyze this image and generate a detailed cinematic prompt for Sora 2 video generation. The prompt should describe how this static image should come to life with motion, following all the guidelines provided.`;
-
-      // Add image
-      imageParts.push({
-        type: "image",
-        image: images[0], // Base64 data URL
-      });
-    } else {
-      userPrompt = `Analyze these two images (start frame and end frame) and generate a detailed cinematic prompt for Veo 3.1 video generation. The prompt should describe the transition and motion between these two frames, following all the guidelines provided.`;
-
-      // Add both images
-      images.forEach((image: string, index: number) => {
-        imageParts.push({
-          type: "text",
-          text: `${index === 0 ? "Start" : "End"} Frame:`,
-        });
-        imageParts.push({
-          type: "image",
-          image: image, // Base64 data URL
-        });
-      });
-    }
-
+    const userPrompt =
+      frameMode === "start-end-frame-to-video"
+        ? "Describe a cinematic transition between the first and last frames."
+        : "Animate the subject using all supplied reference images. Describe motion and camera movement.";
+    const imageParts = images.map((image: string) => ({
+      type: "image" as const,
+      image: image.startsWith("https:") ? new URL(image) : image,
+    }));
     // Generate prompt using AI
     const result = await generateText({
       model,
@@ -118,7 +98,7 @@ export async function POST(request: NextRequest) {
     if (!generatedPrompt) {
       return NextResponse.json(
         { error: "Failed to generate prompt" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -132,7 +112,7 @@ export async function POST(request: NextRequest) {
     console.error("Error generating storyboard prompt:", error);
     return NextResponse.json(
       { error: error.message || "Failed to generate storyboard prompt" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

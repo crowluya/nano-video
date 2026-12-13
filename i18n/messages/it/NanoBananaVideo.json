@@ -5,7 +5,7 @@
       "text": "{welcomeCredits, number} crediti di benvenuto"
     },
     "title": "Nano Banana to Video - Generatore di Video AI",
-    "description": "Anima una foto di prodotto, un ritratto o un’immagine creata con Nano Banana usando Veo 3.1 Fast.",
+    "description": "Anima una foto di prodotto, un ritratto o un’immagine creata con Nano Banana usando Gemini Omni 1.1 Flash.",
     "getStarted": "Inizia a Creare",
     "viewGallery": "Vedi Galleria",
     "sellingPoints": {
@@ -32,7 +32,7 @@
           },
           {
             "title": "Output di Alta Qualità",
-            "description": "Scarica video di 8 secondi in formato MP4 a 720p."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Audio nativo · Fino a 7 immagini di riferimento. Veo 3.1 Fast · 720p · 8s."
           },
           {
             "title": "Generazione Veloce",
@@ -108,7 +108,7 @@
         "details": [
           {
             "title": "Consegna Rapida",
-            "description": "La maggior parte dei video è pronta in 3-5 minuti con Veo 3.1 Fast."
+            "description": "Gemini Omni 1.1 Flash · Audio nativo · Fino a 7 immagini di riferimento."
           },
           {
             "title": "Progresso in Tempo Reale",
@@ -171,7 +171,7 @@
       "text": "Da immagine a video e controllo con primo e ultimo frame"
     },
     "title": "Crea movimento da una sola immagine oppure guida lo shot con primo e ultimo frame",
-    "description": "Con Veo 3.1 puoi animare un singolo still oppure bloccare inizio e fine dello shot quando ti serve piu continuita per ads, reveal e video social.",
+    "description": "Con Gemini Omni 1.1 Flash puoi animare un singolo still oppure bloccare inizio e fine dello shot quando ti serve piu continuita per ads, reveal e video social.",
     "singleImage": {
       "eyebrow": "Da immagine a video",
       "title": "Parti da un frame e trasformalo in uno shot in movimento rifinito",
@@ -217,11 +217,11 @@
     "items": [
       {
         "question": "Come convertire Nano Banana in video?",
-        "answer": "Carica un’immagine, descrivi il movimento e genera il video con Veo 3.1 Fast. Nano Banana crea o modifica l’immagine di partenza, mentre Veo la anima."
+        "answer": "Carica un’immagine, descrivi il movimento e genera il video con Gemini Omni 1.1 Flash. Nano Banana crea o modifica l’immagine di partenza, mentre Gemini Omni 1.1 Flash la anima."
       },
       {
         "question": "Nano Banana to video è gratuito?",
-        "answer": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Veo 3.1 Fast costa {videoCredits, number} crediti."
+        "answer": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (720p · 8s) costa {videoCredits, number} crediti."
       },
       {
         "question": "Come rimuovere il watermark dai video Nano Banana?",
@@ -237,7 +237,7 @@
       },
       {
         "question": "Quali formati video sono supportati?",
-        "answer": "Scarica video di 8 secondi in formato MP4 a 720p."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Audio nativo · Fino a 7 immagini di riferimento. Veo 3.1 Fast · 720p · 8s."
       },
       {
         "question": "Devo creare un account per usarlo?",
@@ -251,7 +251,7 @@
   },
   "CTA": {
     "title": "Converti le Immagini Nano Banana Pro in Video Ora",
-    "description": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Veo 3.1 Fast costa {videoCredits, number} crediti.",
+    "description": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (720p · 8s) costa {videoCredits, number} crediti.",
     "button": "Prova Gratis Ora",
     "trustText": "Fidato dai creator in tutto il mondo",
     "features": {
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "generatore di video nano banana",
-    "subtitle": "Veo 3.1 Fast · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
     "costPerGeneration": "Costo per Generazione",
     "selectModel": "Seleziona modello",
     "availableCredits": "Disponibile",
@@ -302,6 +302,8 @@
     "imagesRequired": "immagini richieste",
     "parameters": "Parametri",
     "parameterPanel": {
+      "nativeAudio": "Audio nativo",
+      "credits": "crediti",
       "aspectRatio": {
         "label": "Proporzioni",
         "portrait": "9:16",
@@ -334,7 +336,7 @@
       "upgradeRequired": "Aggiorna per usare la modalità Master",
       "noImages": "Carica prima immagine/i",
       "singleImageRequired": "Carica 1 immagine per Sora 2",
-      "dualImageRequired": "Carica 2 immagini per Veo 3.1",
+      "dualImageRequired": "Carica 2 immagini per Gemini Omni 1.1 Flash",
       "result": "Prompt Storyboard Generato",
       "applyToPrompt": "Applica al Prompt",
       "fast": "Veloce",
@@ -368,6 +370,8 @@
     "referenceImage": "Immagine di Riferimento",
     "parameters": "Parametri",
     "parameterPanel": {
+      "nativeAudio": "Audio nativo",
+      "credits": "crediti",
       "aspectRatio": {
         "label": "Proporzioni",
         "help": "Le proporzioni dell'immagine generata (1:1 quadrato, 16:9 panorama, 9:16 ritratto)"

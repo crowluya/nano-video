@@ -15,6 +15,7 @@ import {
   KIE_VIDEO_MODELS,
   KIE_MUSIC_MODELS,
 } from "@/config/models";
+import {calculateVideoCredits} from "@/config/credits";
 import { Coins } from "lucide-react";
 
 type ModelType = "image" | "video" | "music";
@@ -23,6 +24,7 @@ interface ModelSelectorProps {
   type: ModelType;
   value: string;
   onChange: (value: string) => void;
+  videoCost?:number;
   disabled?: boolean;
   className?: string;
 }
@@ -31,7 +33,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   type,
   value,
   onChange,
-  disabled,
+  videoCost,disabled,
   className,
 }) => {
   const models = getModelsForType(type);
@@ -46,7 +48,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               <span>{selectedModel.name}</span>
               <Badge variant="secondary" className="text-xs">
                 <Coins className="h-3 w-3 mr-1" />
-                {selectedModel.creditsPerGeneration}
+                {videoCost??selectedModel.creditsPerGeneration}
               </Badge>
             </div>
           ) : (
@@ -139,13 +141,13 @@ function getModelsForType(type: ModelType) {
         creditsPerGeneration: m.creditsPerGeneration,
       }));
     case "video":
-      return KIE_VIDEO_MODELS.map((m) => ({
+      return KIE_VIDEO_MODELS.filter(m=>!m.id.startsWith("veo-3.1-")||m.id==="veo-3.1-fast").map((m) => ({
         id: m.id,
         name: m.name,
         description: m.description,
         features: m.features,
         // Video credits are calculated dynamically based on resolution and duration
-        creditsPerGeneration: undefined,
+        creditsPerGeneration: calculateVideoCredits(m.id),
       }));
     case "music":
       return KIE_MUSIC_MODELS.map((m) => ({

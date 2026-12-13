@@ -10,14 +10,14 @@ import { createActivityLog } from "@/actions/usage/activity-logs";
 import { apiResponse } from "@/lib/api-response";
 import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { activityLogs as activityLogsSchema, creditLogs as creditLogsSchema, taskCreditMappings } from "@/lib/db/schema";
+import { activityLogs as activityLogsSchema,  } from "@/lib/db/schema";
 import { getKieClient, KieUpstreamError } from "@/lib/kie";
-import { refundKieCredits } from "@/lib/kie/credits";
+import { refreshVideo,taskOwner } from "@/lib/kie/video-status";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 const querySchema = z.object({
-  taskId: z.string().min(1, "Task ID is required"),
+  taskId: z.string().min(1).max(256).regex(/^[a-zA-Z0-9_-]+$/),
   type: z.enum(["image", "video", "music"]),
   modelId: z.string().optional(),
 });
@@ -106,7 +106,7 @@ export async function GET(req: Request) {
     const rawParams = {
       taskId: url.searchParams.get("taskId"),
       type: url.searchParams.get("type"),
-      modelId: url.searchParams.get("modelId"),
+      modelId: url.searchParams.get("modelId") ?? undefined,
     };
 
     const validationResult = querySchema.safeParse(rawParams);
@@ -118,6 +118,9 @@ export async function GET(req: Request) {
     }
 
     const { taskId, type, modelId } = validationResult.data;
+    const owner=await taskOwner(taskId);
+    if(owner && (owner.userId!==userId||owner.type!==type))return apiResponse.notFound();
+    if(type==="video")return apiResponse.success(await refreshVideo(taskId,owner?.model??modelId,userId,!!owner));
     const client = getKieClient();
 
     let status: "pending" | "processing" | "success" | "failed" = "pending";
@@ -193,129 +196,6 @@ export async function GET(req: Request) {
           status = "processing";
         }
       }
-    } else if (type === "video") {
-      // Determine which video status endpoint to use based on modelId
-      if (modelId === "veo3" || modelId === "veo3_fast" || (modelId?.startsWith("veo-3") ?? false)) {
-        const veoStatus = await client.getVeo3Status(taskId);
-
-        if (veoStatus.successFlag === 1) {
-          status = "success";
-          // Priority 1: Extract from response.resultUrls (actual API format)
-          if (veoStatus.response?.resultUrls && veoStatus.response.resultUrls.length > 0) {
-            resultUrls = veoStatus.response.resultUrls;
-          }
-          // Priority 2: Parse legacy resultUrls JSON string
-          else if (veoStatus.resultUrls) {
-            try {
-              const urls = JSON.parse(veoStatus.resultUrls);
-              resultUrls = Array.isArray(urls) ? urls : [urls];
-            } catch {
-              resultUrls = [veoStatus.resultUrls];
-            }
-          }
-          // Priority 3: Use videoUrl if exists
-          else if (veoStatus.videoUrl) {
-            resultUrls = [veoStatus.videoUrl];
-          }
-        } else if (veoStatus.successFlag === 2 || veoStatus.successFlag === 3) {
-          status = "failed";
-          upstreamErrorMessage = veoStatus.errorMessage || null;
-          upstreamErrorCode = veoStatus.errorCode || null;
-        } else {
-          status = "processing";
-        }
-      } else if (modelId === "runway-gen3") {
-        const runwayStatus = await client.getRunwayStatus(taskId);
-
-        if (runwayStatus.state === "success") {
-          status = "success";
-          if (runwayStatus.videoInfo?.videoUrl) {
-            resultUrls = [runwayStatus.videoInfo.videoUrl];
-          }
-        } else if (runwayStatus.state === "fail") {
-          status = "failed";
-          upstreamErrorMessage = null;
-        } else {
-          status = "processing";
-        }
-      } else {
-        // Sora 2, Wan use generic job endpoint
-        const jobStatus = await client.getSora2Status(taskId);
-
-        if (jobStatus.state === "success") {
-          status = "success";
-          if (jobStatus.resultJson) {
-            try {
-              const result = JSON.parse(jobStatus.resultJson);
-              resultUrls = result.resultUrls || result.result_urls || [];
-            } catch {
-              // Ignore parse error
-            }
-          }
-        } else if (jobStatus.state === "fail" || jobStatus.state === "failed") {
-          status = "failed";
-        } else {
-          status = "processing";
-        }
-      }
-
-      // If task failed, check if we need to refund credits
-      if (status === "failed" && type === "video") {
-        try {
-          // Find the credit log mapping for this task
-          const mapping = await db.select()
-            .from(taskCreditMappings)
-            .where(and(
-              eq(taskCreditMappings.taskId, taskId),
-              eq(taskCreditMappings.refunded, false)
-            ))
-            .limit(1);
-
-          if (mapping.length > 0 && mapping[0].creditLogId) {
-            const creditLogId = mapping[0].creditLogId;
-
-            // Get the original credit log to find the amount
-            const creditLog = await db.select()
-              .from(creditLogsSchema)
-              .where(eq(creditLogsSchema.id, creditLogId))
-              .limit(1);
-
-            if (creditLog.length > 0) {
-              const amountToRefund = Math.abs(creditLog[0].amount);
-
-              // Refund credits
-              const refundResult = await refundKieCredits(
-                amountToRefund,
-                `Refund for failed video generation task: ${taskId}`,
-                creditLogId
-              );
-
-              if (refundResult.success) {
-                // Mark as refunded
-                await db.update(taskCreditMappings)
-                  .set({ refunded: true })
-                  .where(eq(taskCreditMappings.id, mapping[0].id));
-
-                // Log activity
-                await createActivityLog({
-                  action: 'video_generation_failed_refunded',
-                  resourceType: 'video',
-                  resourceId: taskId,
-                  metadata: {
-                    taskId,
-                    creditsRefunded: amountToRefund,
-                  },
-                }).catch(err => console.error('Failed to log activity:', err));
-
-                console.log(`Credits refunded for failed task ${taskId}: ${amountToRefund}`);
-              }
-            }
-          }
-        } catch (refundError) {
-          console.error(`Failed to refund credits for task ${taskId}:`, refundError);
-          // Don't fail the status check, just log the error
-        }
-      }
     } else if (type === "music") {
       const sunoStatus = await client.getSunoStatus(taskId);
 
@@ -334,7 +214,7 @@ export async function GET(req: Request) {
     }
 
     // Write succeeded/failed activity logs with sanitized reason and internal error details.
-    if ((status === 'success' || status === 'failed') && (type === 'video' || type === 'image' || type === 'music')) {
+    if ((status === 'success' || status === 'failed') && (type === 'image' || type === 'music')) {
       const action = `${type}_generation_${status === 'success' ? 'succeeded' : 'failed'}`;
       const alreadyLogged = await hasExistingFinalLog({ userId, taskId, action });
 
@@ -374,25 +254,13 @@ export async function GET(req: Request) {
       }
     }
 
-    // Check if credits were refunded for failed tasks
-    let creditsRefunded = false;
-    if (status === "failed" && type === "video") {
-      const mapping = await db.select()
-        .from(taskCreditMappings)
-        .where(eq(taskCreditMappings.taskId, taskId))
-        .limit(1)
-        .catch(() => []);
-
-      creditsRefunded = mapping.length > 0 ? mapping[0].refunded : false;
-    }
-
     return apiResponse.success({
       taskId,
       type,
       status,
       resultUrls,
       isComplete: status === "success" || status === "failed",
-      creditsRefunded,
+      creditsRefunded:false,
     });
 
   } catch (error: unknown) {

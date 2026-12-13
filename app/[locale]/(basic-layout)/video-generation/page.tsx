@@ -19,7 +19,7 @@ export async function generateMetadata({
   return constructMetadata({
     page: "VideoGeneration",
     title: "Video Generation - AI Demo",
-    description: "Generate videos from text, an image, or start and end frames with Veo 3.1 Fast.",
+    description: "Generate videos from text, an image, or start and end frames with Gemini Omni 1.1 Flash or Veo 3.1 Fast.",
     locale: locale as Locale,
     path: `/video-generation`,
   });

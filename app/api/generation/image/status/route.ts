@@ -6,15 +6,15 @@
 import { getKieImageModel } from "@/config/models";
 import { apiResponse } from "@/lib/api-response";
 import { getSession } from "@/lib/auth/server";
-import { db } from "@/lib/db";
-import { taskCreditMappings } from "@/lib/db/schema";
+import {taskOwner} from "@/lib/kie/video-status";
+
 import { getKieClient } from "@/lib/kie";
-import { refundKieCredits } from "@/lib/kie/credits";
-import { eq } from "drizzle-orm";
+import { settleTask } from "@/lib/kie/credits";
+
 import { z } from 'zod';
 
 const statusSchema = z.object({
-  taskId: z.string(),
+  taskId: z.string().min(1).max(256).regex(/^[a-zA-Z0-9_-]+$/),
   modelId: z.string(),
 });
 
@@ -28,6 +28,10 @@ export async function POST(req: Request) {
     }
 
     const { taskId, modelId } = validationResult.data;
+    const userId=(await getSession())?.user.id;
+    if(!userId)return apiResponse.unauthorized();
+    const owner=await taskOwner(taskId);
+    if(owner&&(owner.userId!==userId||owner.type!=="image"||(owner.model&&owner.model!==modelId)))return apiResponse.notFound();
 
     // Validate model exists
     const modelConfig = getKieImageModel(modelId);
@@ -82,31 +86,7 @@ export async function POST(req: Request) {
 
     // If failed, attempt refund
     if (status === "failed") {
-      // Get credit mapping for refund
-      const session = await getSession();
-      if (session?.user) {
-        const mapping = await db.select()
-          .from(taskCreditMappings)
-          .where(eq(taskCreditMappings.taskId, taskId))
-          .limit(1);
-
-        if (mapping.length > 0 && !mapping[0].refunded) {
-          try {
-            await refundKieCredits(
-              modelConfig.creditsPerGeneration || 10,
-              `Refund for failed image generation: ${modelId}`,
-              mapping[0].creditLogId
-            );
-            // Mark as refunded
-            await db.update(taskCreditMappings)
-              .set({ refunded: true })
-              .where(eq(taskCreditMappings.id, mapping[0].id));
-          } catch (err) {
-            console.error('Failed to refund credits:', err);
-          }
-        }
-      }
-
+      if(owner)await settleTask({taskId,expectedUserId:userId,status:"failed",resourceType:"image",metadata:{modelId}});
       return apiResponse.success({
         status: "failed",
         error: "Image generation failed",

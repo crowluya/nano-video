@@ -455,7 +455,7 @@ export class KieClient {
 
   async getVeo3Status(taskId: string): Promise<Veo3StatusResponse> {
     const response = await this.request<KieApiResponse<Veo3StatusResponse>>(
-      `/api/v1/veo/record-info?taskId=${taskId}`,
+      `/api/v1/veo/record-info?taskId=${encodeURIComponent(taskId)}`,
       { method: 'GET' }
     );
     return response.data;
@@ -531,6 +531,20 @@ export class KieClient {
   // ===========================================================================
   // Video Generation - Sora 2
   // ===========================================================================
+
+  async generateGeminiOmniVideo(params: import("./types").GeminiOmniRequest): Promise<string> {
+    const response = await this.request<KieApiResponse<KieTaskResponse>>(
+      '/api/v1/jobs/createTask', { method: 'POST', body: JSON.stringify(params) }
+    );
+    return response.data.taskId;
+  }
+
+  async getJobStatus(taskId: string) {
+    const response = await this.request<KieApiResponse<import("./types").MarketJobStatusResponse>>(
+      '/api/v1/jobs/recordInfo?taskId=' + encodeURIComponent(taskId), { method: 'GET', cache: 'no-store' }
+    );
+    return response.data;
+  }
 
   async generateSora2Video(params: Sora2Request): Promise<string> {
     const response = await this.request<KieApiResponse<KieTaskResponse>>(

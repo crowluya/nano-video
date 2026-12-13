@@ -5,7 +5,7 @@
       "text": "登録で {welcomeCredits, number} クレジット"
     },
     "title": "Nano Banana to Video - AIビデオジェネレーター",
-    "description": "商品写真、ポートレート、Nano Banana で作った画像を Veo 3.1 Fast で動画にできます。",
+    "description": "商品写真、ポートレート、Nano Banana で作った画像を Gemini Omni 1.1 Flash で動画にできます。",
     "getStarted": "作成開始",
     "viewGallery": "ギャラリーを見る",
     "sellingPoints": {
@@ -32,7 +32,7 @@
           },
           {
             "title": "高品質出力",
-            "description": "8秒の動画を 720p の MP4 形式でダウンロードできます。"
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚. Veo 3.1 Fast · 720p · 8s."
           },
           {
             "title": "高速生成",
@@ -108,7 +108,7 @@
         "details": [
           {
             "title": "迅速な納期",
-            "description": "Veo 3.1 Fastを使用すると、ほとんどのビデオが3〜5分で準備完了。"
+            "description": "Gemini Omni 1.1 Flash · ネイティブ音声 · 参照画像は最大7枚."
           },
           {
             "title": "リアルタイム進捗",
@@ -171,7 +171,7 @@
       "text": "1 枚画像から動画生成と開始・終了フレーム制御"
     },
     "title": "1 枚の画像から動きを作ることも、開始フレームと終了フレームでショットを導くこともできます",
-    "description": "Veo 3.1 を使えば、1 枚の静止画を動画に変換したり、開始フレームと終了フレームを固定して広告、演出、SNS 向け動画の連続性をより強くコントロールできます。",
+    "description": "Gemini Omni 1.1 Flash を使えば、1 枚の静止画を動画に変換したり、開始フレームと終了フレームを固定して広告、演出、SNS 向け動画の連続性をより強くコントロールできます。",
     "singleImage": {
       "eyebrow": "1 枚画像から動画",
       "title": "1 枚のフレームから完成度の高い動くショットへ",
@@ -217,11 +217,11 @@
     "items": [
       {
         "question": "Nano Bananaをビデオに変換する方法は？",
-        "answer": "画像をアップロードし、動きを説明して Veo 3.1 Fast で動画を生成します。Nano Banana で元の画像を作成・編集し、Veo で動きを加えます。"
+        "answer": "画像をアップロードし、動きを説明して Gemini Omni 1.1 Flash で動画を生成します。Nano Banana で元の画像を作成・編集し、Gemini Omni 1.1 Flash で動きを加えます。"
       },
       {
         "question": "Nano Banana to Videoは無料ですか？",
-        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Veo 3.1 Fast の動画1本に {videoCredits, number} クレジットを使用します。"
+        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (720p · 8s) の動画1本に {videoCredits, number} クレジットを使用します。"
       },
       {
         "question": "Nano Bananaビデオからウォーターマークを削除する方法は？",
@@ -237,7 +237,7 @@
       },
       {
         "question": "どのビデオ形式がサポートされていますか？",
-        "answer": "8秒の動画を 720p の MP4 形式でダウンロードできます。"
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚. Veo 3.1 Fast · 720p · 8s."
       },
       {
         "question": "使用するにはアカウントを作成する必要がありますか？",
@@ -251,7 +251,7 @@
   },
   "CTA": {
     "title": "今すぐ Nano Banana Pro Images を動画に変換",
-    "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Veo 3.1 Fast の動画1本に {videoCredits, number} クレジットを使用します。",
+    "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (720p · 8s) の動画1本に {videoCredits, number} クレジットを使用します。",
     "button": "今すぐ無料で試す",
     "trustText": "世界中のクリエイターに信頼されています",
     "features": {
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana ビデオジェネレーター",
-    "subtitle": "Veo 3.1 Fast · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
     "costPerGeneration": "生成あたりのコスト",
     "selectModel": "モデルを選択",
     "availableCredits": "利用可能",
@@ -302,6 +302,8 @@
     "imagesRequired": "枚の画像が必要",
     "parameters": "パラメーター",
     "parameterPanel": {
+      "nativeAudio": "ネイティブ音声",
+      "credits": "クレジット",
       "aspectRatio": {
         "label": "アスペクト比",
         "portrait": "9:16",
@@ -334,7 +336,7 @@
       "upgradeRequired": "マスターモードを使用するにはアップグレードが必要です",
       "noImages": "まず画像をアップロードしてください",
       "singleImageRequired": "Sora 2 用に1枚の画像をアップロード",
-      "dualImageRequired": "Veo 3.1 用に2枚の画像をアップロード",
+      "dualImageRequired": "Gemini Omni 1.1 Flash 用に2枚の画像をアップロード",
       "result": "生成されたストーリーボードプロンプト",
       "applyToPrompt": "プロンプトに適用",
       "fast": "高速",
@@ -368,6 +370,8 @@
     "referenceImage": "参照画像",
     "parameters": "パラメーター",
     "parameterPanel": {
+      "nativeAudio": "ネイティブ音声",
+      "credits": "クレジット",
       "aspectRatio": {
         "label": "アスペクト比",
         "help": "生成画像のアスペクト比（1:1 正方形、16:9 横向き、9:16 縦向き）"

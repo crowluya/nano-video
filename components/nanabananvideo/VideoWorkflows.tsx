@@ -152,7 +152,7 @@ function WorkflowCard({
               <span>{copy.videoLabel}</span>
               <span className="inline-flex items-center gap-2 text-white/70">
                 <Play className="h-3.5 w-3.5 fill-current" />
-                Veo 3.1
+                Gemini Omni 1.1 Flash
               </span>
             </div>
             <video

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -51,63 +51,90 @@ export const TaskProgress: React.FC<TaskProgressProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [pollCount, setPollCount] = useState(0);
 
-  const pollStatus = useCallback(async () => {
-    try {
-      const params = new URLSearchParams({
-        taskId,
-        type,
-        ...(modelId && { modelId }),
-      });
+  const [retry, setRetry] = useState(0);
+  const failures = useRef(0);
+  const callbacks = useRef({ onComplete, onError });
+  useEffect(() => {
+    callbacks.current = { onComplete, onError };
+  }, [onComplete, onError]);
+  const pollStatus = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        const params = new URLSearchParams({
+          taskId,
+          type,
+          ...(modelId && { modelId }),
+        });
 
-      const response = await fetch(`/api/kie/status?${params}`);
-      const result = await response.json();
+        const response = await fetch(`/api/kie/status?${params}`, { signal });
+        const result = await response.json();
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Failed to check status");
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "Failed to check status");
+        }
+
+        const data = result.data as PollResult;
+
+        if (signal.aborted) return true;
+        failures.current = 0;
+        setStatus(data.status);
+
+        // Update progress based on status
+        if (data.status === "processing") {
+          setProgress((prev) => Math.min(prev + 5, 90));
+        } else if (data.status === "success") {
+          setProgress(100);
+          setResultUrls(data.resultUrls);
+          callbacks.current.onComplete?.(data.resultUrls);
+        } else if (data.status === "failed") {
+          setError("Generation failed");
+          callbacks.current.onError?.("Generation failed");
+        }
+
+        return data.isComplete;
+      } catch (err) {
+        if (signal.aborted) return true;
+        if (++failures.current < 4) return false;
+        const errorMessage =
+          err instanceof Error ? err.message : "Unknown error";
+        setError(errorMessage);
+        setStatus("failed");
+        callbacks.current.onError?.(errorMessage);
+        return true; // Stop polling on error
       }
-
-      const data = result.data as PollResult;
-
-      setStatus(data.status);
-
-      // Update progress based on status
-      if (data.status === "processing") {
-        setProgress((prev) => Math.min(prev + 5, 90));
-      } else if (data.status === "success") {
-        setProgress(100);
-        setResultUrls(data.resultUrls);
-        onComplete?.(data.resultUrls);
-      } else if (data.status === "failed") {
-        setError("Generation failed");
-        onError?.("Generation failed");
-      }
-
-      return data.isComplete;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Unknown error";
-      setError(errorMessage);
-      setStatus("failed");
-      onError?.(errorMessage);
-      return true; // Stop polling on error
-    }
-  }, [taskId, type, modelId, onComplete, onError]);
+    },
+    [taskId, type, modelId],
+  );
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
+    const controller = new AbortController();
+    failures.current = 0;
     let isCancelled = false;
     let currentPollCount = 0;
 
     const poll = async () => {
       if (isCancelled) return;
 
-      const isComplete = await pollStatus();
+      const isComplete = await pollStatus(controller.signal);
+      if (!isComplete && !isCancelled && currentPollCount + 1 >= maxPolls) {
+        const message =
+          type === "video"
+            ? "Status timed out. The job may still complete. Confirmed failures are refunded via callback."
+            : "Status timed out.";
+        setError(message);
+        setStatus("failed");
+        callbacks.current.onError?.(message);
+        return;
+      }
 
       if (!isComplete && currentPollCount < maxPolls && !isCancelled) {
         currentPollCount++;
         setPollCount(currentPollCount);
         // Add initial delay to avoid immediate polling after task creation
-        const delay = currentPollCount === 1 ? Math.max(pollInterval, 3000) : pollInterval;
-        timeoutId = setTimeout(poll, delay);
+        const delay =
+          currentPollCount === 1 ? Math.max(pollInterval, 3000) : pollInterval;
+        timeoutId = setTimeout(poll, delay * 2 ** failures.current);
       }
     };
 
@@ -119,15 +146,17 @@ export const TaskProgress: React.FC<TaskProgressProps> = ({
     }, 2000);
 
     return () => {
+      controller.abort();
       isCancelled = true;
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [pollStatus, pollInterval, maxPolls]); // Removed pollCount from dependencies
+  }, [pollStatus, pollInterval, maxPolls, type, retry]); // Removed pollCount from dependencies
 
   const handleRetry = useCallback(() => {
     setStatus("pending");
     setProgress(0);
     setError(null);
+    setRetry((v) => v + 1);
     setPollCount(0);
   }, []);
 
@@ -190,9 +219,7 @@ export const TaskProgress: React.FC<TaskProgressProps> = ({
           )}
         </div>
 
-        {status !== "failed" && (
-          <Progress value={progress} className="h-2" />
-        )}
+        {status !== "failed" && <Progress value={progress} className="h-2" />}
 
         {/* Result Preview */}
         {status === "success" && resultUrls.length > 0 && (
@@ -250,4 +277,3 @@ export const TaskProgress: React.FC<TaskProgressProps> = ({
 };
 
 export default TaskProgress;
-

@@ -1,3 +1,4 @@
+import {getSession} from "@/lib/auth/server";
 /**
  * Kie.ai File Upload API Route
  * 
@@ -31,6 +32,7 @@ const inputSchema = z.discriminatedUnion("type", [
 ]);
 
 export async function POST(req: Request) {
+  if(!(await getSession())?.user)return apiResponse.unauthorized();
   try {
     const apiKey = process.env.KIE_API_KEY;
     if (!apiKey) {

@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NOWOŚĆ",
-      "text": "Veo 3.1 do obrazu na wideo i sterowania pierwsza oraz ostatnia klatka",
+      "text": "Gemini Omni 1.1 Flash do obrazu na wideo i sterowania pierwsza oraz ostatnia klatka",
       "href": "/nanabananvideo"
     },
     "title": "Zmien jedno zdjecie w wideo albo steruj finalem pierwsza i ostatnia klatka",
-    "description": "Generuj wideo Veo 3.1 z jednego obrazu referencyjnego albo zablokuj poczatek i koniec ujecia, aby uzyskac wieksza spojnosci w reklamach, revealach i tresciach social.",
-    "getStarted": "Wyprobuj Veo 3.1",
+    "description": "Generuj wideo Gemini Omni 1.1 Flash z jednego obrazu referencyjnego albo zablokuj poczatek i koniec ujecia, aby uzyskac wieksza spojnosci w reklamach, revealach i tresciach social.",
+    "getStarted": "Wyprobuj Gemini Omni 1.1 Flash",
     "getStartedLink": "/nanabananvideo",
     "viewDocs": "Zobacz Dokumentację",
     "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
@@ -339,7 +339,7 @@
       "text": "Obraz do wideo oraz kontrola pierwsza i ostatnia klatka"
     },
     "title": "Tworz ruch z jednego obrazu albo prowadz ujecie pierwsza i ostatnia klatka",
-    "description": "Dzieki Veo 3.1 mozesz animowac pojedynczy obraz albo zablokowac poczatek i koniec ujecia, gdy potrzebujesz wiekszej spojnosci w reklamach, revealach i materialach social video.",
+    "description": "Dzieki Gemini Omni 1.1 Flash mozesz animowac pojedynczy obraz albo zablokowac poczatek i koniec ujecia, gdy potrzebujesz wiekszej spojnosci w reklamach, revealach i materialach social video.",
     "singleImage": {
       "eyebrow": "Obraz do wideo",
       "title": "Zacznij od jednej klatki i zmien ja w dopracowane ruchome ujecie",

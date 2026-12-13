@@ -225,6 +225,7 @@ export interface Sora2Input {
 }
 
 export interface Sora2Request {
+  callBackUrl?: string;
   model: Sora2Model;
   input: Sora2Input;
 }
@@ -442,3 +443,30 @@ export const DEFAULT_POLLING_OPTIONS = {
   },
 } as const;
 
+
+export type GeminiOmniDuration = "4"|"6"|"8"|"10";
+export type GeminiOmniResolution = "360p"|"720p"|"1080p"|"4k";
+export type GeminiOmniAspectRatio = "16:9"|"9:16";
+export interface GeminiOmniInput {
+ prompt:string;
+ duration:GeminiOmniDuration;
+ resolution:GeminiOmniResolution;
+ aspect_ratio:GeminiOmniAspectRatio;
+ first_frame_url?:string;
+ last_frame_url?:string;
+ image_urls?:string[];
+}
+export interface GeminiOmniRequest {
+ model:typeof import("@/config/models").GEMINI_OMNI_MODEL_ID;
+ input:GeminiOmniInput;
+ callBackUrl?:string;
+}
+export interface MarketJobStatusResponse {
+ taskId?:string;
+ state:"waiting"|"queuing"|"generating"|"success"|"fail"|"failed";
+ model?:string;
+ resultJson?:string;
+ failCode?:string;
+ failMsg?:string;
+ creditsConsumed?:number;
+}
