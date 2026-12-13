@@ -3,6 +3,19 @@ import assert from "node:assert/strict";
 import { omniInput, videoSchema, validImage } from "../lib/kie/omni";
 import { GEMINI_OMNI_MODEL_ID as modelId } from "../config/models";
 import { videoBody, uploadImage } from "../components/video-generation/upload";
+import { isValidVideoImage } from "../config/video-images";
+
+test("image selection checks MIME and size before preview", () => {
+  for (const type of ["image/png", "image/jpeg", "image/webp"]) {
+    assert.equal(isValidVideoImage({ type, size: 10485760 }), true);
+    assert.equal(isValidVideoImage({ type, size: 10485761 }), false);
+    assert.equal(isValidVideoImage({ type, size: 0 }), false);
+  }
+  for (const type of ["image/gif", "image/svg+xml", "image/avif", ""]) {
+    assert.equal(isValidVideoImage({ type, size: 100 }), false);
+  }
+});
+
 const params = {
   prompt: "pan",
   aspect_ratio: "9:16",
@@ -94,8 +107,11 @@ test("R2 signature binds file length and type", async () => {
     expiresIn: 300,
   });
   assert.ok(validImage(signed.publicObjectUrl, "me"));
+  const params = new URL(signed.presignedUrl).searchParams;
+  assert.equal(params.has("x-amz-checksum-crc32"), false);
+  assert.equal(params.has("x-amz-sdk-checksum-algorithm"), false);
   assert.equal(
-    new URL(signed.presignedUrl).searchParams.get("X-Amz-SignedHeaders"),
+    params.get("X-Amz-SignedHeaders"),
     "content-length;content-type;host",
   );
 });

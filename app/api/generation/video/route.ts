@@ -154,12 +154,22 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("Video submission failed", error);
-    if (!taskId && debit?.logId)
-      await refundKieCredits(
-        debit.creditsDeducted!,
-        "Video submission failed",
-        debit.logId,
-      );
+    if (!taskId && debit?.logId) {
+      try {
+        const refund = await refundKieCredits(
+          debit.creditsDeducted!,
+          "Video submission failed",
+          debit.logId,
+        );
+        if (!refund.success) throw new Error(refund.error);
+      } catch (refundError) {
+        console.error(
+          "CRITICAL video refund failure",
+          { userId, logId: debit.logId },
+          refundError,
+        );
+      }
+    }
     await createActivityLog({
       action: "video_generation_failed",
       resourceType: "video",

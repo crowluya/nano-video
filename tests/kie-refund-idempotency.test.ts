@@ -28,13 +28,27 @@ test(
     mockModule("../lib/auth/server", {
       getSession: async () => (current ? { user: { id: current } } : null),
     });
+    const actions: string[] = [];
     mockModule("../actions/usage/activity-logs", {
-      createActivityLog: async () => {},
+      createActivityLog: async ({ action }: { action: string }) => {
+        actions.push(action);
+      },
     });
     const { db } = await import("../lib/db");
     const { user, usage, creditLogs, activityLogs } = await import(
       "../lib/db/schema"
     );
+    const credits = await import("../lib/kie/credits");
+    let failRefund = false;
+    mockModule("../lib/kie/credits", {
+      ...credits,
+      refundKieCredits: async (
+        ...args: Parameters<typeof credits.refundKieCredits>
+      ) => {
+        if (failRefund) throw new Error("Simulated refund outage");
+        return credits.refundKieCredits(...args);
+      },
+    });
     const { POST } = await import("../app/api/generation/video/route");
     const { GET } = await import("../app/api/kie/status/route");
     const { POST: callback } = await import("../app/api/kie/callback/route");
@@ -118,13 +132,11 @@ test(
     };
     try {
       await db.insert(user).values({ id, email: id + "@example.invalid" });
-      await db
-        .insert(usage)
-        .values({
-          userId: id,
-          subscriptionCreditsBalance: 30,
-          oneTimeCreditsBalance: 170,
-        });
+      await db.insert(usage).values({
+        userId: id,
+        subscriptionCreditsBalance: 30,
+        oneTimeCreditsBalance: 170,
+      });
       await t.test(
         "invalid or unaffordable requests never charge",
         async () => {
@@ -250,6 +262,48 @@ test(
           assert.deepEqual(await balance(), [0, 100]);
         },
       );
+      await t.test(
+        "refund exception preserves failure activity and JSON",
+        async (t) => {
+          reject = true;
+          failRefund = true;
+          const errors = t.mock.method(console, "error", () => {});
+          const before = actions.length;
+          const result = await submit();
+          assert.equal(result.status, 500);
+          assert.equal((await result.json()).error, "Failed to generate video");
+          assert.deepEqual(actions.slice(before), ["video_generation_failed"]);
+          const critical = errors.mock.calls.find(
+            ({ arguments: args }) =>
+              args[0] === "CRITICAL video refund failure",
+          );
+          assert.equal(critical?.arguments[1].userId, id);
+          assert.ok(critical?.arguments[1].logId);
+          assert.match(
+            critical?.arguments[2].message,
+            /Simulated refund outage/,
+          );
+        },
+      );
+      await t.test("missing R2 bucket returns JSON", async () => {
+        process.env.R2_PUBLIC_URL = "https://cdn.example.com";
+        delete process.env.R2_BUCKET_NAME;
+        mockModule("../lib/upstash", { getRateLimiter: () => null });
+        const { POST: prepare } = await import(
+          "../app/api/generation/upload-url/route"
+        );
+        const result = await prepare(
+          new Request("https://site.example/api/generation/upload-url", {
+            method: "POST",
+            body: JSON.stringify({ contentType: "image/png", size: 128 }),
+          }),
+        );
+        assert.equal(result.status, 500);
+        assert.equal(
+          (await result.json()).error,
+          "Failed to prepare image upload",
+        );
+      });
     } finally {
       await db.delete(user).where(eq(user.id, id));
       await db.$client.end();

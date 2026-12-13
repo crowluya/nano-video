@@ -2,14 +2,15 @@ import { getSession } from "@/lib/auth/server";
 import { apiResponse } from "@/lib/api-response";
 import { createPresignedUploadUrl } from "@/lib/cloudflare/r2";
 import { getRateLimiter } from "@/lib/upstash";
+import { MAX_VIDEO_IMAGE_BYTES, VIDEO_IMAGE_TYPES } from "@/config/video-images";
 import { z } from "zod";
 const schema = z.object({
-  contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  contentType: z.enum(VIDEO_IMAGE_TYPES),
   size: z
     .number()
     .int()
     .positive()
-    .max(10 * 1024 * 1024),
+    .max(MAX_VIDEO_IMAGE_BYTES),
 });
 const limit = getRateLimiter({
   prefix: "video-inputs",
@@ -38,12 +39,16 @@ export async function POST(req: Request) {
     crypto.randomUUID() +
     "." +
     contentType.split("/")[1];
-  return apiResponse.success(
-    await createPresignedUploadUrl({
+  try {
+    const upload = await createPresignedUploadUrl({
       key,
       contentType,
       contentLength: size,
       expiresIn: 300,
-    }),
-  );
+    });
+    return apiResponse.success(upload);
+  } catch (error) {
+    console.error("Failed to prepare image upload", error);
+    return apiResponse.serverError("Failed to prepare image upload");
+  }
 }

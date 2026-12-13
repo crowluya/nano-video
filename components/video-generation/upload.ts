@@ -1,3 +1,14 @@
+import { isValidVideoImage, VIDEO_IMAGE_TYPES } from "@/config/video-images";
+import { toast } from "sonner";
+
+export const videoImageAccept = VIDEO_IMAGE_TYPES.join(",");
+
+export function validateImageSelection(file: File) {
+  if (isValidVideoImage(file)) return true;
+  toast.error("Choose a non-empty PNG, JPEG or WebP image up to 10 MB.");
+  return false;
+}
+
 export async function uploadImage(blob: Blob) {
   const response = await fetch("/api/generation/upload-url", {
     method: "POST",

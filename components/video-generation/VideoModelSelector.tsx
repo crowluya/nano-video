@@ -41,12 +41,14 @@ export function VideoModelSelector({
         {models.map((model) => (
           <button
             key={model.id}
+            type="button"
+            aria-pressed={selectedModel?.id === model.id}
             onClick={() => onModelChange(model)}
             className={cn(
               "px-3 min-h-10 py-1.5 text-sm rounded-md border transition-all",
               selectedModel?.id === model.id
-                ? "bg-white text-purple-600 border-white font-semibold"
-                : "bg-white/10 border-white/20 hover:bg-white/20",
+                ? "bg-primary text-primary-foreground border-primary font-semibold"
+                : "bg-background border-border hover:border-primary/50",
             )}
           >
             {model.name}

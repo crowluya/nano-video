@@ -6,7 +6,12 @@ import {
   defaults,
   OmniOptions,
 } from "@/components/video-generation/OmniOptions";
-import { uploadImage, videoBody } from "@/components/video-generation/upload";
+import {
+  uploadImage,
+  validateImageSelection,
+  videoBody,
+  videoImageAccept,
+} from "@/components/video-generation/upload";
 import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -183,8 +188,16 @@ export default function VideoGenPage() {
               <Label>Starting Image (Optional)</Label>
               <Input
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => setImageFile(e.target.files?.[0])}
+                accept={videoImageAccept}
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  if (file && !validateImageSelection(file)) {
+                    e.currentTarget.value = "";
+                    setImageFile(undefined);
+                    return;
+                  }
+                  setImageFile(file);
+                }}
               />
             </div>
             {/* Aspect Ratio */}

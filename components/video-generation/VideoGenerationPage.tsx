@@ -30,7 +30,12 @@ import {
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { uploadImage, videoBody } from "./upload";
+import {
+  uploadImage,
+  validateImageSelection,
+  videoBody,
+  videoImageAccept,
+} from "./upload";
 import { defaults } from "./OmniOptions";
 import { useRef, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -106,14 +111,7 @@ function ChatBotPromptBox({
   };
 
   const handleFile = (file: File) => {
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("File size exceeds 10MB limit");
-      return;
-    }
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file");
-      return;
-    }
+    if (!validateImageSelection(file)) return;
 
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -623,21 +621,13 @@ export default function VideoGenerationPage({
                 <>
                   <input
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept={videoImageAccept}
                     disabled={loading}
                     className="hidden"
                     id="param-image-upload"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      if (file) {
-                        if (file.size > 10 * 1024 * 1024) {
-                          toast.error("File size exceeds 10MB limit");
-                          return;
-                        }
-                        if (!file.type.startsWith("image/")) {
-                          toast.error("Please upload an image file");
-                          return;
-                        }
+                      if (file && validateImageSelection(file)) {
                         const reader = new FileReader();
                         reader.onloadend = () => {
                           setImages([reader.result as string]);
@@ -699,17 +689,13 @@ export default function VideoGenerationPage({
                     </p>
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp"
+                      accept={videoImageAccept}
                       disabled={loading}
                       className="hidden"
                       id="start-frame-upload"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (file) {
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error("File size exceeds 10MB limit");
-                            return;
-                          }
+                        if (file && validateImageSelection(file)) {
                           const reader = new FileReader();
                           reader.onloadend = () => {
                             setStartImage(reader.result as string);
@@ -762,17 +748,13 @@ export default function VideoGenerationPage({
                     </p>
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp"
+                      accept={videoImageAccept}
                       disabled={loading}
                       className="hidden"
                       id="end-frame-upload"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (file) {
-                          if (file.size > 10 * 1024 * 1024) {
-                            toast.error("File size exceeds 10MB limit");
-                            return;
-                          }
+                        if (file && validateImageSelection(file)) {
                           const reader = new FileReader();
                           reader.onloadend = () => {
                             setEndImage(reader.result as string);
@@ -826,7 +808,7 @@ export default function VideoGenerationPage({
                 <div className="space-y-2">
                   <input
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept={videoImageAccept}
                     disabled={loading}
                     className="hidden"
                     id="reference-images-upload"
@@ -840,10 +822,7 @@ export default function VideoGenerationPage({
                         Array.from(files)
                           .slice(0, remaining)
                           .forEach((file) => {
-                            if (file.size > 10 * 1024 * 1024) {
-                              toast.error("File size exceeds 10MB limit");
-                              return;
-                            }
+                            if (!validateImageSelection(file)) return;
                             const reader = new FileReader();
                             reader.onloadend = () => {
                               setReferenceImages((prev) =>
