@@ -51,7 +51,7 @@ export default function ImageGenPage() {
     try {
       const response = await fetch("/api/kie/image", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({
           modelId: IMAGE_MODEL_ID,
           resolution: imageResolution,
