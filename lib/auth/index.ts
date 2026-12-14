@@ -156,7 +156,7 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: process.env.NODE_ENV === 'development' ? [process.env.NEXT_PUBLIC_SITE_URL!, 'http://localhost:3000'] : [process.env.NEXT_PUBLIC_SITE_URL!],
+  trustedOrigins: process.env.NODE_ENV === 'development' ? [siteConfig.url, 'http://localhost:3000'] : [siteConfig.url],
   plugins: [
     oneTap(),
     captcha({

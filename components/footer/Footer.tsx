@@ -21,7 +21,7 @@ export default async function Footer() {
   footerLinks.forEach((group) => {
     const pricingLink = group.links.find((link) => link.id === "pricing");
     if (pricingLink) {
-      pricingLink.href = process.env.NEXT_PUBLIC_PRICING_PATH!;
+      pricingLink.href = process.env.NEXT_PUBLIC_PRICING_PATH || pricingLink.href || "/#pricing";
     }
   });
 
