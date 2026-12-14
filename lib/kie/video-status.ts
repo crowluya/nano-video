@@ -1,47 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { creditLogs, taskCreditMappings } from "@/lib/db/schema";
 import { getKieClient } from "./client";
 import { settleTask } from "./credits";
-
-export function validSignature(
-  id: string,
-  headers: Headers,
-  key: string,
-  now = Date.now(),
-) {
-  const timestamp = headers.get("X-Webhook-Timestamp") ?? "";
-  if (
-    !/^\d{10}$/.test(timestamp) ||
-    Math.abs(now / 1000 - Number(timestamp)) > 300
-  )
-    return false;
-  const expected = createHmac("sha256", key)
-    .update(id + "." + timestamp)
-    .digest("base64");
-  const signature = Buffer.from(headers.get("X-Webhook-Signature") ?? "");
-  return (
-    signature.length === expected.length &&
-    timingSafeEqual(signature, Buffer.from(expected))
-  );
-}
-
-export async function taskOwner(taskId: string) {
-  const [record] = await db
-    .select({ userId: taskCreditMappings.userId, notes: creditLogs.notes })
-    .from(taskCreditMappings)
-    .innerJoin(creditLogs, eq(creditLogs.id, taskCreditMappings.creditLogId))
-    .where(eq(taskCreditMappings.taskId, taskId));
-  if (!record) return;
-  return {
-    userId: record.userId,
-    type: record.notes?.match(/^\[(\w+)\]/)?.[1],
-    model: record.notes?.match(
-      /^\[\w+\] \[request:[^\]]*\] \[model:([^\]]+)\]/,
-    )?.[1],
-  };
-}
 
 export async function refreshVideo(
   taskId: string,

@@ -6,7 +6,8 @@ export async function refreshImage(
   userId: string,
   modelId: string,
 ) {
-  const job = await getKieClient().getNanoBananaStatus(taskId);
+  const job = await getKieClient().getJobStatus(taskId);
+  if (job.taskId && job.taskId !== taskId) throw new Error("Mismatched job");
   const resultUrls: string[] = [];
   let status: "processing" | "failed" | "success" = "processing";
   if (job.state === "success" && job.resultJson) {

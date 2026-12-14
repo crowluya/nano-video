@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { GEMINI_OMNI_MODEL_ID } from "@/config/models";
-import type { GeminiOmniInput, Veo3GenerationType } from "./types";
+import { KIE_VIDEO_MODELS } from "@/config/models";
+import type { GeminiOmniInput, VideoGenerationType } from "./types";
 
+const model = KIE_VIDEO_MODELS[0];
 export function validImage(value: string, userId: string) {
   if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value))
     return true;
@@ -14,7 +15,7 @@ export function validImage(value: string, userId: string) {
   );
 }
 export const MAX_INLINE_BYTES = 3 * 1024 * 1024;
-export function checkCount(mode: Veo3GenerationType, n: number, max: number) {
+export function checkCount(mode: VideoGenerationType, n: number, max: number) {
   switch (mode) {
     case "TEXT_2_VIDEO":
       return n === 0;
@@ -29,8 +30,8 @@ export function checkCount(mode: Veo3GenerationType, n: number, max: number) {
 export function videoSchema(userId: string) {
   return z
     .object({
-      provider: z.literal("kie").optional(),
-      modelId: z.literal(GEMINI_OMNI_MODEL_ID),
+      provider: z.literal(model.provider).optional(),
+      modelId: z.literal(model.id),
       prompt: z.string().trim().min(1).max(20000),
       generationType: z
         .enum([
@@ -40,12 +41,18 @@ export function videoSchema(userId: string) {
           "REFERENCE_2_VIDEO",
         ])
         .optional(),
-      images: z.array(z.string().startsWith("data:")).max(7).optional(),
-      imageUrls: z.array(z.string().startsWith("https://")).max(7).optional(),
+      images: z
+        .array(z.string().startsWith("data:"))
+        .max(model.maxReferenceImages)
+        .optional(),
+      imageUrls: z
+        .array(z.string().startsWith("https://"))
+        .max(model.maxReferenceImages)
+        .optional(),
       imageUrl: z.string().startsWith("https://").optional(),
-      aspectRatio: z.enum(["16:9", "9:16"]).optional(),
-      resolution: z.enum(["360p", "720p", "1080p", "4k"]).optional(),
-      duration: z.enum(["4", "6", "8", "10"]).optional(),
+      aspectRatio: z.enum(model.aspectRatios).optional(),
+      resolution: z.enum(model.resolutions).optional(),
+      duration: z.enum(model.durations).optional(),
     })
     .strict()
     .transform((v, ctx) => {
@@ -65,7 +72,7 @@ export function videoSchema(userId: string) {
       if (
         [v.images, v.imageUrls, v.imageUrl].filter(Boolean).length > 1 ||
         !files.every((f) => validImage(f, userId)) ||
-        !checkCount(mode, files.length, 7)
+        !checkCount(mode, files.length, model.maxReferenceImages)
       ) {
         ctx.addIssue({
           code: "custom",
@@ -82,14 +89,15 @@ export function videoSchema(userId: string) {
     });
 }
 export function omniInput(
-  mode: Veo3GenerationType,
+  mode: VideoGenerationType,
   urls: string[],
   params: Pick<
     GeminiOmniInput,
     "prompt" | "duration" | "resolution" | "aspect_ratio"
   >,
 ): GeminiOmniInput {
-  if (!checkCount(mode, urls.length, 7)) throw new Error("Invalid frame count");
+  if (!checkCount(mode, urls.length, model.maxReferenceImages))
+    throw new Error("Invalid frame count");
   const { prompt, duration, resolution, aspect_ratio } = params;
   const input = { prompt, duration, resolution, aspect_ratio };
   if (mode === "REFERENCE_2_VIDEO") return { ...input, image_urls: urls };

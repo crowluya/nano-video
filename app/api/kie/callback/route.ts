@@ -1,10 +1,8 @@
 import { IMAGE_MODEL_ID } from "@/config/image";
 import { refreshImage } from "@/lib/kie/image-status";
-import {
-  refreshVideo,
-  taskOwner,
-  validSignature,
-} from "@/lib/kie/video-status";
+import { taskOwner } from "@/lib/ai/task-store";
+import { refreshVideo } from "@/lib/kie/video-status";
+import { validSignature } from "@/lib/kie/signature";
 
 export async function POST(req: Request) {
   const ack = Response.json({ code: 200, msg: "success" });

@@ -46,19 +46,6 @@ export interface Gpt4oImageStatusResponse {
 }
 
 // --- Flux Kontext ---
-export type FluxKontextModel = 'flux-kontext-pro' | 'flux-kontext-max';
-export type FluxKontextAspectRatio = '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
-
-export interface FluxKontextRequest {
-  prompt: string;
-  model: FluxKontextModel;
-  aspectRatio?: FluxKontextAspectRatio;
-  inputImage?: string;
-  outputFormat?: 'jpeg' | 'png';
-  enableTranslation?: boolean; // Default: true
-  promptUpsampling?: boolean; // Default: false
-}
-
 export interface FluxKontextResponse {
   originImageUrl?: string | null;
   resultImageUrl?: string | null;
@@ -157,29 +144,9 @@ export interface MidjourneyStatusResponse {
 // Video Generation Types
 // =============================================================================
 
-// --- Veo 3.1 (Google) ---
-export type Veo3Model = 'veo3' | 'veo3_fast';
-export type Veo3GenerationType = 'TEXT_2_VIDEO' | 'IMAGE_2_VIDEO' | 'FIRST_AND_LAST_FRAMES_2_VIDEO' | 'REFERENCE_2_VIDEO';
-export type Veo3AspectRatio = '16:9' | '9:16' | 'Auto';
+export type VideoGenerationType = 'TEXT_2_VIDEO' | 'IMAGE_2_VIDEO' | 'FIRST_AND_LAST_FRAMES_2_VIDEO' | 'REFERENCE_2_VIDEO';
 
-export interface Veo3GenerateRequest {
-  prompt: string;
-  model?: Veo3Model;
-  aspectRatio?: Veo3AspectRatio;
-  imageUrls?: string[];
-  generationType?: Veo3GenerationType;
-  seeds?: number;
-  enableTranslation?: boolean;
-  watermark?: string;
-  callBackUrl?: string;
-}
-
-export interface Veo3ExtendRequest {
-  taskId: string;
-  prompt: string;
-  callBackUrl?: string;
-}
-
+// Legacy Veo task status
 export interface Veo3Response {
   taskId?: string;
   resolution?: string;
@@ -202,38 +169,6 @@ export interface Veo3StatusResponse {
   // Legacy fields for backward compatibility
   resultUrls?: string; // JSON string that needs to be parsed
   videoUrl?: string;
-}
-
-// --- Sora 2 (OpenAI) ---
-export type Sora2Model =
-  | 'sora-2-text-to-video'
-  | 'sora-2-image-to-video'
-  | 'sora-2-pro-text-to-video'
-  | 'sora-2-pro-image-to-video'
-  | 'sora-watermark-remover';
-
-export type Sora2AspectRatio = 'portrait' | 'landscape';
-export type Sora2Frames = '10' | '15';
-export type Sora2Size = 'Standard' | 'High'; // Standard = 720p, High = 1080p
-
-export interface Sora2Input {
-  prompt: string;
-  image_urls?: string[];
-  aspect_ratio?: Sora2AspectRatio;
-  n_frames?: Sora2Frames;
-  size?: Sora2Size;
-  remove_watermark?: boolean;
-}
-
-export interface Sora2Request {
-  callBackUrl?: string;
-  model: Sora2Model;
-  input: Sora2Input;
-}
-
-export interface Sora2StatusResponse {
-  state: TaskState;
-  resultJson?: string; // JSON string with resultUrls
 }
 
 // --- Runway Gen-3 Alpha ---

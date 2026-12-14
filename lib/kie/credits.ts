@@ -101,7 +101,7 @@ export async function deductKieCredits(
               eq(creditLogsSchema.userId, user.id),
               eq(creditLogsSchema.type, "feature_usage"),
               sql`${creditLogsSchema.createdAt} >= now() - interval '5 minutes'`,
-              sql`starts_with(${creditLogsSchema.notes}, ${"[video] [request:" + options.requestId + "]"})`,
+              sql`starts_with(${creditLogsSchema.notes}, ${"[" + type + "] [request:" + options.requestId + "]"})`,
             ),
           )
           .limit(1);

@@ -14,7 +14,8 @@ import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { activityLogs as activityLogsSchema,  } from "@/lib/db/schema";
 import { getKieClient, KieUpstreamError } from "@/lib/kie";
-import { refreshVideo,taskOwner } from "@/lib/kie/video-status";
+import { taskOwner } from "@/lib/ai/task-store";
+import { refreshVideo } from "@/lib/kie/video-status";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 

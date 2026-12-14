@@ -122,10 +122,6 @@
           {
             "title": "Universeller AI-Provider-Support",
             "description": "Nexty bietet AI-SDK-Integration mit Unterstützung für GPT, Claude, Gemini, DeepSeek, Grok, OpenRouter und Replicate für maximale Flexibilität."
-          },
-          {
-            "title": "Bonus: AI-Bildgenerierungs-Website",
-            "description": "Nexty-Zahlungsbenutzer erhalten eine vollständige Flux Kontext AI-Bildgenerierungs-Website-Vorlage für die schnelle Bereitstellung von AI-Kunstplattformen."
           }
         ],
         "images": [

@@ -2,8 +2,8 @@
  * Kie.ai Unified API Client
  * 
  * This client provides a unified interface for all Kie.ai API operations:
- * - Image Generation (Nano Banana, Midjourney, Flux Kontext, GPT-4o Image)
- * - Video Generation (Sora 2, Veo 3.1, Runway, Wan)
+ * - Image Generation (Nano Banana, Midjourney, GPT-4o Image)
+ * - Video Generation (Gemini Omni, Runway, Wan)
  * - Music Generation (Suno)
  * - File Upload
  */
@@ -13,7 +13,6 @@ import {
   FileBase64UploadRequest,
   FileUploadResponse,
   FileUrlUploadRequest,
-  FluxKontextRequest,
   FluxKontextStatusResponse,
   GenericJobStatusResponse,
   Gpt4oImageRequest,
@@ -31,15 +30,11 @@ import {
   RunwayExtendRequest,
   RunwayGenerateRequest,
   RunwayStatusResponse,
-  Sora2Request,
-  Sora2StatusResponse,
   SunoExtendRequest,
   SunoGenerateRequest,
   SunoLyricsRequest,
   SunoLyricsResponse,
   SunoStatusResponse,
-  Veo3ExtendRequest,
-  Veo3GenerateRequest,
   Veo3StatusResponse,
   WanStatusResponse,
   WanVideoRequest,
@@ -244,19 +239,8 @@ export class KieClient {
   }
 
   // ===========================================================================
-  // Image Generation - Flux Kontext
+  // Legacy Flux Kontext status only
   // ===========================================================================
-
-  async generateFluxKontextImage(params: FluxKontextRequest): Promise<string> {
-    const response = await this.request<KieApiResponse<KieTaskResponse>>(
-      '/api/v1/flux/kontext/generate',
-      {
-        method: 'POST',
-        body: JSON.stringify(params),
-      }
-    );
-    return response.data.taskId;
-  }
 
   async getFluxKontextStatus(taskId: string): Promise<FluxKontextStatusResponse> {
     const response = await this.request<KieApiResponse<FluxKontextStatusResponse>>(
@@ -264,33 +248,6 @@ export class KieClient {
       { method: 'GET' }
     );
     return response.data;
-  }
-
-  async waitForFluxKontextCompletion(
-    taskId: string,
-    options?: PollingOptions
-  ): Promise<string[]> {
-    const finalStatus = await this.poll(
-      () => this.getFluxKontextStatus(taskId),
-      (status) => status.successFlag === 1 || status.successFlag === 2 || status.successFlag === 3,
-      { ...DEFAULT_POLLING_OPTIONS.image, ...options }
-    );
-
-    if (finalStatus.successFlag !== 1) {
-      const errorMsg = finalStatus.errorMessage || 'Flux Kontext Image generation failed';
-      throw new Error(errorMsg);
-    }
-
-    // Extract URL from response.resultImageUrl (actual API format)
-    let urls: string[] = [];
-    if (finalStatus.response?.resultImageUrl) {
-      urls = [finalStatus.response.resultImageUrl];
-    } else if (finalStatus.resultUrls && finalStatus.resultUrls.length > 0) {
-      urls = finalStatus.resultUrls;
-    } else if (finalStatus.resultUrl) {
-      urls = [finalStatus.resultUrl];
-    }
-    return urls;
   }
 
   // ===========================================================================
@@ -435,23 +392,8 @@ export class KieClient {
   }
 
   // ===========================================================================
-  // Video Generation - Veo 3.1
+  // Legacy Veo status only
   // ===========================================================================
-
-  async generateVeo3Video(params: Veo3GenerateRequest): Promise<string> {
-    const response = await this.request<KieApiResponse<KieTaskResponse>>(
-      '/api/v1/veo/generate',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          generationType: 'TEXT_2_VIDEO',
-          model: 'veo3_fast',
-          ...params,
-        }),
-      }
-    );
-    return response.data.taskId;
-  }
 
   async getVeo3Status(taskId: string): Promise<Veo3StatusResponse> {
     const response = await this.request<KieApiResponse<Veo3StatusResponse>>(
@@ -461,75 +403,8 @@ export class KieClient {
     return response.data;
   }
 
-  async extendVeo3Video(params: Veo3ExtendRequest): Promise<string> {
-    const response = await this.request<KieApiResponse<KieTaskResponse>>(
-      '/api/v1/veo/extend',
-      {
-        method: 'POST',
-        body: JSON.stringify(params),
-      }
-    );
-    return response.data.taskId;
-  }
-
-  async getVeo31080pVideo(taskId: string): Promise<string> {
-    const response = await this.request<KieApiResponse<{ videoUrl: string }>>(
-      `/api/v1/veo/get-1080p-video?taskId=${taskId}`,
-      { method: 'GET' }
-    );
-    return response.data.videoUrl;
-  }
-
-  async waitForVeo3Completion(
-    taskId: string,
-    options?: PollingOptions
-  ): Promise<string[]> {
-    const finalStatus = await this.poll(
-      () => this.getVeo3Status(taskId),
-      (status) => status.successFlag === 1 || status.successFlag === 2 || status.successFlag === 3,
-      { ...DEFAULT_POLLING_OPTIONS.video, ...options }
-    );
-
-    if (finalStatus.successFlag !== 1) {
-      throw new Error('Veo 3.1 Video generation failed');
-    }
-
-    // Priority 1: Extract from response.resultUrls (actual API format)
-    if (finalStatus.response?.resultUrls && finalStatus.response.resultUrls.length > 0) {
-      return finalStatus.response.resultUrls;
-    }
-
-    // Priority 2: Parse legacy resultUrls JSON string
-    if (finalStatus.resultUrls) {
-      try {
-        const urls = JSON.parse(finalStatus.resultUrls);
-        const result = Array.isArray(urls) ? urls : [urls];
-        return result;
-      } catch {
-        return [finalStatus.resultUrls];
-      }
-    }
-
-    // Priority 3: Use videoUrl if exists
-    if (finalStatus.videoUrl) {
-      return [finalStatus.videoUrl];
-    }
-
-    // Priority 4: Try to get 1080p video URL as fallback (may not be ready immediately)
-    try {
-      const videoUrl1080p = await this.getVeo31080pVideo(taskId);
-      if (videoUrl1080p) {
-        return [videoUrl1080p];
-      }
-    } catch {
-      // Ignore error - 1080p may not be ready yet, but 720p should be in response.resultUrls
-    }
-
-    return [];
-  }
-
   // ===========================================================================
-  // Video Generation - Sora 2
+  // Video Generation - Gemini Omni
   // ===========================================================================
 
   async generateGeminiOmniVideo(params: import("./types").GeminiOmniRequest): Promise<string> {
@@ -544,52 +419,6 @@ export class KieClient {
       '/api/v1/jobs/recordInfo?taskId=' + encodeURIComponent(taskId), { method: 'GET', cache: 'no-store' }
     );
     return response.data;
-  }
-
-  async generateSora2Video(params: Sora2Request): Promise<string> {
-    const response = await this.request<KieApiResponse<KieTaskResponse>>(
-      '/api/v1/jobs/createTask',
-      {
-        method: 'POST',
-        body: JSON.stringify(params),
-      }
-    );
-    return response.data.taskId;
-  }
-
-  async getSora2Status(taskId: string): Promise<Sora2StatusResponse> {
-    const response = await this.request<KieApiResponse<Sora2StatusResponse>>(
-      `/api/v1/jobs/recordInfo?taskId=${taskId}`,
-      { method: 'GET' }
-    );
-    return response.data;
-  }
-
-  async waitForSora2Completion(
-    taskId: string,
-    options?: PollingOptions
-  ): Promise<string[]> {
-    const finalStatus = await this.poll(
-      () => this.getSora2Status(taskId),
-      (status) => status.state === 'success' || status.state === 'fail' || status.state === 'failed',
-      { ...DEFAULT_POLLING_OPTIONS.video, ...options }
-    );
-
-    if (finalStatus.state !== 'success') {
-      throw new Error('Sora 2 Video generation failed');
-    }
-
-    if (finalStatus.resultJson) {
-      try {
-        const result = JSON.parse(finalStatus.resultJson);
-        const urls = result.resultUrls || result.result_urls || [];
-        return urls;
-      } catch {
-        return [];
-      }
-    }
-
-    return [];
   }
 
   // ===========================================================================

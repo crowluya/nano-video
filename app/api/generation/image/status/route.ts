@@ -7,7 +7,7 @@ import { refreshImage } from "@/lib/kie/image-status";
 
 import { apiResponse } from "@/lib/api-response";
 import { getSession } from "@/lib/auth/server";
-import {taskOwner} from "@/lib/kie/video-status";
+import { taskOwner } from "@/lib/ai/task-store";
 
 import { getKieClient } from "@/lib/kie";
 import { settleTask } from "@/lib/kie/credits";

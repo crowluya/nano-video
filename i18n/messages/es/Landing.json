@@ -122,10 +122,6 @@
           {
             "title": "Soporte Universal de Proveedores de IA",
             "description": "Nexty ofrece integración de AI SDK que admite GPT, Claude, Gemini, DeepSeek, Grok, OpenRouter y Replicate para máxima flexibilidad."
-          },
-          {
-            "title": "Bonus: Sitio Web de Generación de Imágenes con IA",
-            "description": "Los usuarios pagos de Nexty reciben una plantilla completa de sitio web de generación de imágenes con IA Flux Kontext para despliegue rápido de plataformas de arte con IA."
           }
         ],
         "images": [

@@ -57,6 +57,7 @@ test(
     let state = "waiting",
       creates = 0,
       reads = 0,
+      mismatch = false,
       reject = false;
     const calls: Record<string, unknown>[] = [];
     t.mock.method(
@@ -90,7 +91,7 @@ test(
         return Response.json({
           code: 200,
           data: {
-            taskId,
+            taskId: mismatch ? randomUUID() : taskId,
             state,
             resultJson: JSON.stringify({
               result_urls: ["https://cdn.example/result.mp4"],
@@ -390,7 +391,7 @@ test(
       );
       await t.test(
         "Nano Banana 3 debits, editing and concurrent settlement across both APIs",
-        async () => {
+        async (t) => {
           const { POST: generate } = await import(
             "../app/api/generation/image/route"
           );
@@ -428,6 +429,8 @@ test(
               { modelId: "google/nano-banana" },
               { modelId: "nano-banana-pro" },
               { modelId: "midjourney" },
+              { modelId: "flux-kontext-pro" },
+              { modelId: "flux-kontext-max" },
               { resolution: "8k" },
               { creditsUsed: 1 },
               { generationType: "image-to-image" },
@@ -436,6 +439,67 @@ test(
           }
           assert.equal(creates, before);
           reject = failRefund = false;
+          taskId = randomUUID();
+          const key = randomUUID();
+          const keyed = (post: typeof generate) => {
+            const req = request({ modelId, prompt: "product" });
+            req.headers.set("Idempotency-Key", key);
+            return post(req);
+          };
+          const responses = await Promise.all([
+            keyed(generate),
+            keyed(dashboard),
+          ]);
+          assert.deepEqual(responses.map((r) => r.status).sort(), [200, 409]);
+          assert.equal(creates, before + 1);
+          assert.deepEqual(await balance(), [0, 45]);
+          await t.test(
+            "a different upstream task cannot settle this debit",
+            async () => {
+              mismatch = true;
+              state = "fail";
+              try {
+                const { refreshImage } = await import(
+                  "../lib/kie/image-status"
+                );
+                await assert.rejects(
+                  refreshImage(taskId, id, modelId),
+                  /Mismatched job/,
+                );
+                assert.deepEqual(await balance(), [0, 45]);
+              } finally {
+                mismatch = false;
+              }
+            },
+          );
+          await t.test(
+            "a reused upstream ID refunds only the conflicting video debit",
+            async () => {
+              assert.equal(
+                (await submit({ resolution: "360p", duration: "4" })).status,
+                500,
+              );
+              assert.deepEqual(await balance(), [0, 45]);
+            },
+          );
+          const { recordTask } = await import("../lib/ai/task-store");
+          const { taskCreditMappings } = await import("../lib/db/schema");
+          const [mapping] = await db
+            .select()
+            .from(taskCreditMappings)
+            .where(eq(taskCreditMappings.taskId, taskId));
+          await recordTask({
+            userId: id,
+            taskId,
+            creditLogId: mapping.creditLogId,
+          });
+          await assert.rejects(
+            recordTask({ userId: id, taskId, creditLogId: randomUUID() }),
+            /Conflicting task mapping/,
+          );
+          state = "fail";
+          await hook();
+          assert.deepEqual(await balance(), [10, 50]);
           state = "fail";
           for (const [resolution, cost] of [
             ["1K", 15],

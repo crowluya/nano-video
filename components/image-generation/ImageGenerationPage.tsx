@@ -115,7 +115,7 @@ export default function ImageGenerationPage() {
       const response = await fetch("/api/generation/image", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(),
         },
         body: JSON.stringify(requestBody),
       });
