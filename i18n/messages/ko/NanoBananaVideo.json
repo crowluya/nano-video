@@ -32,7 +32,7 @@
           },
           {
             "title": "고품질 출력",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장. Veo 3.1 Fast · 720p · 8s."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장."
           },
           {
             "title": "빠른 생성",
@@ -237,7 +237,7 @@
       },
       {
         "question": "지원되는 비디오 형식은 무엇인가요?",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장. Veo 3.1 Fast · 720p · 8s."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장."
       },
       {
         "question": "사용하기 위해 계정을 만들어야 하나요?",
@@ -335,7 +335,7 @@
       "generating": "스토리보드 생성 중...",
       "upgradeRequired": "마스터 모드를 사용하려면 업그레이드하세요",
       "noImages": "먼저 이미지를 업로드하세요",
-      "singleImageRequired": "Sora 2를 위해 1개 이미지 업로드",
+      "singleImageRequired": "Gemini Omni 1.1 Flash를 위해 1개 이미지 업로드",
       "dualImageRequired": "Gemini Omni 1.1 Flash을 위해 2개 이미지 업로드",
       "result": "생성된 스토리보드 프롬프트",
       "applyToPrompt": "프롬프트에 적용",

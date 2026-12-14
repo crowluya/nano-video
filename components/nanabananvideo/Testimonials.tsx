@@ -16,7 +16,7 @@ type Testimonial = {
 const testimonials: Testimonial[] = [
   {
     content:
-      "Nano Banana to Video helped us create UGC ads for TikTok in minutes. The Veo 3.1 Fast model is incredibly quick and the quality is amazing. We've scaled our ad production 10x without hiring a video team.",
+      "Nano Banana to Video helped us create UGC ads for TikTok in minutes. We've scaled our ad production 10x without hiring a video team.",
     author: {
       name: "Sarah Chen",
       position: "E-commerce Brand Owner",
@@ -26,7 +26,7 @@ const testimonials: Testimonial[] = [
   },
   {
     content:
-      "As a faceless YouTube creator, this tool is a game-changer. I can now produce 3-4 videos per day instead of 1 per week. The Sora 2 model creates incredibly realistic motion. My channel growth has doubled since I started using it.",
+      "As a faceless YouTube creator, this tool is a game-changer. I can now produce 3-4 videos per day instead of 1 per week. My channel growth has doubled since I started using it.",
     author: {
       name: "Marcus Thompson",
       position: "YouTube Creator",

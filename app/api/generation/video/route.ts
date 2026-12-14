@@ -11,7 +11,6 @@ import {
   refundKieCredits,
 } from "@/lib/kie/credits";
 import { videoSchema, omniInput, MAX_INLINE_BYTES } from "@/lib/kie/omni";
-import type { Sora2Model } from "@/lib/kie/types";
 
 export async function POST(req: Request) {
   const userId = (await getSession())?.user.id;
@@ -27,19 +26,15 @@ export async function POST(req: Request) {
   }
   const parsed = videoSchema(userId).safeParse(payload);
   if (!parsed.success)
-    return apiResponse.badRequest("Invalid video parameters or images");
+    return apiResponse.badRequest(
+      "Unsupported video model or invalid parameters or images",
+    );
   const requestId = req.headers.get("Idempotency-Key") ?? undefined;
   if (requestId !== undefined && !/^[\w-]{1,128}$/.test(requestId))
     return apiResponse.badRequest("Invalid request ID");
   const v = parsed.data;
   const { modelId, prompt, mode, ratio } = v;
-  const omni = modelId === GEMINI_OMNI_MODEL_ID;
-  const options = {
-    requestId,
-    size: v.size,
-    resolution: omni ? v.resolution : undefined,
-    duration: omni ? v.duration : v.seconds,
-  };
+  const options = { requestId, resolution: v.resolution, duration: v.duration };
   const balance = await checkKieCredits("video", modelId, options);
   if (!balance.hasCredits)
     return apiResponse.badRequest(
@@ -70,14 +65,12 @@ export async function POST(req: Request) {
       !["localhost", "127.0.0.1", "[::1]"].includes(new URL(site).hostname)
         ? new URL("/api/kie/callback", site).href
         : undefined;
-    const input = omni
-      ? omniInput(mode, urls, {
-          prompt,
-          duration: v.duration ?? "8",
-          resolution: v.resolution ?? "720p",
-          aspect_ratio: ratio,
-        })
-      : undefined;
+    const input = omniInput(mode, urls, {
+      prompt,
+      duration: v.duration ?? "8",
+      resolution: v.resolution ?? "720p",
+      aspect_ratio: ratio,
+    });
     debit = await deductKieCredits(
       "video",
       modelId,
@@ -88,41 +81,11 @@ export async function POST(req: Request) {
       return debit.error === "Duplicate request"
         ? apiResponse.conflict(debit.error)
         : apiResponse.badRequest("Cannot deduct credits");
-    if (input) {
-      taskId = await client.generateGeminiOmniVideo({
-        model: GEMINI_OMNI_MODEL_ID,
-        input,
-        callBackUrl,
-      });
-    } else if (modelId.startsWith("sora-2")) {
-      const model = ("sora-2-" +
-        (modelId.includes("pro") ? "pro-" : "") +
-        (urls.length ? "image" : "text") +
-        "-to-video") as Sora2Model;
-      taskId = await client.generateSora2Video({
-        model,
-        callBackUrl,
-        input: {
-          prompt,
-          image_urls: urls.length ? urls : undefined,
-          aspect_ratio:
-            v.aspect_ratio ??
-            (v.aspectRatio === "portrait" ? "portrait" : "landscape"),
-          size: v.size,
-          n_frames: v.seconds,
-          remove_watermark: v.removeWatermark ?? v.remove_watermark ?? true,
-        },
-      });
-    } else {
-      taskId = await client.generateVeo3Video({
-        model: "veo3_fast",
-        generationType: mode,
-        aspectRatio: ratio,
-        imageUrls: urls.length ? urls : undefined,
-        prompt,
-        callBackUrl,
-      });
-    }
+    taskId = await client.generateGeminiOmniVideo({
+      model: GEMINI_OMNI_MODEL_ID,
+      input,
+      callBackUrl,
+    });
     if (!taskId) throw new Error("Missing task ID");
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {

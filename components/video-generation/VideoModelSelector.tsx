@@ -3,7 +3,6 @@
 import { Label } from "@/components/ui/label";
 import {
   GEMINI_OMNI_MODEL_ID,
-  VEO_3_1_FAST_MODEL_ID,
   KIE_VIDEO_MODELS,
 } from "@/config/models";
 import { cn } from "@/lib/utils";
@@ -26,7 +25,7 @@ export function VideoModelSelector({
   // Get available models based on generation type
   const getAvailableModels = (): VideoModel[] => {
     return KIE_VIDEO_MODELS.filter(
-      (m) => m.id === GEMINI_OMNI_MODEL_ID || m.id === VEO_3_1_FAST_MODEL_ID,
+      (m) => m.id === GEMINI_OMNI_MODEL_ID,
     );
   };
 

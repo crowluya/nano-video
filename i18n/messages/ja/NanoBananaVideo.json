@@ -32,7 +32,7 @@
           },
           {
             "title": "高品質出力",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚. Veo 3.1 Fast · 720p · 8s."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚."
           },
           {
             "title": "高速生成",
@@ -237,7 +237,7 @@
       },
       {
         "question": "どのビデオ形式がサポートされていますか？",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚. Veo 3.1 Fast · 720p · 8s."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚."
       },
       {
         "question": "使用するにはアカウントを作成する必要がありますか？",
@@ -335,7 +335,7 @@
       "generating": "ストーリーボードを生成中...",
       "upgradeRequired": "マスターモードを使用するにはアップグレードが必要です",
       "noImages": "まず画像をアップロードしてください",
-      "singleImageRequired": "Sora 2 用に1枚の画像をアップロード",
+      "singleImageRequired": "Gemini Omni 1.1 Flash 用に1枚の画像をアップロード",
       "dualImageRequired": "Gemini Omni 1.1 Flash 用に2枚の画像をアップロード",
       "result": "生成されたストーリーボードプロンプト",
       "applyToPrompt": "プロンプトに適用",

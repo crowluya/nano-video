@@ -141,7 +141,7 @@ function getModelsForType(type: ModelType) {
         creditsPerGeneration: m.creditsPerGeneration,
       }));
     case "video":
-      return KIE_VIDEO_MODELS.filter(m=>!m.id.startsWith("veo-3.1-")||m.id==="veo-3.1-fast").map((m) => ({
+      return KIE_VIDEO_MODELS.map((m) => ({
         id: m.id,
         name: m.name,
         description: m.description,

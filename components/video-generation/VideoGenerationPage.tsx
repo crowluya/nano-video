@@ -49,19 +49,11 @@ import { VideoParameterPanel } from "./VideoParameterPanel";
 import { VideoPreviewPanel } from "./VideoPreviewPanel";
 
 export type VideoModel = KieVideoModel;
-export type Sora2AspectRatio = "portrait" | "landscape";
-export type Sora2Frames = "10" | "15";
-export type Sora2Size = "Standard" | "High"; // Standard = 720p, High = 1080p
 
 export interface VideoGenerationParams {
   duration?: string;
   resolution?: string;
   aspectRatio?: "16:9" | "9:16";
-  // Sora 2 parameters
-  aspect_ratio?: Sora2AspectRatio;
-  n_frames?: Sora2Frames;
-  size?: Sora2Size;
-  remove_watermark?: boolean;
 }
 
 interface ChatBotPromptBoxProps {
@@ -70,7 +62,7 @@ interface ChatBotPromptBoxProps {
   images: string[];
   onImagesChange: (images: string[]) => void;
   loading: boolean;
-  modelType: "sora2" | "veo3" | "omni";
+  modelType: "omni";
   frameMode: string;
   showInsufficientCredits: boolean;
   insufficientCreditsText: string;
@@ -316,17 +308,12 @@ export default function VideoGenerationPage({
   const [params, setParams] = useState<VideoGenerationParams>({
     ...defaults,
     aspectRatio: "16:9",
-    n_frames: "10",
-    size: "Standard", // Default to 720p
-    remove_watermark: true,
   });
 
   const [loading, setLoading] = useState(false);
   const [taskId, setTaskId] = useState<string | null>(null);
   const [resultVideoUrl, setResultVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const isVeo3 = selectedModel?.id.startsWith("veo-3");
 
   // Auto-set generation mode based on model and images
   const getEffectiveGenerationMode = (): string => {
@@ -354,8 +341,6 @@ export default function VideoGenerationPage({
         : imageToVideoMode === "startEnd"
           ? [startImage, endImage].filter((img): img is string => !!img)
           : referenceImages;
-  const lockedRatio =
-    isVeo3 && getEffectiveGenerationMode() === "reference-to-video";
   const [uploads, setUploads] = useState<Map<string, string>>(new Map());
   const pending = useRef(new Set<string>());
   const upload = async (src: string) => {
@@ -442,7 +427,7 @@ export default function VideoGenerationPage({
     }
 
     submitLock.current = true;
-    setSubmittedModel(isVeo3 ? "veo3_fast" : selectedModel.id);
+    setSubmittedModel(selectedModel.id);
     setLoading(true);
     setError(null);
     setResultVideoUrl(null);
@@ -453,10 +438,9 @@ export default function VideoGenerationPage({
         modelId: selectedModel.id,
         provider: "kie",
         prompt: prompt.trim(),
-        aspectRatio: lockedRatio ? "16:9" : params.aspectRatio,
-        ...(!isVeo3
-          ? { resolution: params.resolution, duration: params.duration }
-          : {}),
+        aspectRatio: params.aspectRatio,
+        resolution: params.resolution,
+        duration: params.duration,
         generationType:
           generationType === "text-to-video"
             ? "TEXT_2_VIDEO"
@@ -561,12 +545,8 @@ export default function VideoGenerationPage({
             <h1 className="text-lg font-bold">{t("title")}</h1>
             <p className="text-xs opacity-90">
               {selectedModel?.name} ·{" "}
-              {isVeo3
-                ? "720p"
-                : params.resolution === "4k"
-                  ? "4K"
-                  : params.resolution}{" "}
-              · {isVeo3 ? "8" : params.duration}s · {getCreditsCost()}{" "}
+              {params.resolution === "4k" ? "4K" : params.resolution} ·{" "}
+              {params.duration}s · {getCreditsCost()}{" "}
               {t("parameterPanel.credits")}
             </p>
           </div>
@@ -947,7 +927,7 @@ export default function VideoGenerationPage({
               frameMode={getEffectiveGenerationMode()}
               onImagesChange={setImages}
               loading={loading}
-              modelType={isVeo3 ? "veo3" : "omni"}
+              modelType={"omni"}
               showInsufficientCredits={
                 !!benefits && !hasEnoughCredits() && !!selectedModel
               }

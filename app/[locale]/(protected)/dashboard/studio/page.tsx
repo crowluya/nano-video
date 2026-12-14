@@ -227,7 +227,7 @@ Respond with ONLY the prompt, no explanations.`,
       const body: Record<string, unknown> = {
         modelId: videoModelId,
         prompt: videoPrompt,
-        aspectRatio: videoModelId.startsWith("sora") ? "landscape" : "16:9",
+        aspectRatio: "16:9",
         ...(omni ? options : {}),
       };
 

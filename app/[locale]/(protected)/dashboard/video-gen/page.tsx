@@ -77,11 +77,7 @@ export default function VideoGenPage() {
       const body: Record<string, unknown> = {
         modelId,
         prompt,
-        aspectRatio: modelId.startsWith("sora")
-          ? aspectRatio === "9:16"
-            ? "portrait"
-            : "landscape"
-          : aspectRatio,
+        aspectRatio,
         ...(omni ? options : {}),
       };
 
@@ -147,8 +143,7 @@ export default function VideoGenPage() {
           Video Generation
         </h1>
         <p className="text-muted-foreground">
-          Create stunning videos with AI - Gemini Omni 1.1 Flash, Veo 3.1 Fast &
-          Sora 2
+          Create stunning videos with AI - Gemini Omni 1.1 Flash
         </p>
       </div>
 

@@ -32,7 +32,7 @@
           },
           {
             "title": "高质量输出",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图. Veo 3.1 Fast · 720p · 8s."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图."
           },
           {
             "title": "快速生成",
@@ -237,7 +237,7 @@
       },
       {
         "question": "支持哪些视频格式？",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图. Veo 3.1 Fast · 720p · 8s."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图."
       },
       {
         "question": "我需要创建帐户才能使用吗？",
@@ -335,7 +335,7 @@
       "generating": "正在生成分镜...",
       "upgradeRequired": "升级以使用专业模式",
       "noImages": "请先上传图片",
-      "singleImageRequired": "为 Sora 2 上传 1 张图片",
+      "singleImageRequired": "为 Gemini Omni 1.1 Flash 上传 1 张图片",
       "dualImageRequired": "为 Gemini Omni 1.1 Flash 上传 2 张图片",
       "result": "生成的分镜提示词",
       "applyToPrompt": "应用到提示词",

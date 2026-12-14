@@ -192,7 +192,6 @@ export const KIE_IMAGE_MODELS = [
 // Kie.ai Video Generation Models
 // =============================================================================
 
-export const VEO_3_1_FAST_MODEL_ID = "veo-3.1-fast";
 export const GEMINI_OMNI_MODEL_ID = "google/gemini-omni-flash-1-1";
 export const DEFAULT_VIDEO_MODEL_ID: string = GEMINI_OMNI_MODEL_ID;
 
@@ -208,80 +207,6 @@ export const KIE_VIDEO_MODELS = [
     resolutions: ["360p", "720p", "1080p", "4k"],
     maxReferenceImages: 7,
     hasNativeAudio: true,
-  },
-  // Sora 2 Models (Fast Mode)
-  {
-    provider: "kie",
-    id: "sora-2-text-to-video",
-    name: "Sora 2 (Fast)",
-    description: "OpenAI Sora 2 - Text to Video (Fast Mode)",
-    features: ["text-to-video"],
-    aspectRatios: ["portrait", "landscape"] as const,
-    durations: ["10", "15"] as const, // Sora 2 supports 10s and 15s
-    resolutions: ["720p"] as const, // Sora 2 only supports 720p
-  },
-  {
-    provider: "kie",
-    id: "sora-2-image-to-video",
-    name: "Sora 2 Image (Fast)",
-    description: "OpenAI Sora 2 - Image to Video (Fast Mode)",
-    features: ["image-to-video"],
-    aspectRatios: ["portrait", "landscape"] as const,
-    durations: ["10", "15"] as const, // Sora 2 supports 10s and 15s
-    resolutions: ["720p"] as const, // Sora 2 only supports 720p
-  },
-  // Sora 2 Pro Models (Quality Mode)
-  {
-    provider: "kie",
-    id: "sora-2-pro-text-to-video",
-    name: "Sora 2 Pro (Quality)",
-    description: "OpenAI Sora 2 Pro - Text to Video (Quality Mode)",
-    features: ["text-to-video"],
-    aspectRatios: ["portrait", "landscape"] as const,
-    durations: ["10", "15"] as const,
-    resolutions: ["720p", "1080p"] as const,
-  },
-  {
-    provider: "kie",
-    id: "sora-2-pro-image-to-video",
-    name: "Sora 2 Pro Image (Quality)",
-    description: "OpenAI Sora 2 Pro - Image to Video (Quality Mode)",
-    features: ["image-to-video"],
-    aspectRatios: ["portrait", "landscape"] as const,
-    durations: ["10", "15"] as const,
-    resolutions: ["720p", "1080p"] as const,
-  },
-  // Veo 3.1 Models
-  {
-    provider: "kie",
-    id: VEO_3_1_FAST_MODEL_ID,
-    maxReferenceImages: 4,
-    name: "Veo 3.1 Fast",
-    description: "Google Veo 3.1 Fast - Text/Image to Video",
-    features: ["text-to-video", "image-to-video", "start-end-frame-to-video", "reference-to-video"],
-    aspectRatios: ["16:9", "9:16"] as const,
-    durations: ["8"] as const,
-    resolutions: ["720p"] as const,
-  },
-  {
-    provider: "kie",
-    id: "veo-3.1-start-end-frame",
-    name: "Veo 3.1 (Start & End Frame)",
-    description: "Google Veo 3.1 - Start & End Frame to Video",
-    features: ["start-end-frame-to-video"],
-    aspectRatios: ["16:9", "9:16"] as const,
-    durations: ["8"] as const,
-    resolutions: ["720p"] as const,
-  },
-  {
-    provider: "kie",
-    id: "veo-3.1-reference",
-    name: "Veo 3.1 (Reference)",
-    description: "Google Veo 3.1 - Reference Images to Video",
-    features: ["reference-to-video"],
-    aspectRatios: ["16:9", "9:16"] as const,
-    durations: ["8"] as const,
-    resolutions: ["720p"] as const,
   },
 ] as const;
 

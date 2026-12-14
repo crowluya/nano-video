@@ -5,7 +5,7 @@ import { generateText } from "ai";
 import { NextRequest, NextResponse } from "next/server";
 
 // System prompt for cinematic storyboard generation
-const SYSTEM_PROMPT = `You are a professional cinematographer and AI video prompt engineer. Your task is to analyze images and generate highly detailed, cinematic prompts for AI video generation (Gemini Omni 1.1 Flash, Sora 2 and Veo 3.1).
+const SYSTEM_PROMPT = `You are a professional cinematographer and AI video prompt engineer. Your task is to analyze images and generate highly detailed, cinematic prompts for AI video generation (Gemini Omni 1.1 Flash).
 
 When generating prompts, include:
 1. **Emotion & Mood**: Specific emotional atmosphere (e.g., "melancholic tension", "euphoric excitement")
@@ -28,8 +28,8 @@ Important guidelines:
 - Be specific about timing (e.g., "3-second slow zoom")
 - Avoid abstract descriptions—use concrete, visual language
 
-For Sora 2 (single image): Analyze the image and generate a prompt describing how the scene should animate.
-For Veo 3.1 (two images): Analyze both start and end frames, then generate a prompt describing the transition between them.`;
+For (single image): Analyze the image and generate a prompt describing how the scene should animate.
+For (two images): Analyze both start and end frames, then generate a prompt describing the transition between them.`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -39,15 +39,8 @@ export async function POST(request: NextRequest) {
     const raw = await request.text();
     if (Buffer.byteLength(raw) > MAX_INLINE_BYTES)
       return NextResponse.json({ error: "Images too large" }, { status: 413 });
-    const { images, mode, modelType = "sora2", frameMode } = JSON.parse(raw);
-    const max =
-      modelType === "omni"
-        ? 7
-        : modelType === "veo3"
-          ? 4
-          : modelType === "sora2"
-            ? 1
-            : 0;
+    const { images, mode, modelType = "omni", frameMode } = JSON.parse(raw);
+    const max = modelType === "omni" ? 7 : 0;
     if (
       !Array.isArray(images) ||
       !images.length ||

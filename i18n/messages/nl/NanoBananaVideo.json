@@ -32,7 +32,7 @@
           },
           {
             "title": "Hoge Kwaliteit Output",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden. Veo 3.1 Fast · 720p · 8s."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden."
           },
           {
             "title": "Snelle Generatie",
@@ -237,7 +237,7 @@
       },
       {
         "question": "Welke videoformaten worden ondersteund?",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden. Veo 3.1 Fast · 720p · 8s."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden."
       },
       {
         "question": "Moet ik een account maken om het te gebruiken?",
@@ -335,7 +335,7 @@
       "generating": "Storyboard genereren...",
       "upgradeRequired": "Upgrade om de Master modus te gebruiken",
       "noImages": "Upload eerst afbeelding(en)",
-      "singleImageRequired": "Upload 1 afbeelding voor Sora 2",
+      "singleImageRequired": "Upload 1 afbeelding voor Gemini Omni 1.1 Flash",
       "dualImageRequired": "Upload 2 afbeeldingen voor Gemini Omni 1.1 Flash",
       "result": "Gegenereerde Storyboard Prompt",
       "applyToPrompt": "Toepassen op Prompt",

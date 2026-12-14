@@ -1,4 +1,4 @@
-import { GEMINI_OMNI_MODEL_ID, getKieVideoModel } from "./models";
+import { GEMINI_OMNI_MODEL_ID } from "./models";
 
 export const WELCOME_BONUS_CREDITS = 100;
 export const OMNI_VIDEO_CREDITS = {
@@ -27,7 +27,9 @@ export function calculateVideoCredits(
     }
     throw new Error("Invalid Omni configuration");
   }
-  if (!getKieVideoModel(modelId)) throw new Error("Unknown video model");
+  // Historical debit reconciliation only. New submissions use the active model schema.
+  if (!/^(veo-3\.1-(fast|start-end-frame|reference)|sora-2-(pro-)?(image|text)-to-video)$/.test(modelId))
+    throw new Error("Unknown video model");
   if (modelId.startsWith("veo-3")) return 100;
   if (!modelId.startsWith("sora-2")) throw new Error("Unsupported video model");
   if (!modelId.includes("pro")) return duration === "15" ? 120 : 80;

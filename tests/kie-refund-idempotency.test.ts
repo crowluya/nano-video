@@ -211,37 +211,53 @@ test(
           );
         },
       );
-      await t.test("Veo portrait, Sora and successful callbacks", async () => {
-        for (const legacy of ["veo-3.1-fast", "sora-2-text-to-video"]) {
-          taskId = randomUUID();
-          state = "success";
-          const response = await submit(
-            legacy.startsWith("veo")
-              ? { modelId: legacy, aspectRatio: "9:16" }
-              : { modelId: legacy, n_frames: "10" },
-          );
-          assert.equal(response.status, 200);
-          if (legacy.startsWith("veo"))
-            assert.equal(calls.at(-1)?.aspectRatio, "9:16");
-          await Promise.all([hook(), hook()]);
-          const body = await (await poll()).json();
-          assert.equal(body.data.status, "success");
-          assert.deepEqual(body.data.resultUrls, [
-            legacy.startsWith("veo")
-              ? "https://cdn.example/veo.mp4"
-              : "https://cdn.example/result.mp4",
-          ]);
-          assert.equal(
-            (
-              await db
-                .select()
-                .from(activityLogs)
-                .where(eq(activityLogs.resourceId, taskId))
-            ).length,
-            1,
-          );
-        }
-      });
+      await t.test(
+        "Reject retired models, settle historical callbacks",
+        async () => {
+          for (const legacy of ["veo-3.1-fast", "sora-2-text-to-video"]) {
+            taskId = randomUUID();
+            state = "success";
+            const before = await balance();
+            const requests = creates;
+            const response = await submit(
+              legacy.startsWith("veo")
+                ? { modelId: legacy, aspectRatio: "9:16" }
+                : { modelId: legacy, n_frames: "10" },
+            );
+            assert.equal(response.status, 400);
+            assert.deepEqual(await balance(), before);
+            assert.equal(creates, requests);
+            // Seed a historical debit and mapping without opening the retired POST path.
+            const debit = await credits.deductKieCredits(
+              "video",
+              legacy,
+              "historical",
+            );
+            assert.ok(debit.success);
+            const { taskCreditMappings } = await import("../lib/db/schema");
+            await db
+              .insert(taskCreditMappings)
+              .values({ taskId, userId: id, creditLogId: debit.logId! });
+            await Promise.all([hook(), hook()]);
+            const body = await (await poll()).json();
+            assert.equal(body.data.status, "success");
+            assert.deepEqual(body.data.resultUrls, [
+              legacy.startsWith("veo")
+                ? "https://cdn.example/veo.mp4"
+                : "https://cdn.example/result.mp4",
+            ]);
+            assert.equal(
+              (
+                await db
+                  .select()
+                  .from(activityLogs)
+                  .where(eq(activityLogs.resourceId, taskId))
+              ).length,
+              1,
+            );
+          }
+        },
+      );
       await t.test(
         "rejected submissions restore welcome balance once",
         async () => {

@@ -32,7 +32,7 @@
           },
           {
             "title": "Hohe Ausgabequalität",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Integrierter Ton · Bis zu 7 Referenzbilder. Veo 3.1 Fast · 720p · 8s."
+            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Integrierter Ton · Bis zu 7 Referenzbilder."
           },
           {
             "title": "Schnelle Generierung",
@@ -237,7 +237,7 @@
       },
       {
         "question": "Welche Videoformate werden unterstützt?",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Integrierter Ton · Bis zu 7 Referenzbilder. Veo 3.1 Fast · 720p · 8s."
+        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Integrierter Ton · Bis zu 7 Referenzbilder."
       },
       {
         "question": "Muss ich ein Konto erstellen, um es zu nutzen?",
@@ -335,7 +335,7 @@
       "generating": "Storyboard wird generiert...",
       "upgradeRequired": "Upgrade für den Master-Modus erforderlich",
       "noImages": "Bitte laden Sie zuerst Bild(er) hoch",
-      "singleImageRequired": "Laden Sie 1 Bild für Sora 2 hoch",
+      "singleImageRequired": "Laden Sie 1 Bild für Gemini Omni 1.1 Flash hoch",
       "dualImageRequired": "Laden Sie 2 Bilder für Gemini Omni 1.1 Flash hoch",
       "result": "Generierter Storyboard-Prompt",
       "applyToPrompt": "Auf Prompt anwenden",
