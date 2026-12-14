@@ -21,7 +21,7 @@ import { eq, InferInsertModel } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import Stripe from 'stripe';
-import { stripePeriod } from '@/lib/payments/stripe-fields';
+import { stripePeriod, stripeId } from '@/lib/payments/stripe-fields';
 
 export async function getOrCreateStripeCustomer(
   userId: string
@@ -263,65 +263,24 @@ export async function syncSubscriptionData(
       throw new Error(`Subscription ${subscriptionId} is missing line items or price data.`);
     }
 
-    let userId = subscription.metadata?.userId;
-    let planId = subscription.metadata?.planId;
-
-    if (!userId && initialMetadata?.userId) {
-      userId = initialMetadata.userId;
+    if (stripeId(subscription.customer) !== customerId) throw new Error("Subscription customer mismatch");
+    const [owner] = await db.select({ id: userSchema.id }).from(userSchema)
+      .where(eq(userSchema.stripeCustomerId, customerId)).limit(1);
+    const customer = subscription.customer;
+    const customerUser = typeof customer === "object" && !customer.deleted ? customer.metadata?.userId : undefined;
+    const metadataUser = subscription.metadata?.userId || initialMetadata?.userId;
+    if (owner && metadataUser && owner.id !== metadataUser) {
+      throw new Error("Conflicting subscription owner");
     }
-    if (!planId && initialMetadata?.planId) {
-      planId = initialMetadata.planId;
-    }
+    const userId = owner?.id || metadataUser || customerUser;
+    if (!userId) throw new Error("Cannot resolve subscription owner");
 
-    if (!userId && customerId) {
-      try {
-        const customer = subscription.customer as Stripe.Customer;
-
-        if (customer && !customer.deleted) {
-          userId = customer.metadata?.userId;
-        } else {
-          console.warn(`Stripe customer ${customerId} is deleted or not found.`);
-        }
-      } catch (customerError) {
-        console.error(`Error fetching Stripe customer ${customerId}:`, customerError);
-      }
-    }
-
-    if (!userId) {
-      console.warn(`User ID still missing for sub ${subscriptionId}. Trying DB lookup via customer ID ${customerId}.`);
-      const userData = await db
-        .select({ id: userSchema.id })
-        .from(userSchema)
-        .where(eq(userSchema.stripeCustomerId, customerId))
-        .limit(1);
-      const userProfile = userData[0];
-
-      if (!userProfile) {
-        console.error(`DB lookup failed for customer ${customerId}:`);
-        throw new Error(`Cannot determine userId for subscription ${subscriptionId}. Critical metadata missing and DB lookup failed.`);
-      }
-      userId = userProfile.id;
-    }
-    if (!planId) {
-      const priceId = subscription.items.data[0].price.id;
-      console.warn(`Plan ID is missing for subscription ${subscriptionId}. Attempting lookup via price ${priceId}.`);
-      const planDataResults = await db
-        .select({ id: pricingPlansSchema.id })
-        .from(pricingPlansSchema)
-        .where(eq(pricingPlansSchema.stripePriceId, priceId))
-        .limit(1);
-      const planData = planDataResults[0];
-
-      if (planData) {
-        planId = planData.id;
-      } else {
-        console.error(`FATAL: Cannot determine planId for subscription ${subscriptionId}. Metadata missing and DB lookup by price failed.`);
-        throw new Error(`Cannot determine planId for subscription ${subscriptionId}.`);
-      }
-    }
-
-    const priceId = subscription.items.data[0]?.price.id;
-
+    // A plan change can leave old metadata on the Stripe subscription.
+    const priceId = subscription.items.data[0].price.id;
+    const [plan] = await db.select({ id: pricingPlansSchema.id }).from(pricingPlansSchema)
+      .where(eq(pricingPlansSchema.stripePriceId, priceId)).limit(1);
+    const planId = plan?.id || subscription.metadata?.planId || initialMetadata?.planId;
+    if (!planId) throw new Error("Cannot resolve subscription plan");
     const period = stripePeriod(subscription);
     type SubscriptionInsert = InferInsertModel<typeof subscriptionsSchema>;
     const subscriptionData: SubscriptionInsert = {

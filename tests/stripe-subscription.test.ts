@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import { readBalanceObject } from "../lib/payments/yearly-allocation";
 import { paymentIntent, stripePeriod } from "../lib/payments/stripe-fields";
 
@@ -56,19 +56,25 @@ test(
         exports,
       } as NodeModule;
     }
+    const webhooks = new Stripe("sk_test_local").webhooks;
+    const secret = randomUUID();
+    process.env.STRIPE_WEBHOOK_SECRET = secret;
+    const headers = new Headers();
+    mock("next/headers", { headers: async () => headers });
     mock("../lib/stripe", {
-      stripe: { subscriptions: { retrieve: async (key: string) => sub(key) } },
+      stripe: {
+        webhooks,
+        subscriptions: { retrieve: async (key: string) => sub(key) },
+      },
     });
     mock("../lib/auth/server", {});
     mock("../actions/resend", {});
     const { db } = await import("../lib/db");
     const { user, usage, subscriptions, orders, pricingPlans, creditLogs } =
       await import("../lib/db/schema");
-    const {
-      handleSubscriptionUpdate,
-      handleInvoicePaid,
-      handleCheckoutSessionCompleted,
-    } = await import("../app/api/stripe/webhook/webhook-handlers");
+    const { handleSubscriptionUpdate, handleInvoicePaid } = await import(
+      "../app/api/stripe/webhook/webhook-handlers"
+    );
     const { recoverYearlySubscriptionCredits } = await import(
       "../lib/payments/yearly-credit-recovery"
     );
@@ -87,22 +93,40 @@ test(
     const logs = () =>
       db.select().from(creditLogs).where(eq(creditLogs.userId, id));
     try {
-      await db
-        .insert(user)
-        .values({
-          id,
-          email: id + "@example.invalid",
-          stripeCustomerId: customer,
-        });
+      await db.insert(user).values({
+        id,
+        email: id + "@example.invalid",
+        stripeCustomerId: customer,
+      });
       await handleSubscriptionUpdate(
         sub(old) as unknown as Stripe.Subscription,
         true,
       );
-      await handleCheckoutSessionCompleted({
-        mode: "subscription",
-        customer,
-        subscription: active,
-      } as Stripe.Checkout.Session);
+      await t.test(
+        "signed subscription checkout reaches sync before invoice",
+        async () => {
+          const { POST } = await import("../app/api/stripe/webhook/route");
+          const payload = JSON.stringify({
+            type: "checkout.session.completed",
+            data: {
+              object: { mode: "subscription", customer, subscription: active },
+            },
+          });
+          headers.set(
+            "stripe-signature",
+            webhooks.generateTestHeaderString({ payload, secret }),
+          );
+          const res = await POST(
+            new Request("https://local.invalid/api/stripe/webhook", {
+              method: "POST",
+              body: payload,
+              headers,
+            }),
+          );
+          assert.equal(res.status, 200);
+          assert.equal((await logs()).length, 0);
+        },
+      );
       assert.equal(
         (
           await db

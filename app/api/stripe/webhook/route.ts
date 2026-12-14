@@ -58,9 +58,8 @@ async function processWebhookEvent(event: Stripe.Event) {
   switch (event.type) {
     case 'checkout.session.completed':
       const session = event.data.object as Stripe.Checkout.Session;
-
-      if (event.data.object.mode === 'payment') {
-        await handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session);
+      if (session.mode === 'payment' || session.mode === 'subscription') {
+        await handleCheckoutSessionCompleted(session);
       }
       break;
     case 'invoice.paid':
