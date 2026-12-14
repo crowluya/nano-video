@@ -1,4 +1,5 @@
 "use client";
+import { trackFunnel } from "@/lib/analytics/funnel";
 
 import { Button } from "@/components/ui/button";
 import { DEFAULT_LOCALE, useRouter } from "@/i18n/routing";
@@ -123,7 +124,7 @@ export default function PricingCTA({ plan, localizedPlan }: Params) {
     Boolean(defaultCouponCode) && plan.enableManualInputCoupon;
 
   return (
-    <div>
+    <div onClickCapture={() => trackFunnel("pricing_cta_clicked")}>
       <Button
         asChild={!!plan.buttonLink}
         disabled={isLoading}

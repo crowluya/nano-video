@@ -1,4 +1,6 @@
 "use client";
+import { MotionPresets } from "./MotionPresets";
+import { trackFunnel } from "@/lib/analytics/funnel";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -160,7 +162,7 @@ function ChatBotPromptBox({
   };
 
   return (
-    <div className="h-full flex gap-2 overflow-hidden">
+    <div className="flex gap-2">
       {/* 左侧 Prompt 标签和 Optimize 按钮 */}
       <div className="flex-1 min-w-0 flex flex-col gap-1.5 overflow-hidden">
         <div className="flex items-center justify-between shrink-0">
@@ -363,10 +365,26 @@ export default function VideoGenerationPage({
           : referenceImages;
   const [uploads, setUploads] = useState<Map<string, string>>(new Map());
   const locale = useLocale();
+  const generator = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = generator.current;
+    if (!element || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        trackFunnel("generator_view", {
+          surface: element.closest("#video-Generator") ? "home" : "tool",
+        });
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const target = document.getElementById("video-Generator");
     function takeStill(url: string) {
       if (!/^(https:\/\/|data:image\/)/.test(url)) return;
+      trackFunnel("image_to_video_handoff");
       setGenerationType("image-to-video");
       setImageToVideoMode("single");
       setUploads((prev) => new Map(prev).set(url, url));
@@ -502,6 +520,10 @@ export default function VideoGenerationPage({
           ? { images: inputs }
           : { imageUrls: inputs }),
       };
+      trackFunnel("video_generate_submit", {
+        credits: getCreditsCost(),
+        mode: getEffectiveGenerationMode(),
+      });
       const response = await fetch("/api/generation/video", {
         method: "POST",
         headers: {
@@ -529,6 +551,7 @@ export default function VideoGenerationPage({
         void mutate();
       } else if (result.data?.videoUrl) {
         // If sync mode (videoUrl returned directly)
+        trackFunnel("video_generate_succeeded");
         setResultVideoUrl(result.data.videoUrl);
         submitLock.current = false;
         setLoading(false);
@@ -547,6 +570,7 @@ export default function VideoGenerationPage({
 
   const handleVideoComplete = (videoUrls: string[]) => {
     if (videoUrls.length > 0) {
+      trackFunnel("video_generate_succeeded");
       setResultVideoUrl(videoUrls[0]);
     }
     submitLock.current = false;
@@ -586,7 +610,7 @@ export default function VideoGenerationPage({
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-background">
+    <div ref={generator} className="w-full h-full flex flex-col bg-background">
       {/* Header - 简洁版 */}
       <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-3 shrink-0">
         <div className="flex flex-wrap items-center gap-2 justify-between">
@@ -970,6 +994,15 @@ export default function VideoGenerationPage({
 
           {/* Prompt 区域 - 调整高度 */}
           <div className="min-h-[150px] shrink-0 border-t border-border bg-background p-3 overflow-hidden">
+            <MotionPresets
+              disabled={loading}
+              onSelect={(text, vertical) => {
+                setPrompt((current) =>
+                  current.trim() ? current.trim() + "\n" + text : text,
+                );
+                if (vertical) setRatio("9:16");
+              }}
+            />
             <ChatBotPromptBox
               prompt={prompt}
               onPromptChange={setPrompt}

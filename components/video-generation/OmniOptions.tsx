@@ -1,4 +1,5 @@
 "use client";
+import { trackFunnel } from "@/lib/analytics/funnel";
 import { useLocale, useTranslations } from "next-intl";
 import { GEMINI_OMNI_MODEL_ID, KIE_VIDEO_MODELS } from "@/config/models";
 import { calculateVideoCredits } from "@/config/credits";
@@ -26,7 +27,12 @@ export function OmniOptions({
               value.duration === preset.duration &&
               value.resolution === preset.resolution
             }
-            onClick={() => onChange(preset)}
+            onClick={() => {
+              trackFunnel("draft_mode_toggled", {
+                quality: index ? "hd" : "draft",
+              });
+              onChange(preset);
+            }}
             className="rounded-lg border px-3 py-2 text-left text-sm aria-pressed:border-primary aria-pressed:bg-primary/10"
           >
             <strong>

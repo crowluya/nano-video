@@ -1,3 +1,4 @@
+import { trackFunnel } from "@/lib/analytics/funnel";
 import { isValidVideoImage, VIDEO_IMAGE_TYPES } from "@/config/video-images";
 import { toast } from "sonner";
 
@@ -31,6 +32,7 @@ export async function uploadImage(blob: Blob) {
     body: blob,
   });
   if (!put.ok) throw new Error("Image upload failed");
+  trackFunnel("image_uploaded");
   return String(result.data.publicObjectUrl);
 }
 

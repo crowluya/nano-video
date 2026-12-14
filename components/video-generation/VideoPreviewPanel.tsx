@@ -1,4 +1,5 @@
 "use client";
+import { trackFunnel } from "@/lib/analytics/funnel";
 
 import { TaskProgress } from "@/components/kie/TaskProgress";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ export function VideoPreviewPanel({
     link.download = `generated-video-${Date.now()}.mp4`;
     document.body.appendChild(link);
     link.click();
+    trackFunnel("video_downloaded");
     document.body.removeChild(link);
   };
 
