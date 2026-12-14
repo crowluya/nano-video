@@ -12,19 +12,17 @@ import { useEffect, useRef, useState } from "react";
 const videos = [
   {
     url: 'https://cdn.nanobananavideo.net/website/gallery/realistic/realistic-1.mp4',
-    title: 'AI Spokesperson - Professional Product Showcase',
   },
   {
     url: 'https://cdn.nanobananavideo.net/website/gallery/realistic/realistic-2.mp4',
-    title: 'Coffee Latte Art - Cinematic Close-up',
   },
   {
     url: 'https://cdn.nanobananavideo.net/website/gallery/ugc/ugc-1.mp4',
-    title: 'UGC Style - Engaging Content',
   },
 ];
 
 function VideoPlayer() {
+  const t = useTranslations("NanoBananaVideo.Hero.player");
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -67,14 +65,14 @@ function VideoPlayer() {
         autoPlay
       >
         <source src={videos[currentVideoIndex].url} type="video/mp4" />
-        Your browser does not support the video tag.
+        {t("unsupported")}
       </video>
 
       {/* Play/Pause overlay button */}
       <button
         onClick={togglePlayPause}
         className="absolute top-4 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm text-white transition-opacity hover:bg-black/70 opacity-0 hover:opacity-100 focus:opacity-100"
-        aria-label={isPlaying ? "Pause" : "Play"}
+        aria-label={isPlaying ? t("pause") : t("play")}
       >
         {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
       </button>
@@ -89,7 +87,7 @@ function VideoPlayer() {
                 ? 'w-8 bg-white'
                 : 'w-2 bg-white/50 hover:bg-white/75'
               }`}
-            aria-label={`Play video ${index + 1}`}
+            aria-label={t("select", {current: index + 1})}
           />
         ))}
       </div>
@@ -97,10 +95,10 @@ function VideoPlayer() {
       {/* Video title overlay */}
       <div className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-black/80 to-transparent p-4">
         <p className="text-sm font-medium text-white">
-          {videos[currentVideoIndex].title}
+          {t(`titles.${currentVideoIndex}`)}
         </p>
         <p className="text-xs text-white/70">
-          Video {currentVideoIndex + 1} of {videos.length}
+          {t("position", {current: currentVideoIndex + 1, total: videos.length})}
         </p>
       </div>
     </div>

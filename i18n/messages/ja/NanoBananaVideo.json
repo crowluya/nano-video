@@ -12,6 +12,19 @@
       "noCreditCard": "クレジットカード不要",
       "exportMp4": "MP4出力",
       "fastRendering": "高速レンダリング"
+    },
+    "player": {
+      "play": "再生",
+      "pause": "一時停止",
+      "select": "動画 {current} を再生",
+      "position": "全 {total} 本中 {current} 本目",
+      "loading": "読み込み中…",
+      "unsupported": "動画を再生できません",
+      "titles": [
+        "AI プレゼンターの商品紹介",
+        "ラテアートの接写",
+        "UGC 風の動画"
+      ]
     }
   },
   "Features": {
@@ -87,7 +100,7 @@
         "details": [
           {
             "title": "参照からビデオ",
-            "description": "2〜3枚の参照画像を使用してビデオ生成プロセスをガイド。"
+            "description": "参照画像は最大7枚"
           },
           {
             "title": "スムーズなトランジション",
@@ -103,8 +116,8 @@
         ]
       },
       {
-        "title": "高速生成 (3〜10分)",
-        "description": "モデルと複雑さに応じて、わずか3〜10分でプロフェッショナルなビデオを生成。",
+        "title": "高速クラウド処理",
+        "description": "端末に負荷をかけずにクラウドで動画を処理します。",
         "details": [
           {
             "title": "迅速な納期",
@@ -115,8 +128,8 @@
             "description": "ライブステータス更新で生成進捗を追跡。"
           },
           {
-            "title": "バッチ生成",
-            "description": "時間を節約するために複数のビデオを同時に生成。"
+            "title": "クレジットの返還",
+            "description": "生成に失敗するとクレジットが自動で全額返還されます。"
           }
         ],
         "images": [
@@ -221,7 +234,7 @@
       },
       {
         "question": "Nano Banana to Videoは無料ですか？",
-        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。"
+        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。 または {imageCredits, number} クレジットで Nano Banana 3 の画像（2K）を1枚生成できます。"
       },
       {
         "question": "Nano Bananaビデオからウォーターマークを削除する方法は？",
@@ -353,7 +366,27 @@
     "annual": "年間",
     "monthly": "月額",
     "onetime": "一回限り",
-    "saveTip": "20%節約"
+    "saveTip": "17%節約",
+    "card": {
+      "month": "/月",
+      "year": "/年",
+      "annual": "年払い",
+      "save": "{percent}%節約",
+      "popular": "人気",
+      "cta": "プランを選択",
+      "coupon": "別のクーポンを使う",
+      "cancel": "いつでも解約可能",
+      "description": "動画と画像の生成に使えるクレジット",
+      "credits": "{credits, number} クレジット",
+      "monthlyCredits": "{credits, number} クレジット/月",
+      "videos": "動画 (720p · 8s) × {count, number}",
+      "drafts": "または下書き動画 (360p · 4s) × {count, number}",
+      "images": "または画像 (Nano Banana 3 · {resolution}) × {count, number}",
+      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚.",
+      "image": "Nano Banana 3 · 1K–8K · テキストから画像 / 画像から画像",
+      "license": "ウォーターマークなし · 商用ライセンス",
+      "refund": "生成に失敗するとクレジットが自動で全額返還されます。"
+    }
   },
   "ImageGeneration": {
     "title": "Nano Banana 3 画像ジェネレーター",
@@ -386,11 +419,19 @@
     "pleaseWait": "画像を生成しています。お待ちください...",
     "generate": "クレジット",
     "download": "ダウンロード",
-    "previewPlaceholder": "生成された画像がここに表示されます"
+    "previewPlaceholder": "生成された画像がここに表示されます",
+    "upload": "クリックしてアップロード",
+    "tooLarge": "上限は 10 MB です",
+    "fileType": "画像ファイルを選択してください",
+    "readError": "画像を読み込めません",
+    "missingPrompt": "プロンプトを入力してください",
+    "missingImage": "参照画像をアップロードしてください",
+    "failed": "画像生成に失敗しました",
+    "invalidResponse": "画像またはタスク ID がありません"
   },
   "ImageDemo": {
     "title": "Nano Banana 3 画像ジェネレーター",
-    "loginPrompt": "サインインして画像を保存し、より多くの機能にアクセスしましょう",
+    "loginPrompt": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。 Nano Banana 3 · 2K — {imageCredits, number} クレジット",
     "loginButton": "サインイン"
   },
   "Gallery": {
@@ -470,5 +511,30 @@
         ]
       }
     }
+  },
+  "KeyFeatures": {
+    "watermark": "ウォーターマークなし",
+    "clean": "生成されたすべてのビデオはウォーターマークなしでプロフェッショナルな使用が可能。",
+    "rights": "商用ライセンス",
+    "license": "すべてのビデオにはビジネス用の商用利用権が付属。",
+    "cloud": "高速クラウド処理",
+    "render": "端末に負荷をかけずにクラウドで動画を処理します。"
+  },
+  "VideoGuide": {
+    "video": "動画1本の必要クレジット",
+    "image": "画像1枚の必要クレジット",
+    "quality": "解像度",
+    "try": "動画生成を試す",
+    "product": "商品紹介",
+    "vertical": "縦型広告",
+    "motion": "繊細な動き",
+    "copy": "コピー",
+    "copied": "コピー済み",
+    "use": "生成画面で使う",
+    "manual": "上の文章を選択してコピーしてください。",
+    "prompts": "動画プロンプトを見る",
+    "costs": "必要クレジットを見る",
+    "welcome": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。",
+    "notes": "16:9 / 9:16 · 参照画像は最大7枚 · ウォーターマークなし. 生成に失敗するとクレジットが自動で全額返還されます。"
   }
 }

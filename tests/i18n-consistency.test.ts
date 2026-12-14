@@ -8,12 +8,64 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
         readFileSync("i18n/messages/" + lang + "/" + name + ".json", "utf8"),
       );
     const common = read("common");
-    read("Landing");
+    const landing = read("Landing");
     const page = read("NanoBananaVideo");
     assert.doesNotMatch(
       JSON.stringify([common, page]),
-      /Midjourney|Nano Banana Pro\b/i,
+      /Suno|Midjourney|Nano Banana Pro\b/i,
     );
+    for (const pricing of [landing.Pricing, page.Pricing]) {
+      assert.match(pricing.saveTip, /17%/);
+      assert.doesNotMatch(pricing.saveTip, /20%/);
+    }
+    const card = page.Pricing.card;
+    assert.doesNotMatch(JSON.stringify(card), /Sora|API Access|All AI Models/i);
+    assert.match(card.video, /Gemini Omni 1\.1 Flash.*360p–4K/);
+    assert.match(card.image, /Nano Banana 3.*1K–8K/);
+    assert.match(card.save, /\{percent\}/);
+    for (const key of ["videos", "drafts", "images"]) {
+      assert.match(card[key], /\{count, number\}/);
+    }
+    assert.match(card.images, /\{resolution\}/);
+    assert.match(page.Features.items[3].details[0].description, /7/);
+    assert.doesNotMatch(
+      JSON.stringify(page.Features.items),
+      /2\s*[-–〜]\s*3|Batch Generation|批量生成/i,
+    );
+    assert.doesNotMatch(
+      JSON.stringify(page.Features.items[4]),
+      /3\s*[-–〜]\s*10/,
+    );
+    assert.equal(page.Features.items[4].details[2].description, card.refund);
+    assert.match(page.VideoGuide.welcome, /\{welcomeCredits, number\}/);
+    assert.match(page.ImageDemo.loginPrompt, /\{welcomeCredits, number\}/);
+    for (const text of [page.FAQ.items[1].answer, page.ImageDemo.loginPrompt]) {
+      assert.match(text, /\{imageCredits, number\}/);
+      assert.match(text, /Nano Banana 3.*2K/);
+    }
+    const player = page.Hero.player;
+    assert.equal(player.titles.length, 3);
+    assert.match(player.select, /\{current\}/);
+    assert.match(player.position, /\{current\}/);
+    assert.match(player.position, /\{total\}/);
+    for (const [block, keys] of [
+      [
+        card,
+        "description month year annual popular credits monthlyCredits cta coupon cancel license refund",
+      ],
+      [page.KeyFeatures, "watermark clean rights license cloud render"],
+      [player, "play pause unsupported loading"],
+      [
+        page.VideoGuide,
+        "video image quality notes try product vertical motion copy copied use manual prompts costs",
+      ],
+      [
+        page.ImageGeneration,
+        "upload tooLarge fileType readError missingPrompt missingImage failed invalidResponse",
+      ],
+    ] as const) {
+      for (const key of keys.split(" ")) assert.ok(block[key]?.trim(), key);
+    }
     assert.match(page.ImageGeneration.title, /Nano Banana 3/);
     assert.match(page.ImageGeneration.subtitle, /2K/);
     assert.ok(page.ImageGeneration.parameterPanel.credits);

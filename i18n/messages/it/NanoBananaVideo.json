@@ -12,6 +12,19 @@
       "noCreditCard": "Senza carta di credito",
       "exportMp4": "Esporta MP4",
       "fastRendering": "Rendering veloce"
+    },
+    "player": {
+      "play": "Riproduci",
+      "pause": "Pausa",
+      "select": "Riproduci video {current}",
+      "position": "Video {current} di {total}",
+      "loading": "Caricamento…",
+      "unsupported": "Video non disponibile",
+      "titles": [
+        "Presentatore IA · Prodotto",
+        "Latte art in primo piano",
+        "Video in stile UGC"
+      ]
     }
   },
   "Features": {
@@ -87,7 +100,7 @@
         "details": [
           {
             "title": "Da Riferimento a Video",
-            "description": "Usa 2-3 immagini di riferimento per guidare il processo di generazione video."
+            "description": "Fino a 7 immagini di riferimento"
           },
           {
             "title": "Transizioni Fluide",
@@ -103,8 +116,8 @@
         ]
       },
       {
-        "title": "Generazione Veloce (3-10 minuti)",
-        "description": "Genera video professionali in soli 3-10 minuti a seconda del modello e della complessità.",
+        "title": "Rendering veloce nel cloud",
+        "description": "Il video viene elaborato nel cloud senza impegnare il dispositivo.",
         "details": [
           {
             "title": "Consegna Rapida",
@@ -115,8 +128,8 @@
             "description": "Traccia il progresso della generazione con aggiornamenti dal vivo."
           },
           {
-            "title": "Generazione in Lotti",
-            "description": "Genera più video simultaneamente per risparmiare tempo."
+            "title": "Rimborso dei crediti",
+            "description": "Se la generazione non riesce, tutti i crediti vengono restituiti automaticamente."
           }
         ],
         "images": [
@@ -221,7 +234,7 @@
       },
       {
         "question": "Nano Banana to video è gratuito?",
-        "answer": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (360p · 4s) costa {videoCredits, number} crediti."
+        "answer": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (360p · 4s) costa {videoCredits, number} crediti. Oppure crea un’immagine con Nano Banana 3 (2K) per {imageCredits, number} crediti."
       },
       {
         "question": "Come rimuovere il watermark dai video Nano Banana?",
@@ -353,7 +366,27 @@
     "annual": "Annuale",
     "monthly": "Mensile",
     "onetime": "Una Tantum",
-    "saveTip": "Risparmia il 20%"
+    "saveTip": "Risparmia il 17%",
+    "card": {
+      "month": "/mese",
+      "year": "/anno",
+      "annual": "Fatturazione annuale",
+      "save": "Risparmia il {percent}%",
+      "popular": "Popolare",
+      "cta": "Scegli il piano",
+      "coupon": "Usa un altro codice",
+      "cancel": "Disdici quando vuoi",
+      "description": "Crediti per creare video e immagini",
+      "credits": "{credits, number} crediti",
+      "monthlyCredits": "{credits, number} crediti/mese",
+      "videos": "Video (720p · 8s) × {count, number}",
+      "drafts": "o bozze (360p · 4s) × {count, number}",
+      "images": "o immagini (Nano Banana 3 · {resolution}) × {count, number}",
+      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Audio nativo · Fino a 7 immagini di riferimento.",
+      "image": "Nano Banana 3 · 1K–8K · Testo a Immagine / Immagine a Immagine",
+      "license": "Senza Watermark · Licenza Commerciale",
+      "refund": "Se la generazione non riesce, tutti i crediti vengono restituiti automaticamente."
+    }
   },
   "ImageGeneration": {
     "title": "generatore di immagini Nano Banana 3",
@@ -386,11 +419,19 @@
     "pleaseWait": "Attendi mentre la tua immagine viene generata...",
     "generate": "Crediti",
     "download": "Scarica",
-    "previewPlaceholder": "La tua immagine generata apparirà qui"
+    "previewPlaceholder": "La tua immagine generata apparirà qui",
+    "upload": "Fai clic per caricare",
+    "tooLarge": "Dimensione massima di 10 MB",
+    "fileType": "Seleziona un’immagine",
+    "readError": "Impossibile leggere l’immagine",
+    "missingPrompt": "Inserisci un prompt",
+    "missingImage": "Carica un’immagine di riferimento",
+    "failed": "Generazione dell’immagine non riuscita",
+    "invalidResponse": "Immagine o ID attività mancante"
   },
   "ImageDemo": {
     "title": "generatore di immagini Nano Banana 3",
-    "loginPrompt": "Accedi per salvare le tue immagini e accedere a più funzionalità",
+    "loginPrompt": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Nano Banana 3 · 2K — {imageCredits, number} crediti",
     "loginButton": "Accedi"
   },
   "Gallery": {
@@ -470,5 +511,30 @@
         ]
       }
     }
+  },
+  "KeyFeatures": {
+    "watermark": "Senza Watermark",
+    "clean": "Tutti i video generati sono privi di watermark per uso professionale.",
+    "rights": "Licenza Commerciale",
+    "license": "Tutti i video includono diritti di uso commerciale per la tua attività.",
+    "cloud": "Rendering veloce nel cloud",
+    "render": "Il video viene elaborato nel cloud senza impegnare il dispositivo."
+  },
+  "VideoGuide": {
+    "video": "Crediti per video",
+    "image": "Crediti per immagine",
+    "quality": "Risoluzione",
+    "try": "Prova il generatore",
+    "product": "Presentazione prodotto",
+    "vertical": "Annuncio verticale",
+    "motion": "Movimento delicato",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "use": "Usa nel generatore",
+    "manual": "Seleziona il testo sopra per copiarlo.",
+    "prompts": "Esplora i prompt video",
+    "costs": "Vedi i costi in crediti",
+    "welcome": "Registrati con Google per ricevere {welcomeCredits, number} crediti.",
+    "notes": "16:9 / 9:16 · Fino a 7 immagini di riferimento · Senza Watermark. Se la generazione non riesce, tutti i crediti vengono restituiti automaticamente."
   }
 }

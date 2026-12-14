@@ -64,7 +64,7 @@ function safeParseJson<T>(raw: string | null): T | null {
   }
 }
 
-export default function PromptGeneratorChat() {
+export default function PromptGeneratorChat({ headingAs: Heading = "h1" }: { headingAs?: "h1" | "h2" | "h3" }) {
   const router = useRouter();
   const t = useTranslations("NanoBananaVideo.PromptGenerator");
   const { data: session } = authClient.useSession();
@@ -154,7 +154,7 @@ export default function PromptGeneratorChat() {
     <div className="w-full max-w-5xl mx-auto px-4 py-8">
       <div className="flex items-end justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <Heading className="text-2xl font-semibold">{t("title")}</Heading>
           <p className="text-sm text-muted-foreground mt-1">
             {t("description")}
           </p>

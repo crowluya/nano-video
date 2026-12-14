@@ -16,7 +16,7 @@ interface SeoLandingPageProps {
 
 export function SeoLandingPage({ page, locale }: SeoLandingPageProps) {
   if (page.href === "/nano-banana-video-pricing-limits" || page.href === "/nano-banana-video-prompts")
-    return <VideoGuide title={page.title} description={page.description} pricing={page.href.endsWith("limits")} zh={locale === "zh"} />;
+    return <VideoGuide title={page.title} description={page.description} pricing={page.href.endsWith("limits")} />;
   const copy = getInternalLinksUiCopy(locale);
 
   return (

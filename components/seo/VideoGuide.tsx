@@ -4,24 +4,23 @@ import { useState } from "react";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
-import { OMNI_VIDEO_CREDITS } from "@/config/credits";
+import { useTranslations } from "next-intl";
+import { IMAGE_CREDITS } from "@/config/image";
+import { WELCOME_BONUS_CREDITS, OMNI_VIDEO_CREDITS } from "@/config/credits";
 
 const shots = [
   [
-    "Product showcase",
-    "实体商品展示",
+    "product",
     "16:9",
     "A ceramic coffee cup on a walnut table in window light. Push slowly toward the glazed rim. Keep the handle and printed mark fixed. End on a sharp close-up of the glaze.",
   ],
   [
-    "Vertical ad",
-    "竖屏广告",
+    "vertical",
     "9:16",
     "Open tight on the embossed cap of a skincare bottle. Pull back smoothly to reveal the entire bottle against soft blue. Keep the label legible, leave the upper third empty for copy and hold the last frame.",
   ],
   [
-    "Subtle motion",
-    "轻运镜创意动效",
+    "motion",
     "16:9",
     "A folded linen shirt rests on a cream backdrop. Track gently to the right as a soft window shadow crosses the fabric. Preserve the seams, buttons and weave. No cuts or added text.",
   ],
@@ -31,13 +30,12 @@ export function VideoGuide({
   title,
   description,
   pricing,
-  zh,
 }: {
   title: string;
   description: string;
   pricing: boolean;
-  zh: boolean;
 }) {
+  const t = useTranslations("NanoBananaVideo.VideoGuide");
   const [message, setMessage] = useState("");
   return (
     <article className="mx-auto max-w-3xl px-5 py-12 sm:py-20">
@@ -51,12 +49,12 @@ export function VideoGuide({
         <>
           <table className="w-full text-right tabular-nums text-sm sm:text-base">
             <caption className="pb-3 text-left font-medium">
-              {zh ? "每条视频消耗的积分" : "Credits per video"}
+              {t("video")}
             </caption>
             <thead className="bg-muted">
               <tr>
                 <th scope="col" className="text-left p-3">
-                  {zh ? "分辨率" : "Quality"}
+                  {t("quality")}
                 </th>
                 {["4", "6", "8", "10"].map((s) => (
                   <th key={s} className="pr-3" scope="col">
@@ -80,22 +78,44 @@ export function VideoGuide({
               ))}
             </tbody>
           </table>
-          <p className="my-6 leading-7">
-            {zh
-              ? "支持 16:9 横屏与 9:16 竖屏，最多 7 张参考图。视频无水印，生成失败自动全额退还积分。"
-              : "Choose 16:9 landscape or 9:16 portrait and use up to 7 reference images. Videos have no watermark. Failed generations automatically receive a full credit refund."}
+          <table className="mt-8 w-full text-right tabular-nums text-sm sm:text-base">
+            <caption className="pb-3 text-left font-medium">
+              Nano Banana 3 · {t("image")}
+            </caption>
+            <thead className="bg-muted">
+              <tr>
+                <th scope="col" className="text-left p-3">
+                  {t("quality")}
+                </th>
+                <th scope="col" className="pr-3">
+                  {t("image")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(IMAGE_CREDITS).map(([resolution, cost]) => (
+                <tr key={resolution} className="border-b">
+                  <th scope="row" className="text-left p-3">
+                    {resolution}
+                  </th>
+                  <td className="pr-3">{cost}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-6">
+            {t("welcome", { welcomeCredits: WELCOME_BONUS_CREDITS })}
           </p>
+          <p className="my-6 leading-7">{t("notes")}</p>
           <Button asChild>
-            <Link href="/video-generation">
-              {zh ? "试拍视频" : "Try the generator"}
-            </Link>
+            <Link href="/video-generation">{t("try")}</Link>
           </Button>
         </>
       ) : (
-        shots.map(([label, cn, ratio, prompt], i) => (
+        shots.map(([label, ratio, prompt], i) => (
           <section key={label} className="border-t py-6">
             <h2 className="text-xl font-semibold">
-              {zh ? cn : label} · {ratio}
+              {t(label)} · {ratio}
             </h2>
             <p className="my-4 leading-7 max-w-prose">{prompt}</p>
             <div className="flex flex-wrap gap-2">
@@ -111,13 +131,7 @@ export function VideoGuide({
                 }}
               >
                 <Copy />
-                {message === "ok" + i
-                  ? zh
-                    ? "已复制"
-                    : "Copied"
-                  : zh
-                    ? "复制"
-                    : "Copy"}
+                {message === "ok" + i ? t("copied") : t("copy")}
               </Button>
               <Button asChild>
                 <Link
@@ -126,17 +140,11 @@ export function VideoGuide({
                     query: { prompt, mode: "text-to-video", ratio },
                   }}
                 >
-                  {zh ? "填入生成器" : "Use in Generator"}
+                  {t("use")}
                 </Link>
               </Button>
             </div>
-            {message === "error" + i && (
-              <p role="alert">
-                {zh
-                  ? "请手动选择上方文字复制。"
-                  : "Select the text above to copy manually."}
-              </p>
-            )}
+            {message === "error" + i && <p role="alert">{t("manual")}</p>}
           </section>
         ))
       )}
@@ -149,13 +157,7 @@ export function VideoGuide({
               : "/nano-banana-video-pricing-limits"
           }
         >
-          {pricing
-            ? zh
-              ? "浏览视频提示词"
-              : "Explore video prompts"
-            : zh
-              ? "查看积分表"
-              : "View credit costs"}
+          {pricing ? t("prompts") : t("costs")}
         </Link>
       </div>
     </article>

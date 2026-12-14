@@ -1,26 +1,15 @@
-'use client';
+"use client";
 
-import { Shield, Sparkles, Zap } from 'lucide-react';
-
-const keyFeatures = [
-  {
-    icon: Sparkles,
-    title: 'No Watermark',
-    description: 'All generated videos are watermark-free for professional use',
-  },
-  {
-    icon: Shield,
-    title: 'Commercial Rights',
-    description: 'Full commercial license included with every video generated',
-  },
-  {
-    icon: Zap,
-    title: 'Fast Generation',
-    description: 'Create stunning videos in just 3-10 minutes',
-  },
-];
+import { Shield, Sparkles, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export function KeyFeatures() {
+  const t = useTranslations("NanoBananaVideo.KeyFeatures");
+  const keyFeatures = [
+    { icon: Sparkles, title: t("watermark"), description: t("clean") },
+    { icon: Shield, title: t("rights"), description: t("license") },
+    { icon: Zap, title: t("cloud"), description: t("render") },
+  ];
   return (
     <section className="relative w-full border-b border-border bg-background/50 backdrop-blur-sm">
       <div className="container mx-auto px-4 py-12">

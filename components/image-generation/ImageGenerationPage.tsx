@@ -40,7 +40,7 @@ export interface ImageGenerationParams {
 
 }
 
-export default function ImageGenerationPage() {
+export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { headingAs?: "h1" | "h2" | "h3" }) {
   const t = useTranslations("NanoBananaVideo.ImageGeneration");
   const { benefits, mutate } = useUserBenefits();
 
@@ -62,11 +62,11 @@ export default function ImageGenerationPage() {
 
   const handleFile = (file: File) => {
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("File size exceeds 10MB limit");
+      toast.error(t("tooLarge"));
       return;
     }
     if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file");
+      toast.error(t("fileType"));
       return;
     }
 
@@ -76,24 +76,27 @@ export default function ImageGenerationPage() {
       setImages([result]);
     };
     reader.onerror = () => {
-      toast.error("Failed to read the image file");
+      toast.error(t("readError"));
     };
     reader.readAsDataURL(file);
   };
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
-      toast.error("Please enter a prompt");
+      toast.error(t("missingPrompt"));
       return;
     }
 
     if (generationType === "image-to-image" && images.length === 0) {
-      toast.error("Please upload an image for image-to-image");
+      toast.error(t("missingImage"));
       return;
     }
 
     if (!hasEnoughCredits()) {
-      toast.error(`Insufficient credits. Required: ${getCreditsCost()}, Available: ${benefits?.totalAvailableCredits || 0}`);
+      toast.error(t("insufficientCredits", {
+        required: getCreditsCost(),
+        available: benefits?.totalAvailableCredits || 0,
+      }));
       return;
     }
 
@@ -123,11 +126,11 @@ export default function ImageGenerationPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || `HTTP error! status: ${response.status}`);
+        throw new Error(result.error || t("failed") + ` (HTTP ${response.status})`);
       }
 
       if (!result.success) {
-        throw new Error(result.error || "Failed to generate image");
+        throw new Error(result.error || t("failed"));
       }
 
       if (result.data?.taskId) {
@@ -137,11 +140,11 @@ export default function ImageGenerationPage() {
         setResultImageUrl(result.data.imageUrl);
         setLoading(false);
       } else {
-        throw new Error("API did not return an image URL or task ID");
+        throw new Error(t("invalidResponse"));
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Image generation failed:", err);
-      const errorMessage = err.message || "Failed to generate image";
+      const errorMessage = err instanceof Error ? err.message : t("failed");
       setError(errorMessage);
       toast.error(errorMessage);
       setLoading(false);
@@ -179,7 +182,7 @@ export default function ImageGenerationPage() {
       <div className="bg-gradient-to-r from-orange-600 to-pink-600 text-white p-3 shrink-0">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold">{t("title")}</h1>
+            <Heading className="text-lg font-bold">{t("title")}</Heading>
             <p className="text-xs opacity-90">
               {t("subtitle")}
             </p>
@@ -264,7 +267,7 @@ export default function ImageGenerationPage() {
                   )}
                 >
                   <Upload className="h-5 w-5 text-muted-foreground mb-1" />
-                  <span className="text-xs text-muted-foreground">Click to upload</span>
+                  <span className="text-xs text-muted-foreground">{t("upload")}</span>
                 </label>
               ) : (
                 <div className="relative">

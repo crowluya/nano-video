@@ -74,43 +74,6 @@ const HeaderLinks = () => {
     }
   }
 
-  const scrollToSection = (sectionId: string, behavior: ScrollBehavior = "smooth") => {
-    const offset=(document.querySelector("header")?.getBoundingClientRect().height||72)+8;
-    const byId = document.getElementById(sectionId);
-    if (byId) {
-      const top = byId.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top, behavior });
-      return true;
-    }
-
-    // Fallback to finding by heading text
-    const headingMap: Record<string, string> = {
-      "prompt-generator": "Prompt Generator",
-      "image-Generator": "nano banana image generator",
-      "video-Generator": "nano banana video generator",
-    };
-
-    const headingText = headingMap[sectionId];
-    if (headingText) {
-      const heading = Array.from(document.querySelectorAll("h1,h2,h3,h4"))
-        .find((el) => (el.textContent || "").trim().toLowerCase().includes(headingText.toLowerCase()));
-      if (heading) {
-        const container = heading.closest("section") || heading.closest("div");
-        const target = container || heading;
-        if (target instanceof HTMLElement) {
-          if (!target.id) {
-            target.id = sectionId;
-          }
-          const top = target.getBoundingClientRect().top + window.scrollY - offset;
-          window.scrollTo({ top, behavior });
-          return true;
-        }
-      }
-    }
-
-    return false;
-  };
-
   return (
     <NavigationMenu viewport={false} className="hidden xl:block">
       <NavigationMenuList className="flex-wrap justify-center">
@@ -169,33 +132,13 @@ const HeaderLinks = () => {
                 href={link.href}
                 title={link.name}
                 onClick={(e) => {
-                  const anchorLinks = ["/#prompt-generator", "/#image-Generator", "/#video-Generator"];
-                  const isAnchorLink = anchorLinks.some(anchor => link.href === anchor);
-                  if (!isAnchorLink) return;
-                  if (!pathname || pathname !== "/") return;
+                  if (pathname !== "/" || !link.href.startsWith("/#")) return;
+                  const hash = link.href.slice(1);
+                  const section = document.getElementById(hash.slice(1));
+                  if (!section) return;
                   e.preventDefault();
-
-                  const sectionId = link.href.replace("/#", "");
-                  window.history.replaceState(null, "", link.href);
-
-                  const tryScroll = () => scrollToSection(sectionId, "auto");
-                  const ok = tryScroll();
-
-                  if (!ok) {
-                    return;
-                  }
-
-                  requestAnimationFrame(() => {
-                    tryScroll();
-                    setTimeout(() => {
-                      const el = document.getElementById(sectionId);
-                      if (!el) return;
-                      const top = el.getBoundingClientRect().top;
-                      if (Math.abs(top) > 24) {
-                        tryScroll();
-                      }
-                    }, 250);
-                  });
+                  window.history.replaceState(null, "", hash);
+                  section.scrollIntoView();
                 }}
                 prefetch={
                   link.target && link.target === "_blank" ? false : true

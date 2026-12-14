@@ -278,6 +278,7 @@ function ChatBotPromptBox({
 }
 
 interface VideoGenerationPageProps {
+  headingAs?: "h1" | "h2" | "h3";
   stillToken?: string;
   initialPrompt?: string;
   initialRatio?: "16:9" | "9:16";
@@ -285,6 +286,7 @@ interface VideoGenerationPageProps {
 }
 
 export default function VideoGenerationPage({
+  headingAs: Heading = "h1",
   initialMode = "text-to-video",
   stillToken,
   initialPrompt = "",
@@ -618,7 +620,7 @@ export default function VideoGenerationPage({
       <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-3 shrink-0">
         <div className="flex flex-wrap items-center gap-2 justify-between">
           <div>
-            <h1 className="text-lg font-bold">{t("title")}</h1>
+            <Heading className="text-lg font-bold">{t("title")}</Heading>
             <p className="text-xs opacity-90">
               {selectedModel?.name} ·{" "}
               {params.resolution === "4k" ? "4K" : params.resolution} ·{" "}

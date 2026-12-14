@@ -1,3 +1,4 @@
+import { DEFAULT_IMAGE_RESOLUTION, IMAGE_CREDITS } from "@/config/image";
 import {
   Accordion,
   AccordionContent,
@@ -47,6 +48,7 @@ export default function NanoBananaFAQ() {
                 <p className="text-base">
                   {t(`items.${index}.answer`, {
                     welcomeCredits: WELCOME_BONUS_CREDITS,
+                    imageCredits: IMAGE_CREDITS[DEFAULT_IMAGE_RESOLUTION],
                     videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
                   })}
                 </p>
