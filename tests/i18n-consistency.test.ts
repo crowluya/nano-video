@@ -7,9 +7,16 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
       JSON.parse(
         readFileSync("i18n/messages/" + lang + "/" + name + ".json", "utf8"),
       );
-    read("common");
+    const common = read("common");
     read("Landing");
     const page = read("NanoBananaVideo");
+    assert.doesNotMatch(
+      JSON.stringify([common, page]),
+      /Midjourney|Nano Banana Pro\b/i,
+    );
+    assert.match(page.ImageGeneration.title, /Nano Banana 3/);
+    assert.match(page.ImageGeneration.subtitle, /2K/);
+    assert.ok(page.ImageGeneration.parameterPanel.credits);
     assert.match(page.VideoGeneration.subtitle, /Gemini Omni 1.1 Flash/);
     assert.ok(
       page.VideoGeneration.parameterPanel.nativeAudio &&

@@ -250,7 +250,7 @@
     ]
   },
   "CTA": {
-    "title": "Converteer Nano Banana Pro Afbeeldingen Nu naar Video",
+    "title": "Converteer Nano Banana 3 Afbeeldingen Nu naar Video",
     "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (360p · 4s) kost {videoCredits, number} credits.",
     "button": "Probeer Nu Gratis",
     "trustText": "Vertrouwd door creators wereldwijd",
@@ -356,8 +356,8 @@
     "saveTip": "Bespaar 20%"
   },
   "ImageGeneration": {
-    "title": "nano banana afbeelding generator",
-    "subtitle": "Genereer afbeeldingen met Nano Banana, Nano Banana Pro en Midjourney AI modellen",
+    "title": "Nano Banana 3 afbeelding generator",
+    "subtitle": "Maak een afbeelding op basis van tekst of bewerk een referentieafbeelding. De standaardresolutie is 2K.",
     "costPerGeneration": "Kosten per Generatie",
     "selectModel": "Selecteer model",
     "availableCredits": "Beschikbaar",
@@ -377,12 +377,7 @@
         "help": "De beeldverhouding van de gegenereerde afbeelding (1:1 vierkant, 16:9 liggend, 9:16 staand)"
       },
       "resolution": {
-        "label": "Resolutie",
-        "help": "Output resolutie: 1K/2K (30 credits), 4K (60 credits)"
-      },
-      "speed": {
-        "label": "Snelheid",
-        "help": "Midjourney generatiesnelheid (snelle modus standaard)"
+        "label": "Resolutie"
       }
     },
     "insufficientCredits": "Onvoldoende credits. Vereist: {required}, Beschikbaar: {available}.",
@@ -394,7 +389,7 @@
     "previewPlaceholder": "Uw gegenereerde afbeelding verschijnt hier"
   },
   "ImageDemo": {
-    "title": "nano banana afbeelding generator",
+    "title": "Nano Banana 3 afbeelding generator",
     "loginPrompt": "Log in om uw afbeeldingen op te slaan en meer functies te krijgen",
     "loginButton": "Log In"
   },

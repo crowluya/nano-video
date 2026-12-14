@@ -74,21 +74,22 @@ export interface FluxKontextStatusResponse {
 }
 
 // --- Nano Banana (Google Gemini Image) ---
-export type NanoBananaModel = 'google/nano-banana' | 'google/nano-banana-edit' | 'nano-banana-pro';
+export type NanoBananaModel = 'nano-banana-3' | 'google/nano-banana' | 'google/nano-banana-edit' | 'nano-banana-pro';
 export type NanoBananaAspectRatio = '1:1' | '2:3' | '3:2' | '3:4' | '4:3' | '4:5' | '5:4' | '9:16' | '16:9' | '21:9' | 'auto';
-export type NanoBananaResolution = '1K' | '2K' | '4K';
+export type NanoBananaResolution = import("../../config/image").ImageResolution;
 
 export interface NanoBananaInput {
   prompt: string;
   image_size?: NanoBananaAspectRatio;
   aspect_ratio?: NanoBananaAspectRatio;
   output_format?: 'png' | 'jpg';
-  resolution?: NanoBananaResolution; // Pro only
+  resolution?: NanoBananaResolution;
   image_urls?: string[]; // For Edit/Pro
   image_input?: string[];
 }
 
 export interface NanoBananaRequest {
+  callBackUrl?: string;
   model: NanoBananaModel;
   input: NanoBananaInput;
 }

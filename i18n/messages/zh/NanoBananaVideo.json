@@ -250,7 +250,7 @@
     ]
   },
   "CTA": {
-    "title": "立刻将 Nano Banana Pro Images 转换为视频",
+    "title": "立刻将 Nano Banana 3 图片转换为视频",
     "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。",
     "button": "立即免费试用",
     "trustText": "深受全球创作者信赖",
@@ -356,8 +356,8 @@
     "saveTip": "节省 20%"
   },
   "ImageGeneration": {
-    "title": "nano banana 图像生成器",
-    "subtitle": "使用 Nano Banana、Nano Banana Pro 和 Midjourney AI 模型生成图像",
+    "title": "Nano Banana 3 图像生成器",
+    "subtitle": "输入文字生成图片，或上传参考图进行编辑。默认分辨率为 2K。",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
     "availableCredits": "可用",
@@ -377,12 +377,7 @@
         "help": "生成图像的画面比例（1:1 方形，16:9 横屏，9:16 竖屏）"
       },
       "resolution": {
-        "label": "分辨率",
-        "help": "输出分辨率：1K/2K（30积分），4K（60积分）"
-      },
-      "speed": {
-        "label": "速度",
-        "help": "Midjourney 生成速度（默认快速模式）"
+        "label": "分辨率"
       }
     },
     "insufficientCredits": "积分不足。需要：{required}，可用：{available}。",
@@ -394,7 +389,7 @@
     "previewPlaceholder": "您生成的图像将显示在这里"
   },
   "ImageDemo": {
-    "title": "nano banana 图像生成器",
+    "title": "Nano Banana 3 图像生成器",
     "loginPrompt": "登录以保存你的图像并访问更多功能",
     "loginButton": "登录"
   },

@@ -250,7 +250,7 @@
     ]
   },
   "CTA": {
-    "title": "今すぐ Nano Banana Pro Images を動画に変換",
+    "title": "今すぐ Nano Banana 3 の画像を動画に変換",
     "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。",
     "button": "今すぐ無料で試す",
     "trustText": "世界中のクリエイターに信頼されています",
@@ -356,8 +356,8 @@
     "saveTip": "20%節約"
   },
   "ImageGeneration": {
-    "title": "nano banana 画像ジェネレーター",
-    "subtitle": "Nano Banana、Nano Banana Pro、Midjourney AIモデルを使用して画像を生成",
+    "title": "Nano Banana 3 画像ジェネレーター",
+    "subtitle": "テキストから画像を生成したり、参照画像を編集したりできます。標準解像度は2Kです。",
     "costPerGeneration": "生成あたりのコスト",
     "selectModel": "モデルを選択",
     "availableCredits": "利用可能",
@@ -377,12 +377,7 @@
         "help": "生成画像のアスペクト比（1:1 正方形、16:9 横向き、9:16 縦向き）"
       },
       "resolution": {
-        "label": "解像度",
-        "help": "出力解像度：1K/2K（30クレジット）、4K（60クレジット）"
-      },
-      "speed": {
-        "label": "速度",
-        "help": "Midjourney生成速度（デフォルトは高速モード）"
+        "label": "解像度"
       }
     },
     "insufficientCredits": "クレジット不足。必要：{required}、利用可能：{available}。",
@@ -394,7 +389,7 @@
     "previewPlaceholder": "生成された画像がここに表示されます"
   },
   "ImageDemo": {
-    "title": "nano banana 画像ジェネレーター",
+    "title": "Nano Banana 3 画像ジェネレーター",
     "loginPrompt": "サインインして画像を保存し、より多くの機能にアクセスしましょう",
     "loginButton": "サインイン"
   },

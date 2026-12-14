@@ -5,7 +5,8 @@
  */
 
 import { calculateVideoCredits } from "@/config/credits";
-import { getKieImageModel, getKieMusicModel } from "@/config/models";
+import { calculateImageCredits } from "@/config/image";
+import { getKieMusicModel } from "@/config/models";
 import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import {
@@ -56,8 +57,7 @@ export async function deductKieCredits(
   let creditsRequired = 0;
 
   if (type === "image") {
-    const model = getKieImageModel(modelId);
-    creditsRequired = model?.creditsPerGeneration || 10;
+    creditsRequired = calculateImageCredits(modelId, options?.resolution);
   } else if (type === "video") {
     // Use dynamic calculation for video credits
     creditsRequired = calculateVideoCredits(
@@ -194,8 +194,7 @@ export async function checkKieCredits(
   let creditsRequired = 0;
 
   if (type === "image") {
-    const model = getKieImageModel(modelId);
-    creditsRequired = model?.creditsPerGeneration || 10;
+    creditsRequired = calculateImageCredits(modelId, options?.resolution);
   } else if (type === "video") {
     // Use dynamic calculation for video credits
     creditsRequired = calculateVideoCredits(

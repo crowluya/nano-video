@@ -250,7 +250,7 @@
     ]
   },
   "CTA": {
-    "title": "Convertissez les Images Nano Banana Pro en Vidéo Maintenant",
+    "title": "Convertissez les Images Nano Banana 3 en Vidéo Maintenant",
     "description": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits. Une vidéo Gemini Omni 1.1 Flash (360p · 4s) coûte {videoCredits, number} crédits.",
     "button": "Essayer Gratuitement Maintenant",
     "trustText": "Approuvé par les créateurs du monde entier",
@@ -356,8 +356,8 @@
     "saveTip": "Économisez 20%"
   },
   "ImageGeneration": {
-    "title": "générateur d'images nano banana",
-    "subtitle": "Générez des images en utilisant les modèles IA Nano Banana, Nano Banana Pro et Midjourney",
+    "title": "générateur d'images Nano Banana 3",
+    "subtitle": "Créez une image à partir de texte ou modifiez une image de référence. Résolution par défaut de 2K.",
     "costPerGeneration": "Coût par Génération",
     "selectModel": "Sélectionner le modèle",
     "availableCredits": "Disponible",
@@ -377,12 +377,7 @@
         "help": "Le ratio d'aspect de l'image générée (1:1 carré, 16:9 paysage, 9:16 portrait)"
       },
       "resolution": {
-        "label": "Résolution",
-        "help": "Résolution de sortie : 1K/2K (30 crédits), 4K (60 crédits)"
-      },
-      "speed": {
-        "label": "Vitesse",
-        "help": "Vitesse de génération Midjourney (mode rapide par défaut)"
+        "label": "Résolution"
       }
     },
     "insufficientCredits": "Crédits insuffisants. Requis : {required}, Disponible : {available}.",
@@ -394,7 +389,7 @@
     "previewPlaceholder": "Votre image générée apparaîtra ici"
   },
   "ImageDemo": {
-    "title": "générateur d'images nano banana",
+    "title": "générateur d'images Nano Banana 3",
     "loginPrompt": "Connectez-vous pour sauvegarder vos images et accéder à plus de fonctionnalités",
     "loginButton": "Se Connecter"
   },

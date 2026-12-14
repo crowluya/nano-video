@@ -1,9 +1,10 @@
+import { IMAGE_MODEL_ID } from "@/config/image";
+import { refreshImage } from "@/lib/kie/image-status";
 /**
  * Image Generation Status API Route
  * Polling endpoint for checking image generation status
  */
 
-import { getKieImageModel } from "@/config/models";
 import { apiResponse } from "@/lib/api-response";
 import { getSession } from "@/lib/auth/server";
 import {taskOwner} from "@/lib/kie/video-status";
@@ -33,12 +34,18 @@ export async function POST(req: Request) {
     const owner=await taskOwner(taskId);
     if(owner&&(owner.userId!==userId||owner.type!=="image"||(owner.model&&owner.model!==modelId)))return apiResponse.notFound();
 
-    // Validate model exists
-    const modelConfig = getKieImageModel(modelId);
-    if (!modelConfig) {
-      return apiResponse.badRequest(`Unknown image model: ${modelId}`);
+    if (modelId === IMAGE_MODEL_ID) {
+      if (owner?.model !== modelId) return apiResponse.notFound();
+      const result = await refreshImage(taskId, userId, modelId);
+      return apiResponse.success({
+        status: result.status === "success" ? "completed" : result.status,
+        imageUrl: result.resultUrls[0],
+        imageUrls: result.resultUrls,
+        error: result.status === "failed" ? "Image generation failed" : undefined,
+      });
     }
 
+    // Historical tasks may still need final status and refunds.
     const client = getKieClient();
     let imageUrls: string[] = [];
     let status = "processing";
