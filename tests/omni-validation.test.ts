@@ -115,3 +115,53 @@ test("R2 signature binds file length and type", async () => {
     "content-length;content-type;host",
   );
 });
+
+test("generated still is re-uploaded and valid only for the signed owner", async (t) => {
+  const { uploadGeneratedStill } = await import(
+    "../components/video-generation/upload"
+  );
+  const src = "https://provider.example/still.png";
+  process.env.R2_PUBLIC_URL = "https://cdn.example.com";
+  const url =
+    process.env.R2_PUBLIC_URL +
+    "/video-inputs/me/" +
+    crypto.randomUUID() +
+    ".png";
+  const calls: string[] = [];
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (path: string, options: RequestInit) => {
+      calls.push(path);
+      if (path === src) {
+        assert.equal(options.credentials, "omit");
+        return new Response("png", {
+          headers: { "content-type": "image/png" },
+        });
+      }
+      if (path === "/api/generation/upload-url") {
+        assert.deepEqual(JSON.parse(String(options.body)), {
+          size: 3,
+          contentType: "image/png",
+        });
+        return Response.json({
+          data: {
+            presignedUrl: "https://storage.example/put",
+            publicObjectUrl: url,
+          },
+        });
+      }
+      assert.equal(options.method, "PUT");
+      return new Response();
+    },
+  );
+  const result = await uploadGeneratedStill(src);
+  assert.deepEqual(calls, [
+    src,
+    "/api/generation/upload-url",
+    "https://storage.example/put",
+  ]);
+  assert.ok(validImage(result, "me"));
+  assert.equal(validImage(result, "other"), false);
+  await assert.rejects(uploadGeneratedStill("http://example.invalid"));
+});

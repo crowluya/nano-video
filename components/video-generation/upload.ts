@@ -42,3 +42,19 @@ export function videoBody(data: Record<string, unknown>) {
     );
   return body;
 }
+
+// Only the browser reads the provider URL. The server signs a new user-scoped
+// upload and never fetches a caller-supplied host.
+export async function uploadGeneratedStill(source: string) {
+  if (!source.startsWith("https://") && !source.startsWith("data:image/"))
+    throw new Error("Invalid image source");
+  const response = await fetch(source, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+  });
+  if (!response.ok) throw new Error("Image unavailable");
+  const blob = await response.blob();
+  if (!isValidVideoImage(blob)) throw new Error("Unsupported image");
+  return uploadImage(blob);
+}

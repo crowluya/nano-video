@@ -33,7 +33,7 @@ export default async function VideoGenerationRoute({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
-  const { mode, prompt, ratio } = await searchParams;
+  const { mode, prompt, ratio, still } = await searchParams;
   const initialMode =
     mode === "image-to-video" || mode === "start-end-frame-to-video"
       ? mode
@@ -43,7 +43,8 @@ export default async function VideoGenerationRoute({
   return (
     <div className="w-full">
       <div className="lg:h-screen">
-        <VideoGenerationPage key={JSON.stringify([initialMode, prompt, ratio])} initialMode={initialMode}
+        <VideoGenerationPage key={JSON.stringify([initialMode, prompt, ratio, still])} initialMode={initialMode}
+          stillToken={typeof still === "string" && /^[a-f0-9-]{36}$/.test(still) ? still : undefined}
           initialPrompt={typeof prompt === "string" ? prompt.slice(0, 20000) : ""}
           initialRatio={ratio === "9:16" ? ratio : "16:9"} />
       </div>

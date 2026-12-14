@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimateImage } from "./AnimateImage";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -228,7 +229,7 @@ export default function ImageGenerationPage() {
       </div>
 
       {/* Main Layout */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0">
         {/* Left Panel: Controls */}
         <div className="bg-muted/30 border-r border-border overflow-y-auto p-4 lg:w-[240px] lg:shrink-0 space-y-4">
           {/* Generation Type Selector */}
@@ -372,8 +373,9 @@ export default function ImageGenerationPage() {
 
         {/* Right Panel: Preview + Prompt */}
         <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+          {resultImageUrl && <AnimateImage source={resultImageUrl} />}
           {/* Preview Area */}
-          <div className="flex-1 min-h-0 bg-black flex items-center justify-center p-4">
+          <div className="flex-1 min-h-52 lg:min-h-0 bg-black flex items-center justify-center p-4">
             {loading ? (
               <div className="text-center text-white">
                 <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4" />
@@ -383,6 +385,7 @@ export default function ImageGenerationPage() {
             ) : resultImageUrl ? (
               <div className="relative w-full h-full flex items-center justify-center">
                 <Image
+                  unoptimized
                   src={resultImageUrl}
                   alt="Generated image"
                   width={800}
@@ -413,14 +416,14 @@ export default function ImageGenerationPage() {
           </div>
 
           {/* Prompt Area */}
-          <div className="h-[120px] shrink-0 border-t border-border bg-background p-3 overflow-hidden">
-            <div className="h-full flex gap-2">
+          <div className="sm:h-[120px] shrink-0 border-t border-border bg-background p-3 overflow-hidden">
+            <div className="h-full flex flex-col sm:flex-row gap-2">
               <Textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder={t("promptPlaceholder")}
                 disabled={loading}
-                className="flex-1 min-h-[40px] resize-none overflow-y-auto rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-1 focus-visible:ring-primary"
+                className="flex-1 min-h-20 resize-none overflow-y-auto rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-1 focus-visible:ring-primary"
               />
               <div className="flex flex-col justify-end gap-2 shrink-0">
                 {benefits && !hasEnoughCredits() && selectedModel && (

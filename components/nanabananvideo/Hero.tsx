@@ -127,7 +127,7 @@ export default function NanoBananaHero() {
               href="#video-Generator"
             />
 
-            <h1 className="text-left z-10 text-4xl md:text-5xl lg:text-6xl font-sans font-bold">
+            <h1 className="text-left z-10 break-words text-4xl md:text-5xl lg:text-6xl font-sans font-bold">
               <span className="title-gradient">{t("title")}</span>
             </h1>
 
@@ -138,7 +138,7 @@ export default function NanoBananaHero() {
             <div className="flex flex-row gap-3 flex-wrap">
               <Button
                 asChild
-                className="h-11 rounded-xl px-8 py-2 text-white border-2 border-primary"
+                className="min-h-11 h-auto max-w-full whitespace-normal rounded-xl px-4 sm:px-8 py-2 text-white border-2 border-primary"
               >
                 <I18nLink
                   href="#video-Generator"
@@ -149,7 +149,7 @@ export default function NanoBananaHero() {
                 </I18nLink>
               </Button>
               <Button
-                className="h-11 rounded-xl px-8 py-2 bg-white hover:bg-background text-indigo-500 hover:text-indigo-600 border-2"
+                className="min-h-11 h-auto max-w-full whitespace-normal rounded-xl px-4 sm:px-8 py-2 bg-white hover:bg-background text-indigo-500 hover:text-indigo-600 border-2"
                 variant="outline"
                 asChild
               >

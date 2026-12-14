@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { AnimateImage } from "@/components/image-generation/AnimateImage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -196,12 +197,13 @@ export default function ImageGenPage() {
                 <p>Your generated images will appear here</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid sm:grid-cols-2 gap-4">
                 {generatedImages.map((img, index) => (
                   <div
                     key={index}
                     className="relative group rounded-lg overflow-hidden border"
                   >
+                    <div className="relative">
                     <img
                       src={img.url}
                       alt={`AI generated image ${index + 1} using ${selectedModel?.name ?? "an image model"} for prompt: ${prompt.slice(0, 80) || "custom prompt"}`}
@@ -223,6 +225,8 @@ export default function ImageGenPage() {
                         </Button>
                       </a>
                     </div>
+                    </div>
+                    <AnimateImage source={img.url} />
                   </div>
                 ))}
               </div>

@@ -27,7 +27,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -183,13 +183,13 @@ function ChatBotPromptBox({
         </div>
 
         {/* 文本输入区域 */}
-        <div className="flex-1 min-h-0 flex gap-2">
+        <div className="flex-1 min-h-0 flex flex-col sm:flex-row gap-2">
           <Textarea
             value={prompt}
             onChange={(e) => onPromptChange(e.target.value)}
             placeholder={placeholder}
             disabled={loading}
-            className="flex-1 min-h-[40px] resize-none overflow-y-auto rounded-md border border-border bg-background px-2 py-1.5 text-sm focus-visible:ring-1 focus-visible:ring-primary"
+            className="flex-1 min-h-24 resize-none overflow-y-auto rounded-md border border-border bg-background px-2 py-1.5 text-sm focus-visible:ring-1 focus-visible:ring-primary"
           />
 
           <div className="flex flex-col justify-end gap-1 shrink-0">
@@ -247,6 +247,7 @@ function ChatBotPromptBox({
               <div className="relative w-full h-[60vh] overflow-auto rounded-lg border border-border bg-black/5">
                 <div className="w-full h-full flex items-center justify-center p-4">
                   <Image
+                    unoptimized
                     src={previewImage}
                     alt="Preview"
                     width={1200}
@@ -268,6 +269,7 @@ function ChatBotPromptBox({
 }
 
 interface VideoGenerationPageProps {
+  stillToken?: string;
   initialPrompt?: string;
   initialRatio?: "16:9" | "9:16";
   initialMode?: GenerationTypeType | "start-end-frame-to-video";
@@ -275,6 +277,7 @@ interface VideoGenerationPageProps {
 
 export default function VideoGenerationPage({
   initialMode = "text-to-video",
+  stillToken,
   initialPrompt = "",
   initialRatio = "16:9",
 }: VideoGenerationPageProps) {
@@ -359,6 +362,35 @@ export default function VideoGenerationPage({
           ? [startImage, endImage].filter((img): img is string => !!img)
           : referenceImages;
   const [uploads, setUploads] = useState<Map<string, string>>(new Map());
+  const locale = useLocale();
+  useEffect(() => {
+    const target = document.getElementById("video-Generator");
+    function takeStill(url: string) {
+      if (!/^(https:\/\/|data:image\/)/.test(url)) return;
+      setGenerationType("image-to-video");
+      setImageToVideoMode("single");
+      setUploads((prev) => new Map(prev).set(url, url));
+      setImages([url]);
+      setPrompt(
+        locale === "zh"
+          ? "保持主体外观、颜色和文字一致。镜头缓慢推近，保持柔和自然光，最后停在清晰的细节特写。"
+          : "Keep the subject, colors and lettering unchanged. Push in gently under soft natural light and settle on a sharp detail shot.",
+      );
+    }
+    function receive(event: Event) {
+      takeStill((event as CustomEvent<string>).detail);
+    }
+    target?.addEventListener("animate-still", receive);
+    if (stillToken) {
+      const key = "video-still:" + stillToken;
+      const url = sessionStorage.getItem(key);
+      if (url) {
+        sessionStorage.removeItem(key);
+        takeStill(url);
+      }
+    }
+    return () => target?.removeEventListener("animate-still", receive);
+  }, [locale, stillToken]);
   const pending = useRef(new Set<string>());
   const upload = async (src: string) => {
     if (pending.current.has(src)) return;
@@ -557,7 +589,7 @@ export default function VideoGenerationPage({
     <div className="w-full h-full flex flex-col bg-background">
       {/* Header - 简洁版 */}
       <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-3 shrink-0">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center gap-2 justify-between">
           <div>
             <h1 className="text-lg font-bold">{t("title")}</h1>
             <p className="text-xs opacity-90">
@@ -652,6 +684,7 @@ export default function VideoGenerationPage({
                     <div className="relative">
                       <div className="w-full h-16 rounded-lg overflow-hidden border border-border">
                         <Image
+                          unoptimized
                           src={images[0]}
                           alt="Reference"
                           width={200}
