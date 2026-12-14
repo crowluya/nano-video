@@ -221,7 +221,7 @@
       },
       {
         "question": "Nano Banana в видео бесплатно?",
-        "answer": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.1 Flash (720p · 8s) стоит {videoCredits, number} кредитов."
+        "answer": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.1 Flash (360p · 4s) стоит {videoCredits, number} кредитов."
       },
       {
         "question": "Как удалить водяной знак с видео Nano Banana?",
@@ -251,11 +251,11 @@
   },
   "CTA": {
     "title": "Превращайте изображения Nano Banana Pro в видео прямо сейчас",
-    "description": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.1 Flash (720p · 8s) стоит {videoCredits, number} кредитов.",
+    "description": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.1 Flash (360p · 4s) стоит {videoCredits, number} кредитов.",
     "button": "Попробуйте бесплатно",
     "trustText": "Доверяют создатели по всему миру",
     "features": {
-      "deploy": "🎬 720p · 8s",
+      "deploy": "🎬 360p · 4s",
       "production": "✨ Без водяных знаков",
       "updates": "🚀 Быстрая обработка",
       "i18n": "💎 Коммерческое использование"
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana генератор видео",
-    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "Стоимость за генерацию",
     "selectModel": "Выбрать модель",
     "availableCredits": "Доступно",

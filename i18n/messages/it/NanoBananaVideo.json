@@ -221,7 +221,7 @@
       },
       {
         "question": "Nano Banana to video è gratuito?",
-        "answer": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (720p · 8s) costa {videoCredits, number} crediti."
+        "answer": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (360p · 4s) costa {videoCredits, number} crediti."
       },
       {
         "question": "Come rimuovere il watermark dai video Nano Banana?",
@@ -251,11 +251,11 @@
   },
   "CTA": {
     "title": "Converti le Immagini Nano Banana Pro in Video Ora",
-    "description": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (720p · 8s) costa {videoCredits, number} crediti.",
+    "description": "Registrati con Google per ricevere {welcomeCredits, number} crediti. Un video con Gemini Omni 1.1 Flash (360p · 4s) costa {videoCredits, number} crediti.",
     "button": "Prova Gratis Ora",
     "trustText": "Fidato dai creator in tutto il mondo",
     "features": {
-      "deploy": "🎬 720p · 8s",
+      "deploy": "🎬 360p · 4s",
       "production": "✨ Senza Watermark",
       "updates": "🚀 Elaborazione Veloce",
       "i18n": "💎 Uso Commerciale"
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "generatore di video nano banana",
-    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "Costo per Generazione",
     "selectModel": "Seleziona modello",
     "availableCredits": "Disponibile",

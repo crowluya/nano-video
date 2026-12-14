@@ -39,7 +39,7 @@ export default function NanoBananaCTA() {
               <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto leading-relaxed">
                 {t("description", {
                   welcomeCredits: WELCOME_BONUS_CREDITS,
-                  videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+                  videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
                 })}
               </p>
 

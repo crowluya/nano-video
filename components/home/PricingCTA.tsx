@@ -124,8 +124,9 @@ export default function PricingCTA({ plan, localizedPlan }: Params) {
     Boolean(defaultCouponCode) && plan.enableManualInputCoupon;
 
   return (
-    <div onClickCapture={() => trackFunnel("pricing_cta_clicked")}>
+    <div>
       <Button
+        onClickCapture={() => trackFunnel("pricing_cta_clicked", {surface:"plan"})}
         asChild={!!plan.buttonLink}
         disabled={isLoading}
         className={`w-full flex items-center justify-center gap-2 py-5 font-medium ${
@@ -164,7 +165,7 @@ export default function PricingCTA({ plan, localizedPlan }: Params) {
       {allowManualCoupon && (
         <div className="text-center mb-2">
           <button
-            onClick={() => handleCheckout(false)}
+            onClick={() => { trackFunnel("pricing_cta_clicked", {surface:"coupon"}); void handleCheckout(false); }}
             disabled={isLoading}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 underline underline-offset-2"
           >

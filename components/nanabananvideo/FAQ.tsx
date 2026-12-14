@@ -47,7 +47,7 @@ export default function NanoBananaFAQ() {
                 <p className="text-base">
                   {t(`items.${index}.answer`, {
                     welcomeCredits: WELCOME_BONUS_CREDITS,
-                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
                   })}
                 </p>
               </AccordionContent>

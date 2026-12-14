@@ -1487,9 +1487,9 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
       {
         title: "Understand the live product limits",
         description:
-          "This project does not expose one generic black-box model. The available options shape what users can realistically expect.",
+          "Choose the framing and clip length before you start.",
         bullets: [
-          "Gemini Omni 1.1 Flash · 360p / 4s · 25 credits",
+          "Gemini Omni 1.1 Flash supports 4–10 seconds, 360p–4K, native audio and up to seven reference images.",
           "The workflow supports both text-to-video and image-to-video, with 16:9 and 9:16 framing in the public tool.",
           "Generation is not instant: the product warns users to expect roughly 2 to 10 minutes depending on the model.",
         ],
@@ -1702,9 +1702,9 @@ const localizedLandingPageContent: Record<
         {
           title: "先知道当前真实能力边界",
           description:
-            "这个项目不是一个抽象的“视频 AI”，而是明确接了几种不同模型和参数组合。",
+            "先选画幅和时长，再决定是否需要高清输出。",
           bullets: [
-            "Gemini Omni 1.1 Flash · 360p / 4s · 25 积分",
+            "Gemini Omni 1.1 Flash 支持 4–10 秒、360p–4K、原生音频和最多 7 张参考图。",
             "实际流程同时支持文生视频和图生视频，公开工具里也给出了 16:9 和 9:16 两种主流画幅。",
             "生成不是秒出，产品内明确提示不同模型大约需要 2 到 10 分钟，所以内容里应该提前管理预期。",
           ],

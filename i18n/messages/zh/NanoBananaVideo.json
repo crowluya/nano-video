@@ -221,7 +221,7 @@
       },
       {
         "question": "Nano Banana 转视频免费吗？",
-        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (720p · 8s) 视频需要 {videoCredits, number} 积分。"
+        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。"
       },
       {
         "question": "如何去除 Nano Banana 视频的水印？",
@@ -251,11 +251,11 @@
   },
   "CTA": {
     "title": "立刻将 Nano Banana Pro Images 转换为视频",
-    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (720p · 8s) 视频需要 {videoCredits, number} 积分。",
+    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。",
     "button": "立即免费试用",
     "trustText": "深受全球创作者信赖",
     "features": {
-      "deploy": "🎬 720p · 8s",
+      "deploy": "🎬 360p · 4s",
       "production": "无水印",
       "updates": "快速处理",
       "i18n": "商业用途"
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana 视频生成器",
-    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
     "availableCredits": "可用",

@@ -2,7 +2,10 @@ import { InternalLinksSection } from "@/components/seo/InternalLinksSection";
 import VideoGenerationPage from "@/components/video-generation/VideoGenerationPage";
 import { Locale } from "@/i18n/routing";
 import { constructMetadata } from "@/lib/metadata";
-import { getInternalLinksUiCopy, getLocalizedInternalLinks } from "@/lib/seo/internal-links-localized";
+import {
+  getInternalLinksUiCopy,
+  getLocalizedInternalLinks,
+} from "@/lib/seo/internal-links-localized";
 import { Metadata } from "next";
 
 type Params = Promise<{ locale: string }>;
@@ -19,7 +22,8 @@ export async function generateMetadata({
   return constructMetadata({
     page: "VideoGeneration",
     title: "Video Generation - AI Demo",
-    description: "Generate videos from text, an image, or start and end frames with Gemini Omni 1.1 Flash.",
+    description:
+      "Generate videos from text, an image, or start and end frames with Gemini Omni 1.1 Flash.",
     locale: locale as Locale,
     path: `/video-generation`,
   });
@@ -42,11 +46,20 @@ export default async function VideoGenerationRoute({
 
   return (
     <div className="w-full">
-      <div className="lg:h-screen">
-        <VideoGenerationPage key={JSON.stringify([initialMode, prompt, ratio, still])} initialMode={initialMode}
-          stillToken={typeof still === "string" && /^[a-f0-9-]{36}$/.test(still) ? still : undefined}
-          initialPrompt={typeof prompt === "string" ? prompt.slice(0, 20000) : ""}
-          initialRatio={ratio === "9:16" ? ratio : "16:9"} />
+      <div className="lg:h-[calc(100dvh-4rem)] lg:min-h-[620px]">
+        <VideoGenerationPage
+          key={JSON.stringify([initialMode, prompt, ratio, still])}
+          initialMode={initialMode}
+          stillToken={
+            typeof still === "string" && /^[a-f0-9-]{36}$/.test(still)
+              ? still
+              : undefined
+          }
+          initialPrompt={
+            typeof prompt === "string" ? prompt.slice(0, 20000) : ""
+          }
+          initialRatio={ratio === "9:16" ? ratio : "16:9"}
+        />
       </div>
       <InternalLinksSection
         eyebrow={copy.videoTool.eyebrow}

@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import {
   uploadImage,
   validateImageSelection,
@@ -197,7 +197,13 @@ function ChatBotPromptBox({
           <div className="flex flex-col justify-end gap-1 shrink-0">
             {showInsufficientCredits && (
               <span className="text-[10px] text-destructive max-w-[100px] text-right">
-                <Link href="/pricing" className="underline">
+                <Link
+                  href="/#pricing"
+                  onClick={() =>
+                    trackFunnel("pricing_cta_clicked", { surface: "generator" })
+                  }
+                  className="underline"
+                >
                   {creditsLinkText}
                 </Link>
               </span>
@@ -325,11 +331,7 @@ export default function VideoGenerationPage({
   const params = { ...quality, aspectRatio: ratio };
   function setParams(next: VideoGenerationParams) {
     if (next.aspectRatio) setRatio(next.aspectRatio);
-    if (
-      next.duration !== quality.duration ||
-      next.resolution !== quality.resolution
-    )
-      setManual(next);
+    if (next.aspectRatio === ratio) setManual(next);
   }
 
   const [loading, setLoading] = useState(false);

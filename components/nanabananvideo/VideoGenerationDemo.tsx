@@ -37,7 +37,7 @@ export default function VideoGenerationDemo() {
                 <p className="text-sm text-muted-foreground">
                   {t("CTA.description", {
                     welcomeCredits: WELCOME_BONUS_CREDITS,
-                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
                   })}
                 </p>
               </div>

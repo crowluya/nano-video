@@ -221,7 +221,7 @@
       },
       {
         "question": "Nano Banana to Videoは無料ですか？",
-        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (720p · 8s) の動画1本に {videoCredits, number} クレジットを使用します。"
+        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。"
       },
       {
         "question": "Nano Bananaビデオからウォーターマークを削除する方法は？",
@@ -251,11 +251,11 @@
   },
   "CTA": {
     "title": "今すぐ Nano Banana Pro Images を動画に変換",
-    "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (720p · 8s) の動画1本に {videoCredits, number} クレジットを使用します。",
+    "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。",
     "button": "今すぐ無料で試す",
     "trustText": "世界中のクリエイターに信頼されています",
     "features": {
-      "deploy": "🎬 720p · 8s",
+      "deploy": "🎬 360p · 4s",
       "production": "ウォーターマークなし",
       "updates": "高速処理",
       "i18n": "商用利用"
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana ビデオジェネレーター",
-    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "生成あたりのコスト",
     "selectModel": "モデルを選択",
     "availableCredits": "利用可能",

@@ -221,7 +221,7 @@
       },
       {
         "question": "Is Nano Banana to video gratis?",
-        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (720p · 8s) kost {videoCredits, number} credits."
+        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (360p · 4s) kost {videoCredits, number} credits."
       },
       {
         "question": "Hoe verwijder ik watermerk van Nano Banana video's?",
@@ -251,11 +251,11 @@
   },
   "CTA": {
     "title": "Converteer Nano Banana Pro Afbeeldingen Nu naar Video",
-    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (720p · 8s) kost {videoCredits, number} credits.",
+    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (360p · 4s) kost {videoCredits, number} credits.",
     "button": "Probeer Nu Gratis",
     "trustText": "Vertrouwd door creators wereldwijd",
     "features": {
-      "deploy": "🎬 720p · 8s",
+      "deploy": "🎬 360p · 4s",
       "production": "✨ Geen Watermerk",
       "updates": "🚀 Snelle Verwerking",
       "i18n": "💎 Commercieel Gebruik"
@@ -281,7 +281,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana video generator",
-    "subtitle": "Gemini Omni 1.1 Flash · 720p · 8s",
+    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "Kosten per Generatie",
     "selectModel": "Selecteer model",
     "availableCredits": "Beschikbaar",
