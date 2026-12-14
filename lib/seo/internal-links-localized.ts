@@ -1,3 +1,4 @@
+import { WELCOME_BONUS_CREDITS } from "@/config/credits";
 import { Locale } from "@/i18n/routing";
 import {
   GuidePageConfig,
@@ -2515,7 +2516,9 @@ export function getLocalizedSeoLandingPage(
   const zh = locale === "zh";
   if (key === "videoPricingLimits") {
     const title = zh ? "Nano Banana 视频价格与生成限制" : "Nano Banana Video Pricing & Limits";
-    const description = zh ? "Gemini Omni 1.1 Flash 每条 25–350 积分。注册赠送 100 积分，可试拍 4 条 360p、4 秒草稿。" : "Gemini Omni 1.1 Flash costs 25–350 credits per video. Sign up for 100 credits and try four 4-second drafts at 360p.";
+    const description = zh
+      ? `Gemini Omni 1.1 Flash 每条 25–350 积分。注册赠送 ${WELCOME_BONUS_CREDITS} 积分，可试拍一条 360p、4 秒草稿。`
+      : `Gemini Omni 1.1 Flash costs 25–350 credits per video. Sign up for ${WELCOME_BONUS_CREDITS} credits to try one 4-second draft at 360p.`;
     return {...base, title, description, metaTitle: title + (zh ? " | 25 积分起" : " | From 25 Credits"), metaDescription: description};
   }
   if (key === "videoPrompts") {

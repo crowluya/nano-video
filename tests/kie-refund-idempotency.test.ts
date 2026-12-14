@@ -320,6 +320,68 @@ test(
           "Failed to prepare image upload",
         );
       });
+      await t.test(
+        "signup grants one draft, failure restores it once and login never refills it",
+        async () => {
+          mockModule("../actions/resend", { sendEmail: async () => {} });
+          mockModule("next/headers", { cookies: async () => new Map() });
+          const { auth } = await import("../lib/auth");
+          const context = await auth.$context;
+          const { internalAdapter } = context;
+          const request = { context, headers: new Headers() } as Parameters<
+            typeof internalAdapter.createSession
+          >[1];
+          const trial = await internalAdapter.createUser({
+            email: randomUUID() + "@example.invalid",
+            name: "Trial",
+            emailVerified: true,
+          });
+          current = trial.id;
+          reject = failRefund = false;
+          const draft = { duration: "4", resolution: "360p" };
+          const check = async (expected: number) => {
+            const [row] = await db
+              .select()
+              .from(usage)
+              .where(eq(usage.userId, trial.id));
+            assert.equal(row.oneTimeCreditsBalance, expected);
+            assert.equal(row.subscriptionCreditsBalance, 0);
+            const entries = await db
+              .select()
+              .from(creditLogs)
+              .where(eq(creditLogs.userId, trial.id));
+            assert.deepEqual(
+              entries
+                .filter((e) => e.type === "welcome_bonus")
+                .map((e) => e.amount),
+              [25],
+            );
+          };
+          try {
+            await internalAdapter.createSession(trial.id, request);
+            await check(25);
+            taskId = randomUUID();
+            state = "fail";
+            assert.ok((await submit(draft)).ok);
+            await check(0);
+            await Promise.all([hook(), poll(), hook()]);
+            await check(25);
+            taskId = randomUUID();
+            state = "success";
+            assert.ok((await submit(draft)).ok);
+            assert.equal((await (await poll()).json()).data.status, "success");
+            await check(0);
+            await internalAdapter.createSession(trial.id, request);
+            await check(0);
+            const before = creates;
+            assert.equal((await submit(draft)).status, 400);
+            assert.equal(creates, before);
+          } finally {
+            current = id;
+            await db.delete(user).where(eq(user.id, trial.id));
+          }
+        },
+      );
     } finally {
       await db.delete(user).where(eq(user.id, id));
       await db.$client.end();

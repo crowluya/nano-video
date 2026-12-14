@@ -196,7 +196,8 @@ function ChatBotPromptBox({
 
           <div className="flex flex-col justify-end gap-1 shrink-0">
             {showInsufficientCredits && (
-              <span className="text-[10px] text-destructive max-w-[100px] text-right">
+              <span className="text-xs text-destructive sm:max-w-44 sm:text-right">
+                {insufficientCreditsText}{" "}
                 <Link
                   href="/#pricing"
                   onClick={() =>

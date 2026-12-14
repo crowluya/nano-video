@@ -2,7 +2,7 @@
 import { trackFunnel } from "@/lib/analytics/funnel";
 import { useLocale, useTranslations } from "next-intl";
 import { GEMINI_OMNI_MODEL_ID, KIE_VIDEO_MODELS } from "@/config/models";
-import { calculateVideoCredits } from "@/config/credits";
+import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
 
 export const draft = { duration: "4", resolution: "360p" };
 export const defaults = { duration: "8", resolution: "720p" };
@@ -14,6 +14,7 @@ export function OmniOptions({
   onChange: (v: typeof defaults) => void;
 }) {
   const t = useTranslations("NanoBananaVideo.VideoGeneration.parameterPanel");
+  const trial = useTranslations("NanoBananaVideo.CTA");
   const zh = useLocale() === "zh";
   const model = KIE_VIDEO_MODELS.find((m) => m.id === GEMINI_OMNI_MODEL_ID)!;
   return (
@@ -57,9 +58,14 @@ export function OmniOptions({
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        {zh
-          ? "注册赠送 100 积分，可试拍 4 条草稿。确认运镜后再生成高清成片。"
-          : "100 signup credits cover four drafts. Check the motion before rendering in HD."}
+        {trial("description", {
+          welcomeCredits: WELCOME_BONUS_CREDITS,
+          videoCredits: calculateVideoCredits(
+            model.id,
+            draft.resolution,
+            draft.duration,
+          ),
+        })}
       </p>
       {(["resolution", "duration"] as const).map((key) => (
         <div key={key}>
