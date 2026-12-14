@@ -63,6 +63,12 @@ test(
       globalThis,
       "fetch",
       async (path: string, init: RequestInit) => {
+        if (path.includes("file-base64-upload")) {
+          return Response.json({
+            code: 200,
+            data: { downloadUrl: "https://cdn.example/input.png" },
+          });
+        }
         if (init.method === "POST") {
           creates++;
           calls.push(JSON.parse(String(init.body)));
@@ -380,6 +386,111 @@ test(
             current = id;
             await db.delete(user).where(eq(user.id, trial.id));
           }
+        },
+      );
+      await t.test(
+        "Nano Banana 3 debits, editing and concurrent settlement across both APIs",
+        async () => {
+          const { POST: generate } = await import(
+            "../app/api/generation/image/route"
+          );
+          const { POST: dashboard } = await import(
+            "../app/api/kie/image/route"
+          );
+          const { POST: imageStatus } = await import(
+            "../app/api/generation/image/status/route"
+          );
+          const modelId = "nano-banana-3";
+          const request = (body: object) =>
+            new Request("https://site.example", {
+              method: "POST",
+              body: JSON.stringify(body),
+            });
+          const image = (extra: object, post = generate) =>
+            post(request({ modelId, prompt: "product", ...extra }));
+          const status = () => imageStatus(request({ taskId, modelId }));
+          const dashboardStatus = () =>
+            GET(
+              new Request(
+                "https://site.example/api/kie/status?type=image&modelId=" +
+                  modelId +
+                  "&taskId=" +
+                  taskId,
+              ),
+            );
+          await db
+            .update(usage)
+            .set({ subscriptionCreditsBalance: 10, oneTimeCreditsBalance: 50 })
+            .where(eq(usage.userId, id));
+          const before = creates;
+          for (const post of [generate, dashboard]) {
+            for (const invalid of [
+              { modelId: "google/nano-banana" },
+              { modelId: "nano-banana-pro" },
+              { modelId: "midjourney" },
+              { resolution: "8k" },
+              { creditsUsed: 1 },
+              { generationType: "image-to-image" },
+            ])
+              assert.equal((await image(invalid, post)).status, 400);
+          }
+          assert.equal(creates, before);
+          reject = failRefund = false;
+          state = "fail";
+          for (const [resolution, cost] of [
+            ["1K", 15],
+            ["2K", 15],
+            ["4K", 30],
+            ["8K", 60],
+          ] as const) {
+            taskId = randomUUID();
+            const result = await image({ resolution }, dashboard);
+            assert.equal((await result.json()).data.creditsUsed, cost);
+            assert.deepEqual(await balance(), [0, 60 - cost]);
+            assert.deepEqual(calls.at(-1)?.input, {
+              prompt: "product",
+              aspect_ratio: "1:1",
+              resolution,
+              output_format: "png",
+            });
+            await Promise.all([status(), dashboardStatus(), hook(), hook()]);
+            assert.deepEqual(await balance(), [10, 50]);
+          }
+          taskId = randomUUID();
+          reject = true;
+          assert.equal((await image({ resolution: "8K" })).status, 500);
+          assert.deepEqual(await balance(), [10, 50]);
+          reject = false;
+          state = "success";
+          const edit = await image({
+            generationType: "image-to-image",
+            images: ["data:image/png;base64,YQ=="],
+          });
+          assert.equal((await edit.json()).data.creditsUsed, 15);
+          assert.equal(calls.at(-1)?.model, modelId);
+          assert.deepEqual(calls.at(-1)?.input, {
+            prompt: "product",
+            aspect_ratio: "1:1",
+            resolution: "2K",
+            output_format: "png",
+            image_input: ["https://cdn.example/input.png"],
+          });
+          assert.equal(
+            (await (await status()).json()).data.status,
+            "completed",
+          );
+          state = "fail";
+          await dashboardStatus();
+          assert.deepEqual(await balance(), [0, 45]);
+          assert.equal((await image({ resolution: "8K" })).status, 400);
+          await db
+            .update(usage)
+            .set({ oneTimeCreditsBalance: 25 })
+            .where(eq(usage.userId, id));
+          taskId = randomUUID();
+          const attempts = await Promise.all([image({}), image({}, dashboard)]);
+          assert.deepEqual(attempts.map((r) => r.status).sort(), [200, 400]);
+          assert.deepEqual(await balance(), [0, 10]);
         },
       );
     } finally {

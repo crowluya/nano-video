@@ -1,5 +1,8 @@
 "use client";
 
+import { ImageResolutionPicker } from "@/components/image-generation/ImageResolutionPicker";
+import { DEFAULT_IMAGE_RESOLUTION, IMAGE_MODEL_ID, IMAGE_CREDITS, type ImageResolution } from "@/config/image";
+
 import { DEFAULT_VIDEO_MODEL_ID, GEMINI_OMNI_MODEL_ID } from "@/config/models";
 import { calculateVideoCredits } from "@/config/credits";
 import {
@@ -62,7 +65,7 @@ export default function StudioPage() {
   const [isGeneratingPrompt, setIsGeneratingPrompt] = useState(false);
 
   // Image step state
-  const [imageModelId, setImageModelId] = useState("google/nano-banana");
+  const [imageResolution, setImageResolution] = useState<ImageResolution>(DEFAULT_IMAGE_RESOLUTION);
   const [imagePrompt, setImagePrompt] = useState("");
 
   // Video step state
@@ -184,8 +187,9 @@ Respond with ONLY the prompt, no explanations.`,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          modelId: imageModelId,
+          modelId: IMAGE_MODEL_ID,
           prompt: imagePrompt,
+          resolution: imageResolution,
           aspectRatio: "16:9",
         }),
       });
@@ -201,7 +205,7 @@ Respond with ONLY the prompt, no explanations.`,
         id: `task-${Date.now()}`,
         taskId,
         type: "image",
-        modelId: imageModelId,
+        modelId: IMAGE_MODEL_ID,
         status: "pending",
       };
 
@@ -498,14 +502,8 @@ Respond with ONLY the prompt, no explanations.`,
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <Label>Model</Label>
-                  <ModelSelector
-                    type="image"
-                    value={imageModelId}
-                    onChange={setImageModelId}
-                  />
-                </div>
+                <p className="font-medium">Nano Banana 3</p>
+                <ImageResolutionPicker value={imageResolution} onChange={setImageResolution} />
 
                 <div>
                   <Label>Prompt</Label>
@@ -523,7 +521,7 @@ Respond with ONLY the prompt, no explanations.`,
                   className="w-full"
                 >
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Generate Image
+                  Generate Image ({IMAGE_CREDITS[imageResolution]} credits)
                 </Button>
               </CardContent>
             </Card>

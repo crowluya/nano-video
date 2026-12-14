@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { KIE_IMAGE_MODELS, type KieImageModel } from "@/config/models";
+import { KIE_IMAGE_MODELS } from "@/config/models";
 import { useUserBenefits } from "@/hooks/useUserBenefits";
 import { cn } from "@/lib/utils";
 import {
@@ -29,48 +29,36 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImageParameterPanel } from "./ImageParameterPanel";
 
-export type ImageModel = KieImageModel;
+import { DEFAULT_IMAGE_RESOLUTION, IMAGE_CREDITS, type ImageResolution } from "@/config/image";
 export type ImageGenerationType = "text-to-image" | "image-to-image";
 export type ImageAspectRatio = "1:1" | "9:16" | "16:9";
-export type ImageResolution = "1K" | "2K" | "4K";
+
 
 export interface ImageGenerationParams {
   aspectRatio?: ImageAspectRatio;
-  resolution?: ImageResolution;
-  speed?: "relaxed" | "fast" | "turbo";
+  resolution: ImageResolution;
+
 }
 
 export default function ImageGenerationPage() {
   const t = useTranslations("NanoBananaVideo.ImageGeneration");
-  const { benefits } = useUserBenefits();
+  const { benefits, mutate } = useUserBenefits();
 
   // Generation Type State
   const [generationType, setGenerationType] = useState<ImageGenerationType>("text-to-image");
 
-  // Model State
-  const [selectedModel, setSelectedModel] = useState<ImageModel | null>(null);
-
-  // Initialize model based on default generation type
-  useEffect(() => {
-    const defaultModel = KIE_IMAGE_MODELS.find(m => m.id === "google/nano-banana");
-    if (defaultModel) setSelectedModel(defaultModel);
-  }, []);
-
+  const selectedModel = KIE_IMAGE_MODELS[0];
   const [prompt, setPrompt] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [params, setParams] = useState<ImageGenerationParams>({
     aspectRatio: "1:1",
-    resolution: "1K",
-    speed: "fast",
+    resolution: DEFAULT_IMAGE_RESOLUTION,
   });
 
   const [loading, setLoading] = useState(false);
   const [taskId, setTaskId] = useState<string | null>(null);
   const [resultImageUrl, setResultImageUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const isMidjourney = selectedModel?.id === "midjourney";
-  const isNanoBananaPro = selectedModel?.id === "nano-banana-pro";
 
   const handleFile = (file: File) => {
     if (file.size > 10 * 1024 * 1024) {
@@ -94,11 +82,6 @@ export default function ImageGenerationPage() {
   };
 
   const handleGenerate = async () => {
-    if (!selectedModel) {
-      toast.error("Please select a model");
-      return;
-    }
-
     if (!prompt.trim()) {
       toast.error("Please enter a prompt");
       return;
@@ -120,12 +103,12 @@ export default function ImageGenerationPage() {
     setTaskId(null);
 
     try {
-      const requestBody: any = {
+      const requestBody = {
         modelId: selectedModel.id,
         provider: selectedModel.provider,
         prompt: prompt.trim(),
         generationType,
-        images: images.length > 0 ? images : undefined,
+        images: generationType === "image-to-image" ? images : undefined,
         ...params,
       };
 
@@ -149,6 +132,7 @@ export default function ImageGenerationPage() {
 
       if (result.data?.taskId) {
         setTaskId(result.data.taskId);
+        void mutate();
       } else if (result.data?.imageUrl) {
         setResultImageUrl(result.data.imageUrl);
         setLoading(false);
@@ -172,38 +156,21 @@ export default function ImageGenerationPage() {
   };
 
   const handleImageError = (error: string) => {
+    void mutate();
     setError(error);
     setLoading(false);
   };
 
-  // Calculate credits cost based on model and parameters
-  const getCreditsCost = (): number => {
-    if (!selectedModel) return 0;
-
-    const baseCredits = selectedModel.creditsPerGeneration || 10;
-
-    // Nano Banana Pro: 1K/2K = 30, 4K = 60
-    if (isNanoBananaPro) {
-      return params.resolution === "4K" ? 60 : 30;
-    }
-
-    // Midjourney: 80 credits
-    if (isMidjourney) {
-      return 80;
-    }
-
-    // Nano Banana: 15 credits
-    return 15;
-  };
+  const getCreditsCost = () => IMAGE_CREDITS[params.resolution];
 
   const hasEnoughCredits = () => {
-    if (!benefits || !selectedModel) return false;
+    if (!benefits) return false;
     const required = getCreditsCost();
     return benefits.totalAvailableCredits >= required;
   };
 
   const canGenerate = () => {
-    return !loading && !!selectedModel && !!prompt.trim() && hasEnoughCredits();
+    return !loading && !!prompt.trim() && hasEnoughCredits();
   };
 
   return (
@@ -265,38 +232,7 @@ export default function ImageGenerationPage() {
             </div>
           </div>
 
-          {/* Model Selector */}
-          <div>
-            <Label className="text-sm font-semibold mb-2 block">
-              {t("selectModel")}
-            </Label>
-            <div className="space-y-2">
-              {KIE_IMAGE_MODELS
-                .filter(m => m.id === "google/nano-banana" || m.id === "nano-banana-pro" || m.id === "midjourney")
-                .map((model) => (
-                <button
-                  key={model.id}
-                  onClick={() => setSelectedModel(model)}
-                  className={cn(
-                    "w-full p-3 rounded-lg border-2 text-left transition-all",
-                    selectedModel?.id === model.id
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background border-border hover:border-primary/50"
-                  )}
-                >
-                  <div className="font-medium text-sm">{model.name}</div>
-                  <div className={cn(
-                    "text-xs opacity-80 mt-1",
-                    selectedModel?.id === model.id ? "opacity-90" : "text-muted-foreground"
-                  )}>
-                    {model.id === "google/nano-banana" && "15 credits"}
-                    {model.id === "nano-banana-pro" && "30/60 credits (1K/2K/4K)"}
-                    {model.id === "midjourney" && "80 credits"}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
+          <div className="font-medium text-sm">{selectedModel.name}</div>
 
           {/* Image Upload - Only for image-to-image */}
           {generationType === "image-to-image" && (
@@ -356,19 +292,15 @@ export default function ImageGenerationPage() {
           )}
 
           {/* Parameters */}
-          {selectedModel && (
-            <div>
+          <fieldset disabled={loading}>
               <Label className="text-sm font-semibold mb-2 block">
                 {t("parameters")}
               </Label>
               <ImageParameterPanel
-                model={selectedModel}
-                generationType={generationType}
                 params={params}
                 onParamsChange={setParams}
               />
-            </div>
-          )}
+          </fieldset>
         </div>
 
         {/* Right Panel: Preview + Prompt */}
@@ -426,7 +358,7 @@ export default function ImageGenerationPage() {
                 className="flex-1 min-h-20 resize-none overflow-y-auto rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:ring-1 focus-visible:ring-primary"
               />
               <div className="flex flex-col justify-end gap-2 shrink-0">
-                {benefits && !hasEnoughCredits() && selectedModel && (
+                {benefits && !hasEnoughCredits() && (
                   <span className="text-[10px] text-destructive text-right">
                     {t("insufficientCredits", { required: getCreditsCost(), available: benefits.totalAvailableCredits })}
                   </span>
@@ -459,7 +391,7 @@ export default function ImageGenerationPage() {
       {/* Polling for async results */}
       {taskId && loading && <ImagePolling
         taskId={taskId}
-        modelId={selectedModel?.id || ""}
+        modelId={selectedModel.id}
         onComplete={handleImageComplete}
         onError={handleImageError}
       />}

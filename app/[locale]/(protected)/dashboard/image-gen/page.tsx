@@ -1,5 +1,8 @@
 "use client";
 
+import { ImageResolutionPicker } from "@/components/image-generation/ImageResolutionPicker";
+import { DEFAULT_IMAGE_RESOLUTION, IMAGE_MODEL_ID, IMAGE_CREDITS, type ImageResolution } from "@/config/image";
+
 import { useState, useCallback } from "react";
 import { AnimateImage } from "@/components/image-generation/AnimateImage";
 import { Button } from "@/components/ui/button";
@@ -21,9 +24,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ModelSelector, ModelCard } from "@/components/kie";
 import { TaskProgress } from "@/components/kie";
-import { KIE_IMAGE_MODELS } from "@/config/models";
 
 interface GeneratedImage {
   url: string;
@@ -31,14 +32,14 @@ interface GeneratedImage {
 }
 
 export default function ImageGenPage() {
-  const [modelId, setModelId] = useState("google/nano-banana");
+  const [imageResolution, setImageResolution] = useState<ImageResolution>(DEFAULT_IMAGE_RESOLUTION);
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState("16:9");
   const [isGenerating, setIsGenerating] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [generatedImages, setGeneratedImages] = useState<GeneratedImage[]>([]);
 
-  const selectedModel = KIE_IMAGE_MODELS.find((m) => m.id === modelId);
+
 
   const handleGenerate = async () => {
     if (!prompt.trim()) {
@@ -52,7 +53,8 @@ export default function ImageGenPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          modelId,
+          modelId: IMAGE_MODEL_ID,
+          resolution: imageResolution,
           prompt,
           aspectRatio,
         }),
@@ -99,7 +101,7 @@ export default function ImageGenPage() {
           Image Generation
         </h1>
         <p className="text-muted-foreground">
-          Generate stunning images with AI models
+          Create images from a prompt at 1K, 2K, 4K or 8K.
         </p>
       </div>
 
@@ -110,20 +112,8 @@ export default function ImageGenPage() {
             <CardTitle>Create Image</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Model Selection */}
-            <div>
-              <Label>Select Model</Label>
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                {KIE_IMAGE_MODELS.slice(0, 4).map((model) => (
-                  <ModelCard
-                    key={model.id}
-                    model={model}
-                    isSelected={modelId === model.id}
-                    onSelect={() => setModelId(model.id)}
-                  />
-                ))}
-              </div>
-            </div>
+            <p className="font-medium">Nano Banana 3</p>
+            <ImageResolutionPicker value={imageResolution} onChange={setImageResolution} disabled={isGenerating} />
 
             {/* Prompt */}
             <div>
@@ -167,7 +157,7 @@ export default function ImageGenPage() {
               ) : (
                 <>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Generate ({selectedModel?.creditsPerGeneration} credits)
+                  Generate ({IMAGE_CREDITS[imageResolution]} credits)
                 </>
               )}
             </Button>
@@ -177,7 +167,7 @@ export default function ImageGenPage() {
               <TaskProgress
                 taskId={activeTaskId}
                 type="image"
-                modelId={modelId}
+                modelId={IMAGE_MODEL_ID}
                 onComplete={handleComplete}
                 onError={handleError}
               />
@@ -206,7 +196,7 @@ export default function ImageGenPage() {
                     <div className="relative">
                     <img
                       src={img.url}
-                      alt={`AI generated image ${index + 1} using ${selectedModel?.name ?? "an image model"} for prompt: ${prompt.slice(0, 80) || "custom prompt"}`}
+                      alt={`AI generated image ${index + 1} using Nano Banana 3 for prompt: ${prompt.slice(0, 80) || "custom prompt"}`}
                       className="w-full aspect-square object-cover"
                     />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
