@@ -1,8 +1,9 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { GEMINI_OMNI_MODEL_ID, KIE_VIDEO_MODELS } from "@/config/models";
 import { calculateVideoCredits } from "@/config/credits";
 
+export const draft = { duration: "4", resolution: "360p" };
 export const defaults = { duration: "8", resolution: "720p" };
 export function OmniOptions({
   value,
@@ -12,9 +13,48 @@ export function OmniOptions({
   onChange: (v: typeof defaults) => void;
 }) {
   const t = useTranslations("NanoBananaVideo.VideoGeneration.parameterPanel");
+  const zh = useLocale() === "zh";
   const model = KIE_VIDEO_MODELS.find((m) => m.id === GEMINI_OMNI_MODEL_ID)!;
   return (
     <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+        {[draft, defaults].map((preset, index) => (
+          <button
+            key={preset.resolution}
+            type="button"
+            aria-pressed={
+              value.duration === preset.duration &&
+              value.resolution === preset.resolution
+            }
+            onClick={() => onChange(preset)}
+            className="rounded-lg border px-3 py-2 text-left text-sm aria-pressed:border-primary aria-pressed:bg-primary/10"
+          >
+            <strong>
+              {index
+                ? zh
+                  ? "高清成片"
+                  : "HD video"
+                : zh
+                  ? "快速草稿试跑"
+                  : "Quick draft"}
+            </strong>
+            <span className="block text-xs">
+              {preset.resolution} · {preset.duration}s ·{" "}
+              {calculateVideoCredits(
+                model.id,
+                preset.resolution,
+                preset.duration,
+              )}{" "}
+              {t("credits")}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {zh
+          ? "注册赠送 100 积分，可试拍 4 条草稿。确认运镜后再生成高清成片。"
+          : "100 signup credits cover four drafts. Check the motion before rendering in HD."}
+      </p>
       {(["resolution", "duration"] as const).map((key) => (
         <div key={key}>
           <p className="text-xs text-muted-foreground mb-2">

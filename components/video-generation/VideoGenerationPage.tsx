@@ -36,7 +36,7 @@ import {
   videoBody,
   videoImageAccept,
 } from "./upload";
-import { defaults } from "./OmniOptions";
+import { defaults, draft } from "./OmniOptions";
 import { useRef, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -268,11 +268,15 @@ function ChatBotPromptBox({
 }
 
 interface VideoGenerationPageProps {
+  initialPrompt?: string;
+  initialRatio?: "16:9" | "9:16";
   initialMode?: GenerationTypeType | "start-end-frame-to-video";
 }
 
 export default function VideoGenerationPage({
   initialMode = "text-to-video",
+  initialPrompt = "",
+  initialRatio = "16:9",
 }: VideoGenerationPageProps) {
   const t = useTranslations("NanoBananaVideo.VideoGeneration");
   const { benefits, mutate } = useUserBenefits();
@@ -297,7 +301,7 @@ export default function VideoGenerationPage({
     selectedModel && "maxReferenceImages" in selectedModel
       ? selectedModel.maxReferenceImages
       : 4;
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [images, setImages] = useState<string[]>([]);
   // 首位帧模式的图片
   const [startImage, setStartImage] = useState<string | null>(null);
@@ -305,10 +309,23 @@ export default function VideoGenerationPage({
   // 参考图模式的图片
   const [referenceImages, setReferenceImages] = useState<string[]>([]);
 
-  const [params, setParams] = useState<VideoGenerationParams>({
-    ...defaults,
-    aspectRatio: "16:9",
-  });
+  const [manual, setManual] = useState<VideoGenerationParams>();
+  const [ratio, setRatio] = useState(initialRatio);
+  const paid = ["active", "trialing", "scheduled_cancel"].includes(
+    benefits?.subscriptionStatus ?? "",
+  );
+  const quality =
+    manual ??
+    (paid || (benefits?.totalAvailableCredits ?? 0) > 100 ? defaults : draft);
+  const params = { ...quality, aspectRatio: ratio };
+  function setParams(next: VideoGenerationParams) {
+    if (next.aspectRatio) setRatio(next.aspectRatio);
+    if (
+      next.duration !== quality.duration ||
+      next.resolution !== quality.resolution
+    )
+      setManual(next);
+  }
 
   const [loading, setLoading] = useState(false);
   const [taskId, setTaskId] = useState<string | null>(null);
