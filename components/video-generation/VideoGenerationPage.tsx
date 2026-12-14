@@ -1017,12 +1017,10 @@ export default function VideoGenerationPage({
               showInsufficientCredits={
                 !!benefits && !hasEnoughCredits() && !!selectedModel
               }
-              insufficientCreditsText={
-                t("insufficientCredits", {
-                  required: getCreditsCost(),
-                  available: benefits?.totalAvailableCredits || 0,
-                }) + "."
-              }
+              insufficientCreditsText={t("insufficientCredits", {
+                required: getCreditsCost(),
+                available: benefits?.totalAvailableCredits || 0,
+              })}
               creditsLinkText={t("getMoreCredits")}
               onGenerate={handleGenerate}
               canGenerate={canGenerate()}

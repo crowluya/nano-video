@@ -74,7 +74,7 @@ export default async function Page() {
         "@type": "Answer",
         text: t(`FAQ.items.${index}.answer`, {
           welcomeCredits: WELCOME_BONUS_CREDITS,
-          videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID),
+          videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
         }),
       },
     })),
