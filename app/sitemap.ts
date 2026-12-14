@@ -1,3 +1,4 @@
+import { editorialPaths, editorialLocales, isEditorialPath } from "@/lib/seo/locales";
 import { listPublishedPostsAction } from '@/actions/posts/posts'
 import { siteConfig } from '@/config/site'
 import { DEFAULT_LOCALE, LOCALES } from '@/i18n/routing'
@@ -18,19 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/nanabananvideo',
     '/prompt-generator',
     '/video-generation',
-    '/nano-banana-video-generator',
-    '/nano-banana-image-to-video',
-    '/nano-banana-text-to-video',
-    '/nano-banana-video-free',
-    '/nano-banana-video-prompts',
-    '/nano-banana-video-pricing-limits',
-    '/guides/how-to-make-videos-with-nano-banana',
-    '/guides/best-nano-banana-video-prompts',
-    '/guides/nano-banana-video-settings-and-limits',
+    ...editorialPaths,
   ]
 
   const pages = LOCALES.flatMap(locale => {
-    return staticPages.map(page => ({
+    return staticPages.filter(page => !isEditorialPath(page) || editorialLocales.includes(locale)).map(page => ({
       url: `${siteUrl}${locale === DEFAULT_LOCALE ? '' : `/${locale}`}${page}`,
       lastModified: new Date(),
       changeFrequency: 'daily' as ChangeFrequency,

@@ -1,7 +1,7 @@
 import { SiteConfig } from "@/types/siteConfig";
 
 export const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://nanobananavideo.net";
+  (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.nanobananavideo.net").replace(/\/+$/, "");
 
 const GITHUB_URL = ''
 const TWITTER_URL = ''

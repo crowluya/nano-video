@@ -9,6 +9,7 @@ type MetadataProps = {
   description?: string
   images?: string[]
   noIndex?: boolean
+  follow?: boolean
   locale?: Locale
   path?: string
   canonicalUrl?: string
@@ -21,6 +22,7 @@ export async function constructMetadata({
   description,
   images = [],
   noIndex = false,
+  follow = !noIndex,
   locale,
   path,
   canonicalUrl,
@@ -51,7 +53,7 @@ export async function constructMetadata({
     const url = `${siteConfig.url}${localePath}`
 
     // Use full locale code for hreflang (e.g., en-US, zh-CN, ja-JP)
-    const hreflangCode = LOCALE_TO_HREFLANG[lang] || lang
+    const hreflangCode = availableLocales ? lang : LOCALE_TO_HREFLANG[lang] || lang
     acc[hreflangCode] = url
 
     return acc
@@ -105,10 +107,10 @@ export async function constructMetadata({
     },
     robots: {
       index: !noIndex,
-      follow: !noIndex,
+      follow,
       googleBot: {
         index: !noIndex,
-        follow: !noIndex,
+        follow,
       },
     },
   }

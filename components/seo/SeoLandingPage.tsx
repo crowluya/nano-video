@@ -1,3 +1,4 @@
+import { VideoGuide } from "./VideoGuide";
 import { InternalLinksSection } from "@/components/seo/InternalLinksSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,8 @@ interface SeoLandingPageProps {
 }
 
 export function SeoLandingPage({ page, locale }: SeoLandingPageProps) {
+  if (page.href === "/nano-banana-video-pricing-limits" || page.href === "/nano-banana-video-prompts")
+    return <VideoGuide title={page.title} description={page.description} pricing={page.href.endsWith("limits")} zh={locale === "zh"} />;
   const copy = getInternalLinksUiCopy(locale);
 
   return (

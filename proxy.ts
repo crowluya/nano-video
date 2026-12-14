@@ -1,3 +1,4 @@
+import { isEditorialPath } from "./lib/seo/locales";
 import createIntlMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
@@ -19,6 +20,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   }
 
   const intlResponse = intlMiddleware(request);
+  // next-intl otherwise advertises all locales in the HTTP Link header.
+  if (isEditorialPath(request.nextUrl.pathname.replace(/^\/[a-z]{2}\//, "/"))) {
+    intlResponse.headers.delete("link");
+  }
 
   if (referralValue) {
     intlResponse.cookies.set('referral_source', referralValue);
