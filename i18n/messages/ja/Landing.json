@@ -122,10 +122,6 @@
           {
             "title": "ユニバーサル AI プロバイダーサポート",
             "description": "Nexty は GPT、Claude、Gemini、DeepSeek、Grok、OpenRouter、Replicate を最大限の柔軟性でサポートする AI SDK 統合を提供。"
-          },
-          {
-            "title": "ボーナス：AI 画像生成ウェブサイト",
-            "description": "Nexty 有料ユーザーは、AI アートプラットフォームの迅速なデプロイメント用の完全な Flux Kontext AI 画像生成ウェブサイトテンプレートを取得。"
           }
         ],
         "images": [

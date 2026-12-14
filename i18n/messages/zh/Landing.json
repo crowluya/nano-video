@@ -122,10 +122,6 @@
           {
             "title": "通用 AI 供应商支持",
             "description": "Nexty 提供支持 GPT、Claude、Gemini、DeepSeek、Grok、OpenRouter 和 Replicate 的 AI SDK 集成，实现最大灵活性。"
-          },
-          {
-            "title": "赠品：AI 图像生成网站",
-            "description": "Nexty 付费用户可获得完整的 Flux Kontext AI 图像生成网站模板，用于快速部署 AI 艺术平台。"
           }
         ],
         "images": [

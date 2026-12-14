@@ -428,6 +428,8 @@ test(
               { modelId: "google/nano-banana" },
               { modelId: "nano-banana-pro" },
               { modelId: "midjourney" },
+              { modelId: "flux-kontext-pro" },
+              { modelId: "flux-kontext-max" },
               { resolution: "8k" },
               { creditsUsed: 1 },
               { generationType: "image-to-image" },

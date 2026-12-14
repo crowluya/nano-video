@@ -145,9 +145,9 @@ async function generateOGImages(): Promise<void> {
   const ogBase = await sharp(bgBuffer).resize(1200, 630, { fit: 'cover' }).png().toBuffer();
 
   const ogConfigs = [
-    { filename: 'og.png', title: 'Nano Banana Video', subtitle: 'AI-Powered Video Generation', description: 'Create stunning videos with Sora 2 and Veo 3.1' },
-    { filename: 'og_zh.png', title: 'Nano Banana Video', subtitle: 'AI 视频生成平台', description: '使用 Sora 2 和 Veo 3.1 创建精彩视频' },
-    { filename: 'og_ja.png', title: 'Nano Banana Video', subtitle: 'AI ビデオ生成', description: 'Sora 2 と Veo 3.1 で素晴らしいビデオを作成' },
+    { filename: 'og.png', title: 'Nano Banana Video', subtitle: 'AI-Powered Video Generation', description: 'Create stunning videos with Gemini Omni 1.1 Flash' },
+    { filename: 'og_zh.png', title: 'Nano Banana Video', subtitle: 'AI 视频生成平台', description: '使用 Gemini Omni 1.1 Flash 创建精彩视频' },
+    { filename: 'og_ja.png', title: 'Nano Banana Video', subtitle: 'AI ビデオ生成', description: 'Gemini Omni 1.1 Flash で素晴らしいビデオを作成' },
   ];
 
   for (const config of ogConfigs) {

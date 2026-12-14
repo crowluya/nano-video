@@ -8,7 +8,7 @@ gallery_ja = {
     "text": "ビデオ品質ギャラリー"
   },
   "title": "AI生成の素晴らしい動画",
-  "description": "Sora 2とVeo 3.1で作成した動画ギャラリーを探索",
+  "description": "Gemini Omni 1.1 Flashで作成した動画ギャラリーを探索",
   "tabs": {
     "realistic": "リアル",
     "ugc": "UGCスタイル",

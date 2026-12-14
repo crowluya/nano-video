@@ -536,16 +536,6 @@ website/showcase/
 └── audio-showcase/case-1/         # 海边冲浪主题
     └── output.mp4                 ```
 
-### 生成脚本
-
-```bash
-# 批量生成展示素材 (图片+视频+上传R2)
-pnpm tsx scripts/generate-showcase-assets.ts
-
-# 单独重新生成某个视频
-pnpm tsx scripts/regenerate-surfing-video.ts
-```
-
 ### CDN 访问
 
 所有素材通过 CDN 访问：

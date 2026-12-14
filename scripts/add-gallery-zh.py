@@ -8,7 +8,7 @@ gallery_zh = {
     "text": "视频质量画廊"
   },
   "title": "AI 生成的精彩视频",
-  "description": "探索我们使用 Sora 2 和 Veo 3.1 创建的视频画廊",
+  "description": "探索我们使用 Gemini Omni 1.1 Flash 创建的视频画廊",
   "tabs": {
     "realistic": "写实风格",
     "ugc": "UGC 风格",

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GEMINI_OMNI_MODEL_ID } from "@/config/models";
-import type { GeminiOmniInput, Veo3GenerationType } from "./types";
+import type { GeminiOmniInput, VideoGenerationType } from "./types";
 
 export function validImage(value: string, userId: string) {
   if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value))
@@ -14,7 +14,7 @@ export function validImage(value: string, userId: string) {
   );
 }
 export const MAX_INLINE_BYTES = 3 * 1024 * 1024;
-export function checkCount(mode: Veo3GenerationType, n: number, max: number) {
+export function checkCount(mode: VideoGenerationType, n: number, max: number) {
   switch (mode) {
     case "TEXT_2_VIDEO":
       return n === 0;
@@ -82,7 +82,7 @@ export function videoSchema(userId: string) {
     });
 }
 export function omniInput(
-  mode: Veo3GenerationType,
+  mode: VideoGenerationType,
   urls: string[],
   params: Pick<
     GeminiOmniInput,

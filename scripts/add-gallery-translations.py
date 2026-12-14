@@ -8,7 +8,7 @@ gallery_en = {
     "text": "Video Quality Gallery"
   },
   "title": "Stunning AI-Generated Videos",
-  "description": "Explore our gallery of videos created with Sora 2 and Veo 3.1",
+  "description": "Explore our gallery of videos created with Gemini Omni 1.1 Flash",
   "tabs": {
     "realistic": "Realistic",
     "ugc": "UGC Style",
