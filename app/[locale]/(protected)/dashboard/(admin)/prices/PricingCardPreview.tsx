@@ -7,8 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormDescription } from "@/components/ui/form";
 import type { Locale } from "@/i18n/routing";
 import { DEFAULT_LOCALE, LOCALES } from "@/i18n/routing";
-import { safeJsonParse } from "@/lib/safeJson";
+import { isValidJsonString, safeJsonParse } from "@/lib/safeJson";
 import { AlertTriangle } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
+import useSWRImmutable from "swr/immutable";
 import { useMemo, useState } from "react";
 
 interface PricingCardPreviewProps {
@@ -17,6 +19,15 @@ interface PricingCardPreviewProps {
 
 export function PricingCardPreview({ watchedValues }: PricingCardPreviewProps) {
   const [displayLocale, setDisplayLocale] = useState<Locale>(DEFAULT_LOCALE);
+
+  const { data: messages, error } = useSWRImmutable(
+    ["pricing-preview", displayLocale],
+    async ([, locale]) => {
+      const { default: page } = await import(`@/i18n/messages/${locale}/NanoBananaVideo.json`);
+      return { NanoBananaVideo: { Pricing: page.Pricing } };
+    },
+  );
+  if (error) throw error;
 
   const previewPlanData = useMemo(() => {
     const currentValues = watchedValues;
@@ -35,9 +46,15 @@ export function PricingCardPreview({ watchedValues }: PricingCardPreviewProps) {
       }
     }
 
+    const benefits = currentValues.benefitsJsonb?.trim();
+    const validBenefits = !benefits || isValidJsonString(benefits);
+    if (!validBenefits) {
+      parseError = "Unable to parse benefits JSON. Please check the format.";
+    }
     const planForPreview = {
       id: "preview-id",
       ...currentValues,
+      benefitsJsonb: benefits && validBenefits ? JSON.parse(benefits) : {},
     };
 
     let localizedPlan = {};
@@ -89,11 +106,13 @@ export function PricingCardPreview({ watchedValues }: PricingCardPreviewProps) {
             </Alert>
           )}
 
-          {previewPlanData.plan && (
-            <PricingCardDisplay
-              plan={previewPlanData.plan}
-              localizedPlan={previewPlanData.localizedPlan}
-            />
+          {messages && (
+            <NextIntlClientProvider locale={displayLocale} messages={messages}>
+              <PricingCardDisplay
+                plan={previewPlanData.plan}
+                localizedPlan={previewPlanData.localizedPlan}
+              />
+            </NextIntlClientProvider>
           )}
         </CardContent>
       </Card>

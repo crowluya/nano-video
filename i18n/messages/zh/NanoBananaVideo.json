@@ -12,6 +12,19 @@
       "noCreditCard": "无需信用卡",
       "exportMp4": "导出 MP4",
       "fastRendering": "快速渲染"
+    },
+    "player": {
+      "play": "播放",
+      "pause": "暂停",
+      "select": "播放第 {current} 条视频",
+      "position": "第 {current} 条，共 {total} 条",
+      "loading": "加载中…",
+      "unsupported": "无法播放视频",
+      "titles": [
+        "AI 主播 · 商品展示",
+        "咖啡拉花 · 特写",
+        "UGC 风格短片"
+      ]
     }
   },
   "Features": {
@@ -87,7 +100,7 @@
         "details": [
           {
             "title": "参考图转视频",
-            "description": "使用 2-3 张参考图像来指导视频生成过程。"
+            "description": "最多使用 7 张参考图"
           },
           {
             "title": "流畅过渡",
@@ -103,8 +116,8 @@
         ]
       },
       {
-        "title": "快速生成 (3-10 分钟)",
-        "description": "根据模型和复杂度，仅需 3-10 分钟即可生成专业视频。",
+        "title": "云端快速渲染",
+        "description": "视频在云端渲染，不占用本地算力。",
         "details": [
           {
             "title": "快速交付",
@@ -115,8 +128,8 @@
             "description": "通过实时状态更新跟踪生成进度。"
           },
           {
-            "title": "批量生成",
-            "description": "同时生成多个视频以节省时间。"
+            "title": "积分退还",
+            "description": "生成失败时自动全额退还积分。"
           }
         ],
         "images": [
@@ -221,7 +234,7 @@
       },
       {
         "question": "Nano Banana 转视频免费吗？",
-        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。"
+        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。 也可以用 {imageCredits, number} 积分生成一张 Nano Banana 3 图片（2K）。"
       },
       {
         "question": "如何去除 Nano Banana 视频的水印？",
@@ -353,7 +366,27 @@
     "annual": "年付",
     "monthly": "月付",
     "onetime": "一次性",
-    "saveTip": "节省 20%"
+    "saveTip": "节省 17%",
+    "card": {
+      "month": "/月",
+      "year": "/年",
+      "annual": "按年计费",
+      "save": "节省 {percent}%",
+      "popular": "热门",
+      "cta": "选择套餐",
+      "coupon": "使用其他优惠码",
+      "cancel": "订阅可随时取消",
+      "description": "积分可用于生成视频和图片",
+      "credits": "{credits, number} 积分",
+      "monthlyCredits": "{credits, number} 积分/月",
+      "videos": "视频 (720p · 8s) × {count, number}",
+      "drafts": "或草稿视频 (360p · 4s) × {count, number}",
+      "images": "或图片 (Nano Banana 3 · {resolution}) × {count, number}",
+      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图.",
+      "image": "Nano Banana 3 · 1K–8K · 文生图 / 图生图",
+      "license": "无水印 · 商业许可",
+      "refund": "生成失败时自动全额退还积分。"
+    }
   },
   "ImageGeneration": {
     "title": "Nano Banana 3 图像生成器",
@@ -386,11 +419,19 @@
     "pleaseWait": "请稍候，正在生成您的图像...",
     "generate": "积分",
     "download": "下载",
-    "previewPlaceholder": "您生成的图像将显示在这里"
+    "previewPlaceholder": "您生成的图像将显示在这里",
+    "upload": "点击上传",
+    "tooLarge": "文件不能超过 10 MB",
+    "fileType": "请选择图片文件",
+    "readError": "无法读取图片",
+    "missingPrompt": "请输入提示词",
+    "missingImage": "请上传参考图",
+    "failed": "生成图片失败",
+    "invalidResponse": "未返回图片或任务编号"
   },
   "ImageDemo": {
     "title": "Nano Banana 3 图像生成器",
-    "loginPrompt": "登录以保存你的图像并访问更多功能",
+    "loginPrompt": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。 Nano Banana 3 · 2K — {imageCredits, number} 积分",
     "loginButton": "登录"
   },
   "Gallery": {
@@ -470,5 +511,30 @@
         ]
       }
     }
+  },
+  "KeyFeatures": {
+    "watermark": "无水印",
+    "clean": "所有生成的视频均无水印，可用于专业用途。",
+    "rights": "商业许可",
+    "license": "所有视频均附带商业使用权，可用于您的业务。",
+    "cloud": "云端快速渲染",
+    "render": "视频在云端渲染，不占用本地算力。"
+  },
+  "VideoGuide": {
+    "video": "每条视频所需积分",
+    "image": "每张图片所需积分",
+    "quality": "分辨率",
+    "try": "试拍视频",
+    "product": "商品展示",
+    "vertical": "竖屏广告",
+    "motion": "轻微运镜",
+    "copy": "复制",
+    "copied": "已复制",
+    "use": "填入生成器",
+    "manual": "请手动选择上方文字复制。",
+    "prompts": "浏览视频提示词",
+    "costs": "查看积分表",
+    "welcome": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。",
+    "notes": "16:9 / 9:16 · 最多使用 7 张参考图 · 无水印. 生成失败时自动全额退还积分。"
   }
 }

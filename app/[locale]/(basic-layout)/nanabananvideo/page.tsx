@@ -1,3 +1,4 @@
+import { DEFAULT_IMAGE_RESOLUTION, IMAGE_CREDITS } from "@/config/image";
 import NanoBananaVideoPage from "@/components/nanabananvideo";
 import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
 import { DEFAULT_VIDEO_MODEL_ID } from "@/config/models";
@@ -74,6 +75,7 @@ export default async function Page() {
         "@type": "Answer",
         text: t(`FAQ.items.${index}.answer`, {
           welcomeCredits: WELCOME_BONUS_CREDITS,
+          imageCredits: IMAGE_CREDITS[DEFAULT_IMAGE_RESOLUTION],
           videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
         }),
       },

@@ -26,15 +26,15 @@ export default async function NanoBananaVideoPage() {
 
       {messages.NanoBananaVideo?.Hero && <NanoBananaHero />}
 
+      <VideoGenerationDemo />
+
+      <ImageGenerationDemo />
+
       <KeyFeatures />
 
       {messages.NanoBananaVideo?.VideoWorkflows && <VideoWorkflows />}
 
       {messages.NanoBananaVideo?.Features && <NanoBananaFeatures />}
-
-      <VideoGenerationDemo />
-
-      <ImageGenerationDemo />
 
       {messages.NanoBananaVideo?.UseCases && <NanoBananaUseCases />}
 

@@ -3,9 +3,10 @@ import { trackFunnel } from "@/lib/analytics/funnel";
 
 import { Button } from "@/components/ui/button";
 import { DEFAULT_LOCALE, useRouter } from "@/i18n/routing";
-import { pricingPlans as pricingPlansSchema } from "@/lib/db/schema";
+import type { PricingPlanTranslation } from "@/types/pricing";
+import type { pricingPlans as pricingPlansSchema } from "@/lib/db/schema";
 import { Loader2, MousePointerClick } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,14 +15,18 @@ type PricingPlan = typeof pricingPlansSchema.$inferSelect;
 
 type Params = {
   plan: PricingPlan;
-  localizedPlan: any;
+  localizedPlan: PricingPlanTranslation;
 };
 
 export default function PricingCTA({ plan, localizedPlan }: Params) {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations("NanoBananaVideo.Pricing.card");
 
+  const buttonText = plan.buttonLink
+    ? localizedPlan.buttonText || plan.buttonText || t("cta")
+    : t("cta");
   const provider = plan.provider;
   const isCreem = provider === "creem";
   const isStripe = provider === "stripe";
@@ -141,12 +146,12 @@ export default function PricingCTA({ plan, localizedPlan }: Params) {
         {plan.buttonLink ? (
           <Link
             href={plan.buttonLink}
-            title={localizedPlan.buttonText || plan.buttonText}
+            title={buttonText}
             rel="noopener noreferrer nofollow"
             target="_blank"
             prefetch={false}
           >
-            {localizedPlan.buttonText || plan.buttonText}
+            {buttonText}
             {plan.isHighlighted && <MousePointerClick className="w-5 h-5" />}
           </Link>
         ) : (
@@ -154,7 +159,7 @@ export default function PricingCTA({ plan, localizedPlan }: Params) {
             {isLoading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-              localizedPlan.buttonText || plan.buttonText
+              buttonText
             )}
             {plan.isHighlighted && !isLoading && (
               <MousePointerClick className="w-5 h-5 ml-2" />
@@ -169,7 +174,7 @@ export default function PricingCTA({ plan, localizedPlan }: Params) {
             disabled={isLoading}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 underline underline-offset-2"
           >
-            I have a different coupon code
+            {t("coupon")}
           </button>
         </div>
       )}

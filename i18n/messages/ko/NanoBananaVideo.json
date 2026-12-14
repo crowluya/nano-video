@@ -12,6 +12,19 @@
       "noCreditCard": "신용카드 불필요",
       "exportMp4": "MP4 내보내기",
       "fastRendering": "빠른 렌더링"
+    },
+    "player": {
+      "play": "재생",
+      "pause": "일시 정지",
+      "select": "영상 {current} 재생",
+      "position": "전체 {total}개 중 {current}번째",
+      "loading": "로딩 중…",
+      "unsupported": "영상을 재생할 수 없습니다",
+      "titles": [
+        "AI 진행자의 제품 소개",
+        "라테 아트 클로즈업",
+        "UGC 스타일 영상"
+      ]
     }
   },
   "Features": {
@@ -87,7 +100,7 @@
         "details": [
           {
             "title": "참조에서 비디오로",
-            "description": "비디오 생성 프로세스를 안내하기 위해 2-3개의 참조 이미지를 사용하세요."
+            "description": "참조 이미지 최대 7장"
           },
           {
             "title": "부드러운 전환",
@@ -103,8 +116,8 @@
         ]
       },
       {
-        "title": "빠른 생성 (3-10분)",
-        "description": "모델과 복잡성에 따라 단 3-10분 만에 전문 비디오를 생성하세요.",
+        "title": "빠른 클라우드 렌더링",
+        "description": "기기에 부담을 주지 않고 클라우드에서 영상을 처리합니다.",
         "details": [
           {
             "title": "빠른 전달",
@@ -115,8 +128,8 @@
             "description": "라이브 상태 업데이트로 생성 진행 상황을 추적하세요."
           },
           {
-            "title": "일괄 처리 생성",
-            "description": "시간을 절약하기 위해 여러 비디오를 동시에 생성하세요."
+            "title": "크레딧 환급",
+            "description": "생성 실패 시 크레딧이 자동으로 전액 환급됩니다."
           }
         ],
         "images": [
@@ -221,7 +234,7 @@
       },
       {
         "question": "Nano Banana 비디오는 무료인가요?",
-        "answer": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Gemini Omni 1.1 Flash (360p · 4s) 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다."
+        "answer": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Gemini Omni 1.1 Flash (360p · 4s) 영상 한 편에는 {videoCredits, number} 크레딧이 필요합니다. 또는 {imageCredits, number} 크레딧으로 Nano Banana 3 이미지(2K) 한 장을 만들 수 있습니다."
       },
       {
         "question": "Nano Banana 비디오에서 워터마크를 제거하는 방법은?",
@@ -353,7 +366,27 @@
     "annual": "연간",
     "monthly": "월간",
     "onetime": "일회성",
-    "saveTip": "20% 절약"
+    "saveTip": "17% 절약",
+    "card": {
+      "month": "/월",
+      "year": "/년",
+      "annual": "연간 결제",
+      "save": "{percent}% 절약",
+      "popular": "인기",
+      "cta": "요금제 선택",
+      "coupon": "다른 쿠폰 사용",
+      "cancel": "언제든지 구독 취소 가능",
+      "description": "영상 및 이미지 생성용 크레딧",
+      "credits": "{credits, number} 크레딧",
+      "monthlyCredits": "{credits, number} 크레딧/월",
+      "videos": "영상 (720p · 8s) × {count, number}",
+      "drafts": "또는 초안 영상 (360p · 4s) × {count, number}",
+      "images": "또는 이미지 (Nano Banana 3 · {resolution}) × {count, number}",
+      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 기본 오디오 · 참조 이미지 최대 7장.",
+      "image": "Nano Banana 3 · 1K–8K · 텍스트를 이미지로 / 이미지를 이미지로",
+      "license": "워터마크 없음 · 상업용 라이선스",
+      "refund": "생성 실패 시 크레딧이 자동으로 전액 환급됩니다."
+    }
   },
   "ImageGeneration": {
     "title": "Nano Banana 3 이미지 생성기",
@@ -386,11 +419,19 @@
     "pleaseWait": "이미지가 생성되는 동안 기다려 주세요...",
     "generate": "크레딧",
     "download": "다운로드",
-    "previewPlaceholder": "생성된 이미지가 여기에 나타납니다"
+    "previewPlaceholder": "생성된 이미지가 여기에 나타납니다",
+    "upload": "클릭하여 업로드",
+    "tooLarge": "최대 파일 크기는 10MB입니다",
+    "fileType": "이미지 파일을 선택하세요",
+    "readError": "이미지를 읽을 수 없습니다",
+    "missingPrompt": "프롬프트를 입력하세요",
+    "missingImage": "참조 이미지를 업로드하세요",
+    "failed": "이미지 생성 실패",
+    "invalidResponse": "이미지 또는 작업 ID가 없습니다"
   },
   "ImageDemo": {
     "title": "Nano Banana 3 이미지 생성기",
-    "loginPrompt": "로그인하여 이미지를 저장하고 더 많은 기능에 액세스하세요",
+    "loginPrompt": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다. Nano Banana 3 · 2K — {imageCredits, number} 크레딧",
     "loginButton": "로그인"
   },
   "Gallery": {
@@ -470,5 +511,30 @@
         ]
       }
     }
+  },
+  "KeyFeatures": {
+    "watermark": "워터마크 없음",
+    "clean": "생성된 모든 비디오는 전문 용도로 사용할 수 있는 워터마크가 없습니다.",
+    "rights": "상업용 라이선스",
+    "license": "모든 비디오는 비즈니스를 위한 상업용 사용 권한이 포함되어 있습니다.",
+    "cloud": "빠른 클라우드 렌더링",
+    "render": "기기에 부담을 주지 않고 클라우드에서 영상을 처리합니다."
+  },
+  "VideoGuide": {
+    "video": "영상당 크레딧",
+    "image": "이미지당 크레딧",
+    "quality": "해상도",
+    "try": "생성기 사용해 보기",
+    "product": "제품 소개",
+    "vertical": "세로 광고",
+    "motion": "미세한 움직임",
+    "copy": "복사",
+    "copied": "복사됨",
+    "use": "생성기에서 사용",
+    "manual": "위 텍스트를 선택하여 복사하세요.",
+    "prompts": "영상 프롬프트 보기",
+    "costs": "크레딧 비용 보기",
+    "welcome": "Google로 가입하면 {welcomeCredits, number} 크레딧을 받습니다.",
+    "notes": "16:9 / 9:16 · 참조 이미지 최대 7장 · 워터마크 없음. 생성 실패 시 크레딧이 자동으로 전액 환급됩니다."
   }
 }

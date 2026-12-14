@@ -67,11 +67,11 @@ export default function VideoGenerationDemo() {
 
         {/* Video Generation Component */}
         <div className="rounded-2xl border-2 border-border overflow-hidden shadow-2xl">
-          <VideoGenerationPage initialMode="image-to-video" />
+          <VideoGenerationPage headingAs="h3" initialMode="image-to-video" />
         </div>
 
-        <div className="mt-10 rounded-2xl border-2 border-border overflow-hidden shadow-2xl bg-background">
-          <PromptGeneratorChat />
+        <div id="prompt-generator" className="scroll-mt-20 mt-10 rounded-2xl border-2 border-border overflow-hidden shadow-2xl bg-background">
+          <PromptGeneratorChat headingAs="h2" />
         </div>
       </div>
     </section>
