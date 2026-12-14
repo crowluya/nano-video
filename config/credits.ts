@@ -1,6 +1,6 @@
 import { GEMINI_OMNI_MODEL_ID } from "./models";
 
-export const WELCOME_BONUS_CREDITS = 100;
+export const WELCOME_BONUS_CREDITS = 25;
 export const OMNI_VIDEO_CREDITS = {
   "360p": { "4": 25, "6": 38, "8": 50, "10": 63 },
   "720p": { "4": 50, "6": 75, "8": 100, "10": 125 },

@@ -196,7 +196,8 @@ function ChatBotPromptBox({
 
           <div className="flex flex-col justify-end gap-1 shrink-0">
             {showInsufficientCredits && (
-              <span className="text-[10px] text-destructive max-w-[100px] text-right">
+              <span className="text-xs text-destructive sm:max-w-44 sm:text-right">
+                {insufficientCreditsText}{" "}
                 <Link
                   href="/#pricing"
                   onClick={() =>
@@ -1016,12 +1017,10 @@ export default function VideoGenerationPage({
               showInsufficientCredits={
                 !!benefits && !hasEnoughCredits() && !!selectedModel
               }
-              insufficientCreditsText={
-                t("insufficientCredits", {
-                  required: getCreditsCost(),
-                  available: benefits?.totalAvailableCredits || 0,
-                }) + "."
-              }
+              insufficientCreditsText={t("insufficientCredits", {
+                required: getCreditsCost(),
+                available: benefits?.totalAvailableCredits || 0,
+              })}
               creditsLinkText={t("getMoreCredits")}
               onGenerate={handleGenerate}
               canGenerate={canGenerate()}

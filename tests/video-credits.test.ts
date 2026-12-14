@@ -23,7 +23,8 @@ for (const [resolution, prices] of Object.entries({
 test("default and legacy costs", () => {
   assert.equal(id, GEMINI_OMNI_MODEL_ID);
   assert.equal(cost(id), 100);
-  assert.equal(WELCOME_BONUS_CREDITS, 100);
+  assert.equal(WELCOME_BONUS_CREDITS, 25);
+  assert.equal(WELCOME_BONUS_CREDITS, cost(id, "360p", "4"));
   assert.equal(cost("veo-3.1-fast"), 100);
   assert.equal(cost("sora-2-image-to-video"), 80);
   assert.equal(cost("sora-2-text-to-video", "Standard", "15"), 120);
