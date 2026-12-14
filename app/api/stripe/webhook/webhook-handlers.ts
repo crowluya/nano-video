@@ -7,6 +7,7 @@ import {
 } from '@/actions/stripe';
 import { db } from '@/lib/db';
 import {
+  subscriptions,
   orders as ordersSchema,
   pricingPlans as pricingPlansSchema,
   user as userSchema,
@@ -29,6 +30,7 @@ import {
 import { stripe } from '@/lib/stripe';
 import { eq, InferInsertModel } from 'drizzle-orm';
 import Stripe from 'stripe';
+import { stripeId, stripePeriod, paymentIntent } from '@/lib/payments/stripe-fields';
 import {
   detectSubscriptionChange,
   handleSubscriptionChange,
@@ -44,6 +46,13 @@ import {
  */
 export async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
 
+  if (session.mode === 'subscription') {
+    const sub = stripeId(session.subscription);
+    const customer = stripeId(session.customer);
+    if (!sub || !customer) throw new Error('Missing subscription checkout identifiers');
+    await syncSubscriptionData(sub, customer, session.metadata ?? undefined);
+    return;
+  }
   const userId = session.metadata?.userId;
   const planId = session.metadata?.planId;
   const priceId = session.metadata?.priceId;
@@ -118,81 +127,43 @@ export async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Se
  * @param invoice The Stripe Invoice object.
  */
 export async function handleInvoicePaid(invoice: Stripe.Invoice) {
-  // Support both new API (invoice.parent.subscription_details.subscription) and old API (invoice.subscription)
-  const subscriptionId = typeof invoice.parent?.subscription_details?.subscription === 'string'
-    ? invoice.parent.subscription_details.subscription
-    : typeof (invoice as any).subscription === 'string'
-      ? (invoice as any).subscription
-      : null;
-  const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
+  const subscriptionId = stripeId(invoice.parent?.subscription_details?.subscription)
+    ?? stripeId('subscription' in invoice && invoice.subscription);
+  const customerId = stripeId(invoice.customer);
   const invoiceId = invoice.id;
-  const billingReason = invoice.billing_reason ?? (invoice as any).billing_reason;
+  const billingReason = invoice.billing_reason;
   const isSubscriptionUpdateInvoice = billingReason === 'subscription_update';
+  if (invoice.status !== 'paid' || !billingReason?.startsWith('subscription')) return;
+  if (!stripe || !subscriptionId || !invoiceId || !customerId)
+    throw new Error('Missing Stripe configuration or paid subscription identifiers');
 
-  if (invoice.status !== 'paid' || !subscriptionId || !customerId || !invoiceId || !billingReason?.startsWith('subscription')) {
-    console.warn(`Invoice ${invoiceId ?? 'N/A'} is not a paid subscription invoice or missing essential IDs. Status: ${invoice.status}, Subscription: ${subscriptionId}, Customer: ${customerId}, Billing Reason: ${billingReason}. Skipping.`);
-    return;
-  }
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  if (stripeId(subscription.customer) !== customerId) throw new Error('Invoice customer mismatch');
+  const price = subscription.items.data[0]?.price;
+  const priceId = price?.id;
+  const productId = stripeId(price?.product);
+  const period = stripePeriod(subscription);
+  if (!priceId || !period.start) throw new Error('Missing subscription price or period');
 
-  if (!stripe) {
-    console.error('Stripe is not initialized. Please check your environment variables.');
-    return;
-  }
-
-  let userId: string | null = null;
-  let planId: string | null = null;
-  let priceId: string | null = null;
-  let productId: string | null = null;
-  let subscription: Stripe.Subscription | null = null;
-
-  try {
-    subscription = await stripe.subscriptions.retrieve(subscriptionId);
-    userId = subscription.metadata?.userId;
-
-    if (subscription.items.data.length > 0) {
-      priceId = subscription.items.data[0].price.id;
-      productId = typeof subscription.items.data[0].price.product === 'string'
-        ? subscription.items.data[0].price.product
-        : (subscription.items.data[0].price.product as Stripe.Product)?.id;
-
-      if (priceId) {
-        const planDataResults = await db
-          .select({ id: pricingPlansSchema.id })
-          .from(pricingPlansSchema)
-          .where(eq(pricingPlansSchema.stripePriceId, priceId))
-          .limit(1);
-        planId = planDataResults[0]?.id ?? null;
-      }
-    }
-
-    if (!planId) {
-      planId = subscription.metadata?.planId ?? null;
-    }
-
-    if (!userId && customerId) {
-      const customer = await stripe.customers.retrieve(customerId);
-      if (customer && !customer.deleted) {
-        userId = customer.metadata?.userId ?? null;
-      }
-    }
-  } catch (subError) {
-    console.error(`Error fetching subscription ${subscriptionId} or related data during invoice.paid handling:`, subError);
-    if (!userId) {
-      throw new Error(`Failed to retrieve subscription ${subscriptionId} and cannot determine userId for invoice ${invoiceId}.`);
-    }
-    console.warn(`Could not fully populate order details for invoice ${invoiceId} due to error: ${subError instanceof Error ? subError.message : subError}`);
-  }
-
+  const [plan] = await db.select({ id: pricingPlansSchema.id }).from(pricingPlansSchema)
+    .where(eq(pricingPlansSchema.stripePriceId, priceId)).limit(1);
+  const planId = plan?.id ?? subscription.metadata?.planId;
+  if (!planId) throw new Error('Unknown subscription price ' + priceId);
+  const [owner] = await db.select({ id: userSchema.id }).from(userSchema)
+    .where(eq(userSchema.stripeCustomerId, customerId)).limit(1);
+  if (owner && subscription.metadata?.userId && owner.id !== subscription.metadata.userId)
+    throw new Error('Conflicting Stripe customer ownership');
+  let userId = owner?.id || subscription.metadata?.userId;
   if (!userId) {
-    console.error(`FATAL: User ID could not be determined for invoice ${invoiceId}. Cannot create order.`);
-    throw new Error(`User ID determination failed for invoice ${invoiceId}.`);
+    const customer = await stripe.customers.retrieve(customerId);
+    if (!customer.deleted) userId = customer.metadata?.userId;
   }
-  if (!planId) {
-    console.warn(`Could not determine planId for subscription ${subscriptionId} from invoice ${invoiceId}. Order created, but credit grant may fail.`);
-  }
+  if (!userId) throw new Error('Unknown invoice owner ' + invoiceId);
 
-  const invoiceData = await stripe.invoices.retrieve(invoice.id as string, { expand: ['payments'] });
-  const paymentIntentId = invoiceData.payments?.data[0]?.payment.payment_intent as string | null;
+  // Make the replacement visible to concurrent deletion events before granting.
+  await syncSubscriptionData(subscriptionId, customerId, { userId, planId });
+  const paymentIntentId = paymentIntent(invoice) ?? (invoice.amount_paid > 0
+    ? paymentIntent(await stripe.invoices.retrieve(invoiceId, { expand: ['payments'] })) : null);
 
   const orderType = billingReason === 'subscription_create' ? ORDER_TYPES.SUBSCRIPTION_INITIAL : ORDER_TYPES.SUBSCRIPTION_RENEWAL;
   const orderData: InferInsertModel<typeof ordersSchema> = {
@@ -232,21 +203,13 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice) {
   if (insertedOrder && planId && userId && subscription && !isSubscriptionUpdateInvoice) {
     const orderId = insertedOrder.id;
     try {
-      const currentPeriodStart = subscription.items.data[0].current_period_start * 1000;
+      const currentPeriodStart = period.start.getTime();
       await upgradeSubscriptionCredits(userId, planId, orderId, currentPeriodStart);
     } catch (error) {
       console.error(`CRITICAL: Failed to upgrade subscription credits for user ${userId}, order ${orderId}:`, error);
       await sendCreditUpgradeFailedEmail({ userId, orderId, planId, error });
       throw error;
     }
-  } else if (!isSubscriptionUpdateInvoice && !planId) {
-    throw new Error(`Cannot grant subscription credits for invoice ${invoiceId}: missing plan.`);
-  }
-
-  try {
-    await syncSubscriptionData(subscriptionId, customerId);
-  } catch (syncError) {
-    console.error(`Error during post-invoice sync for sub ${subscriptionId}:`, syncError);
   }
 }
 
@@ -261,7 +224,7 @@ export async function handleSubscriptionUpdate(
   isDeleted: boolean = false,
   previousAttributes?: Record<string, unknown>
 ) {
-  const customerId = typeof subscription.customer === 'string' ? subscription.customer : null;
+  const customerId = stripeId(subscription.customer);
 
   if (!customerId) {
     console.error(`Customer ID missing on subscription object: ${subscription.id}. Cannot sync.`);
@@ -273,27 +236,10 @@ export async function handleSubscriptionUpdate(
 
     if (isDeleted) {
       // --- [custom] Revoke the user's benefits---
-      let userId = subscription.metadata?.userId as string;
-      if (!userId) {
-        try {
-          const userData = await db
-            .select({ id: userSchema.id })
-            .from(userSchema)
-            .where(eq(userSchema.stripeCustomerId, customerId))
-            .limit(1);
-          userId = userData[0]?.id;
-        } catch (err) {
-          console.error(`Error retrieving customer ${customerId} for subscription ${subscription.id}:`, err);
-        }
-      }
-      if (userId) {
-        await revokeRemainingSubscriptionCreditsOnEnd(
-          'stripe',
-          subscription.id,
-          userId,
-          subscription.metadata
-        );
-      }
+      const [record] = await db.select({ userId: subscriptions.userId }).from(subscriptions)
+        .where(eq(subscriptions.subscriptionId, subscription.id));
+      if (!record) throw new Error('Missing synced subscription');
+      await revokeRemainingSubscriptionCreditsOnEnd('stripe', subscription.id, record.userId, subscription.metadata);
       return;
     }
 
@@ -319,13 +265,9 @@ export async function handleSubscriptionUpdate(
  * @param invoice The Stripe Invoice object.
  */
 export async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
-  // Support both new API (invoice.parent.subscription_details.subscription) and old API (invoice.subscription)
-  const subscriptionId = typeof invoice.parent?.subscription_details?.subscription === 'string'
-    ? invoice.parent.subscription_details.subscription
-    : typeof (invoice as any).subscription === 'string'
-      ? (invoice as any).subscription
-      : null;
-  const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
+  const subscriptionId = stripeId(invoice.parent?.subscription_details?.subscription)
+    ?? stripeId('subscription' in invoice && invoice.subscription);
+  const customerId = stripeId(invoice.customer);
   const invoiceId = invoice.id;
 
   if (!subscriptionId || !customerId || !invoiceId) {

@@ -1,3 +1,4 @@
+import { readBalanceObject } from '@/lib/payments/yearly-allocation';
 import { db } from '@/lib/db';
 import {
   creditLogs as creditLogsSchema,
@@ -555,13 +556,6 @@ function formatYearMonth(date: Date): string {
   return `${date.getFullYear()}-${month}`;
 }
 
-function cloneBalanceJsonb(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object') {
-    return {};
-  }
-
-  return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
-}
 
 function getMonthlyAllocationDetails(
   balanceJsonb: Record<string, unknown>
@@ -618,7 +612,7 @@ async function mutateUsageForPlanChange(
       throw new Error(`Failed to initialize usage row for user ${userId}.`);
     }
 
-    const balanceJsonb = cloneBalanceJsonb(usage.balanceJsonb);
+    const balanceJsonb = readBalanceObject(usage.balanceJsonb);
     const nextState = builder(
       {
         subscriptionCreditsBalance: usage.subscriptionCreditsBalance,

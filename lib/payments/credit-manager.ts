@@ -21,6 +21,7 @@
 import { db } from '@/lib/db';
 import {
   creditLogs as creditLogsSchema,
+  subscriptions,
   PaymentProvider,
   pricingPlans as pricingPlansSchema,
   usage as usageSchema,
@@ -29,7 +30,8 @@ import { isMonthlyInterval, isYearlyInterval } from '@/lib/payments/provider-uti
 import type {
   Order,
 } from '@/lib/payments/types';
-import { eq, sql } from 'drizzle-orm';
+import { readBalanceObject } from './yearly-allocation';
+import { and, inArray, ne, eq, sql } from 'drizzle-orm';
 import { canGrantOrderCredits } from './credit-grant-guard';
 
 // ============================================================================
@@ -300,20 +302,17 @@ export async function upgradeSubscriptionCredits(userId: string, planId: string,
               }
             };
 
-            const updatedUsage = await tx
-              .insert(usageSchema)
-              .values({
-                userId: userId,
+            await tx.insert(usageSchema).values({ userId }).onConflictDoNothing({ target: usageSchema.userId });
+            const [current] = await tx.select().from(usageSchema).where(eq(usageSchema.userId, userId)).for('update');
+            const balance = readBalanceObject(current.balanceJsonb);
+            delete balance.monthlyAllocationDetails;
+            delete balance.yearlyAllocationDetails;
+            const updatedUsage = await tx.update(usageSchema)
+              .set({
                 subscriptionCreditsBalance: creditsToGrant,
-                balanceJsonb: monthlyDetails,
+                balanceJsonb: { ...balance, ...monthlyDetails },
               })
-              .onConflictDoUpdate({
-                target: usageSchema.userId,
-                set: {
-                  subscriptionCreditsBalance: creditsToGrant,
-                  balanceJsonb: sql`coalesce(${usageSchema.balanceJsonb}, '{}'::jsonb) - 'monthlyAllocationDetails' || ${JSON.stringify(monthlyDetails)}::jsonb`,
-                },
-              })
+              .where(eq(usageSchema.userId, userId))
               .returning({
                 oneTimeBalanceAfter: usageSchema.oneTimeCreditsBalance,
                 subscriptionBalanceAfter: usageSchema.subscriptionCreditsBalance,
@@ -374,20 +373,17 @@ export async function upgradeSubscriptionCredits(userId: string, planId: string,
               }
             };
 
-            const updatedUsage = await tx
-              .insert(usageSchema)
-              .values({
-                userId: userId,
+            await tx.insert(usageSchema).values({ userId }).onConflictDoNothing({ target: usageSchema.userId });
+            const [current] = await tx.select().from(usageSchema).where(eq(usageSchema.userId, userId)).for('update');
+            const balance = readBalanceObject(current.balanceJsonb);
+            delete balance.monthlyAllocationDetails;
+            delete balance.yearlyAllocationDetails;
+            const updatedUsage = await tx.update(usageSchema)
+              .set({
                 subscriptionCreditsBalance: benefits.monthlyCredits,
-                balanceJsonb: yearlyDetails,
+                balanceJsonb: { ...balance, ...yearlyDetails },
               })
-              .onConflictDoUpdate({
-                target: usageSchema.userId,
-                set: {
-                  subscriptionCreditsBalance: benefits.monthlyCredits,
-                  balanceJsonb: sql`coalesce(${usageSchema.balanceJsonb}, '{}'::jsonb) - 'yearlyAllocationDetails' || ${JSON.stringify(yearlyDetails)}::jsonb`,
-                }
-              })
+              .where(eq(usageSchema.userId, userId))
               .returning({
                 oneTimeBalanceAfter: usageSchema.oneTimeCreditsBalance,
                 subscriptionBalanceAfter: usageSchema.subscriptionCreditsBalance,
@@ -424,6 +420,7 @@ export async function upgradeSubscriptionCredits(userId: string, planId: string,
       }
       return
     }
+    throw new Error("Missing or invalid subscription credit benefits");
   } catch (creditError) {
     console.error(`Error processing credits for user ${userId} (order ${orderId}):`, creditError);
     throw creditError;
@@ -487,31 +484,15 @@ export async function revokeSubscriptionCredits(originalOrder: Order) {
  * @param userId - The user's ID
  * @param metadata - Additional metadata
  */
-export async function revokeRemainingSubscriptionCreditsOnEnd(provider: PaymentProvider, subscriptionId: string, userId: string, metadata: any) {
-  try {
-    const usageRows = await db
-      .select({ subscriptionCreditsBalance: usageSchema.subscriptionCreditsBalance })
-      .from(usageSchema)
-      .where(eq(usageSchema.userId, userId))
-      .limit(1);
-    const amountToRevoke = usageRows[0]?.subscriptionCreditsBalance ?? 0;
-
-    if (amountToRevoke > 0) {
-      await applySubscriptionCreditsRevocation({
-        userId,
-        amountToRevoke,
-        clearMonthly: true,
-        clearYearly: true,
-        logType: 'subscription_ended_revoke',
-        notes: `${provider} subscription ${subscriptionId} ended; remaining credits revoked.`,
-        relatedOrderId: null,
-      });
-    }
-
-    console.log(`Revoked remaining subscription credits on end for subscription ${subscriptionId}, user ${userId}`);
-  } catch (error) {
-    console.error(`Error revoking remaining credits for subscription ${subscriptionId}:`, error);
-  }
+export async function revokeRemainingSubscriptionCreditsOnEnd(provider: PaymentProvider, subscriptionId: string, userId: string, metadata: unknown) {
+  await applySubscriptionCreditsRevocation({
+    userId,
+    endedSubscriptionId: subscriptionId,
+    clearMonthly: true,
+    clearYearly: true,
+    logType: 'subscription_ended_revoke',
+    notes: provider + ' subscription ' + subscriptionId + ' ended; remaining credits revoked.',
+  });
 }
 
 // ============================================================================
@@ -581,7 +562,8 @@ async function getSubscriptionRevokeContext(planId: string, userId: string) {
  */
 async function applySubscriptionCreditsRevocation(params: {
   userId: string;
-  amountToRevoke: number;
+  amountToRevoke?: number;
+  endedSubscriptionId?: string;
   clearMonthly?: boolean;
   clearYearly?: boolean;
   logType: string;
@@ -590,7 +572,7 @@ async function applySubscriptionCreditsRevocation(params: {
 }) {
   const { userId, amountToRevoke, clearMonthly, clearYearly, logType, notes, relatedOrderId } = params;
 
-  if (!amountToRevoke || amountToRevoke <= 0) {
+  if (!params.endedSubscriptionId && (!amountToRevoke || amountToRevoke <= 0)) {
     return;
   }
 
@@ -599,10 +581,23 @@ async function applySubscriptionCreditsRevocation(params: {
     const usage = usageResults[0];
     if (!usage) { return; }
 
-    const newSubBalance = Math.max(0, usage.subscriptionCreditsBalance - amountToRevoke);
+    // Serialize with grants, then read subscription state under the usage lock.
+    if (params.endedSubscriptionId) {
+      const [other] = await tx.select({id: subscriptions.id}).from(subscriptions).where(and(
+        eq(subscriptions.userId, userId),
+        ne(subscriptions.subscriptionId, params.endedSubscriptionId),
+        inArray(subscriptions.status, ['active', 'trialing', 'scheduled_cancel'])
+      )).limit(1);
+      if (other) {
+        console.info('Preserving credits for another subscription', params.endedSubscriptionId);
+        return;
+      }
+    }
+    const newSubBalance = params.endedSubscriptionId ? 0 :
+      Math.max(0, usage.subscriptionCreditsBalance - (amountToRevoke ?? 0));
     const amountRevoked = usage.subscriptionCreditsBalance - newSubBalance;
 
-    let newBalanceJsonb = usage.balanceJsonb as any;
+    const newBalanceJsonb = readBalanceObject(usage.balanceJsonb);
     if (clearYearly) {
       delete newBalanceJsonb?.yearlyAllocationDetails;
     }
@@ -610,7 +605,7 @@ async function applySubscriptionCreditsRevocation(params: {
       delete newBalanceJsonb?.monthlyAllocationDetails;
     }
 
-    if (amountRevoked > 0) {
+    if (amountRevoked > 0 || params.endedSubscriptionId) {
       await tx.update(usageSchema)
         .set({
           subscriptionCreditsBalance: newSubBalance,
@@ -618,6 +613,7 @@ async function applySubscriptionCreditsRevocation(params: {
         })
         .where(eq(usageSchema.userId, userId));
 
+      if (!amountRevoked) return;
       await tx.insert(creditLogsSchema).values({
         userId,
         amount: -amountRevoked,

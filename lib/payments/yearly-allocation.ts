@@ -13,7 +13,10 @@ export interface YearlyGrant {
 
 export function readBalanceObject(value: unknown): Record<string, unknown> {
   // Older maintenance scripts stored a JSON string inside the JSONB column.
-  const parsed: unknown = typeof value === "string" ? JSON.parse(value) : value;
+  let parsed = value;
+  for (let depth = 0; depth < 2 && typeof parsed === "string"; depth++) {
+    parsed = JSON.parse(parsed);
+  }
   if (parsed === null || parsed === undefined) return {};
   if (typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error("Invalid credit allocation metadata");

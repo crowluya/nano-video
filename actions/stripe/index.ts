@@ -21,6 +21,7 @@ import { eq, InferInsertModel } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import Stripe from 'stripe';
+import { stripePeriod } from '@/lib/payments/stripe-fields';
 
 export async function getOrCreateStripeCustomer(
   userId: string
@@ -321,6 +322,7 @@ export async function syncSubscriptionData(
 
     const priceId = subscription.items.data[0]?.price.id;
 
+    const period = stripePeriod(subscription);
     type SubscriptionInsert = InferInsertModel<typeof subscriptionsSchema>;
     const subscriptionData: SubscriptionInsert = {
       userId: userId,
@@ -330,8 +332,8 @@ export async function syncSubscriptionData(
       customerId: typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id,
       priceId: priceId,
       status: subscription.status,
-      currentPeriodStart: subscription.items.data[0].current_period_start ? new Date(subscription.items.data[0].current_period_start * 1000) : null,
-      currentPeriodEnd: subscription.items.data[0].current_period_end ? new Date(subscription.items.data[0].current_period_end * 1000) : null,
+      currentPeriodStart: period.start,
+      currentPeriodEnd: period.end,
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
       canceledAt: subscription.canceled_at ? new Date(subscription.canceled_at * 1000) : null,
       endedAt: subscription.ended_at ? new Date(subscription.ended_at * 1000) : null,
