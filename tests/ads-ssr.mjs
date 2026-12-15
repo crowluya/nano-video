@@ -47,7 +47,8 @@ for (const lang of [
   assert.match(source, /<form\b/);
   assert.match(source, /<div[^>]*data-ad-guide/);
   assert.doesNotMatch(source, /<details[^>]*data-ad-guide/);
-  assert.equal(source.match(/<section\b/g)?.length, 7);
+  const guide = source.slice(source.indexOf("data-ad-guide")).split("</main>")[0];
+  assert.equal(guide.match(/<section\b/g)?.length, 7);
   assert.doesNotMatch(source, /Examples and production guide|示例与制作指南/);
   assert.equal(source.match(/<table\b/g)?.length, 2);
   const title = source.match(/<title>(.*?)<\/title>/)?.[1];
