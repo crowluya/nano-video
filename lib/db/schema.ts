@@ -455,3 +455,99 @@ export const taskCreditMappings = pgTable(
     }
   }
 )
+
+import { check, uniqueIndex } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import type { Brief, Shot, timeline } from '@/lib/ad-studio/model';
+import type { z } from 'zod';
+
+const adFields = () => ({
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
+});
+export const adProjects = pgTable(
+  'ad_projects',
+  {
+    ...adFields(),
+    title: text('title').notNull(),
+    status: text('status').default('draft').notNull(),
+    targetDurationSeconds: integer('target_duration_seconds').notNull(),
+    endCardSeconds: integer('end_card_seconds').default(4).notNull(),
+    aspectRatio: text('aspect_ratio').$type<Brief['aspectRatio']>().notNull(),
+    resolution: text('resolution').$type<Brief['resolution']>().notNull(),
+    language: text('language').notNull(),
+    product: jsonb('product_profile_json')
+      .$type<Brief['product'] & { appearance?: string }>()
+      .notNull(),
+    shots: jsonb('storyboard_json').$type<Shot[]>().notNull().default([]),
+    timeline: jsonb('timeline_config_json')
+      .$type<z.infer<typeof timeline>>()
+      .notNull(),
+    exportCount: integer('export_count').default(0).notNull(),
+    latestExportUrl: text('latest_export_url'),
+    parentProjectId: uuid('parent_project_id'),
+    revision: integer('revision').notNull().default(0),
+    plannedAt: timestamp('planned_at', { withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('ad_owner').on(t.userId, t.updatedAt),
+    check(
+      'ad_duration',
+      sql`${t.targetDurationSeconds} between 15 and 120 and ${t.endCardSeconds} between 0 and 4`,
+    ),
+  ],
+);
+export type AdProject = typeof adProjects.$inferSelect;
+export const adJobs = pgTable(
+  'ad_jobs',
+  {
+    ...adFields(),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => adProjects.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<'shot_video' | 'export_compose'>().notNull(),
+    targetKey: text('target_key').notNull(),
+    provider: text('provider').notNull(),
+    providerModel: text('provider_model').notNull(),
+    providerTaskId: text('provider_task_id').unique(),
+    status: text('status').notNull().default('queued'),
+    idempotencyKey: text('idempotency_key').unique().notNull(),
+    creditsCharged: integer('credits_charged').notNull().default(0),
+    creditLogId: uuid('credit_log_id').references(() => creditLogs.id),
+    refunded: boolean('refunded').notNull().default(false),
+    input: jsonb('input_json')
+      .$type<{
+        sub: number;
+        oneTime: number;
+        revision: number;
+        fingerprint?: string;
+        selection?: string | null;
+      }>()
+      .notNull(),
+    result: jsonb('result_json').$type<{ url: string }>(),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    lastError: text('last_error'),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    leaseUntil: timestamp('lease_until', { withTimezone: true }),
+  },
+  (t) => [
+    index('ad_jobs_user').on(t.userId, t.createdAt),
+    index('ad_target').on(t.projectId, t.kind, t.targetKey),
+    index('ad_pending').on(t.status, t.updatedAt),
+    uniqueIndex('ad_active')
+      .on(t.projectId, t.kind, t.targetKey)
+      .where(sql`${t.completedAt} is null`),
+  ],
+);
+export type AdJob = typeof adJobs.$inferSelect;
