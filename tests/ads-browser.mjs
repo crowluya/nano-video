@@ -1,0 +1,195 @@
+// Local production-build browser checks with a disposable Better Auth fixture.
+import { createRequire } from "node:module";
+import http from "node:http";
+import crypto from "node:crypto";
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { mkdir } from "node:fs/promises";
+import postgres from "postgres";
+import next from "next";
+const requireModule = createRequire(import.meta.url);
+const { chromium } = requireModule(
+  process.env.AD_PLAYWRIGHT_MODULE || "playwright",
+);
+const exec = promisify(execFile);
+const base = process.env.NEXT_PUBLIC_SITE_URL;
+const origin = new URL(base);
+assert.ok(
+  ["localhost", "127.0.0.1"].includes(origin.hostname) &&
+    origin.protocol === "http:" &&
+    origin.port,
+);
+const url = base + "/ai-commercial-generator";
+const database = process.env.VIDEO_TEST_DATABASE_URL;
+const scratch = new URL(database);
+assert.ok(
+  ["localhost", "127.0.0.1"].includes(scratch.hostname) &&
+    /^\/(omni_|test_)/.test(scratch.pathname) &&
+    !scratch.search,
+);
+process.env.DATABASE_URL = database;
+process.env.BETTER_AUTH_SECRET = crypto.randomBytes(32).toString("hex");
+const app = next({
+  dev: false,
+  hostname: origin.hostname,
+  port: Number(origin.port),
+});
+const db = postgres(database);
+const screenshots = ".next/ads-test";
+await mkdir(screenshots, { recursive: true });
+const uid = crypto.randomUUID(),
+  id = crypto.randomUUID(),
+  token = crypto.randomUUID();
+let server, browser;
+async function main() {
+  await app.prepare();
+  server = http.createServer(app.getRequestHandler());
+  await new Promise((resolve) =>
+    server.listen(Number(origin.port), "127.0.0.1", resolve),
+  );
+  const { stdout } = await exec(process.execPath, ["tests/ads-ssr.mjs"]);
+  console.log(stdout);
+  const health = await fetch(base + "/api/cron/reconcile-ads");
+  assert.deepEqual(await health.json(), { ok: true, status: "healthy" });
+  assert.equal(
+    (await fetch(base + "/api/cron/reconcile-ads", { method: "POST" })).status,
+    401,
+  );
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 960 },
+    locale: "en-US",
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => {
+    console.error(e.name, e.message.slice(0, 90));
+    process.exitCode = 1;
+  });
+  for (const [width, height] of [
+    [1440, 960],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#duration");
+    await page.waitForFunction(
+      () =>
+        Object.keys(document.querySelector("#duration")).some((s) =>
+          s.startsWith("__reactProps"),
+        ),
+      {},
+      { timeout: 90000 },
+    );
+
+    console.log("ready", width, await page.locator("#duration").inputValue());
+    await page.locator("#duration").fill("37");
+    await page.waitForFunction(
+      () => document.querySelector("input[type=range]").value === "37",
+    );
+    await page.locator("#duration").blur();
+    await page.waitForTimeout(1600);
+    const view = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      bottom: Array.from(document.querySelectorAll("main form button"))
+        .at(-1)
+        .getBoundingClientRect().bottom,
+      open: document.querySelector("main details").open,
+    }));
+    console.log("TC-19", width, view);
+    await page.screenshot({
+      path: screenshots + "/commercial-" + width + ".png",
+    });
+    assert.ok(view.width <= width && view.bottom <= height && view.open);
+    const bar = await page.locator("input[type=range]").boundingBox();
+    await page.mouse.move(bar.x + bar.width * 0.21, bar.y + bar.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + bar.width * 0.81, bar.y + bar.height * 0.5, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    assert.ok(Number(await page.locator("#duration").inputValue()) > 90);
+    await page.locator("input[type=range]").press("End");
+    assert.equal(await page.locator("#duration").inputValue(), "120");
+    await page.locator("input[type=range]").press("Home");
+    assert.equal(await page.locator("#duration").inputValue(), "15");
+  }
+  await db`insert into "user"(id,name,email) values (${uid},'Studio QA',${uid + "@example.test"})`;
+  await db`insert into session (user_id,token,expires_at) values (${uid},${token},now()+interval '30 minutes')`;
+  const shots = [
+    "Slow push towards the headphones in soft light.",
+    "Arc around the ear cups to reveal the padded headband.",
+  ].map((prompt, i) => ({
+    prompt,
+    shotId: crypto.randomUUID(),
+    durationSeconds: 8,
+    subtitleText: i ? "Listen your way" : "Hear the details",
+    fingerprint: JSON.stringify([8, prompt]),
+    versions: [],
+    beats: ["0–8s"],
+    stale: false,
+  }));
+  const product = {
+    brand: "Studio",
+    images: [base + "/ads/3d-1.jpg"],
+    features: "Black over-ear headphones",
+    cta: "Explore",
+    price: "",
+  };
+  await db`insert into ad_projects(id,user_id,title,aspect_ratio,target_duration_seconds,end_card_seconds,resolution,language,product_profile_json,storyboard_json,timeline_config_json) values (${id},${uid},'Studio headphones','9:16',18,2,'360p','English',${db.json(product)},${db.json(shots)},${db.json({ music: "dawn", safe: true, captions: true })})`;
+  const value = encodeURIComponent(
+    token +
+      "." +
+      crypto
+        .createHmac("sha256", process.env.BETTER_AUTH_SECRET)
+        .update(token)
+        .digest("base64"),
+  );
+  await ctx.addCookies([
+    { name: "better-auth.session_token", value, url: base },
+  ]);
+  await page.setViewportSize({ width: 1440, height: 1020 });
+  await page.goto(url + "?project=" + id, { waitUntil: "domcontentloaded" });
+  await page.getByText("Shot 1", { exact: true }).waitFor({ timeout: 13000 });
+  assert.equal(
+    await page
+      .locator("main details")
+      .first()
+      .evaluate((el) => el.open),
+    false,
+  );
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: screenshots + "/commercial-editor.png" });
+  await page.getByText("Add shot", { exact: false }).click();
+  await page.getByText("Shot 3", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Remove" }).last().click();
+  await page.getByRole("button", { name: "Move up" }).last().click();
+  const saved = page.waitForResponse(
+    (res) =>
+      res.request().method() === "PATCH" &&
+      res.url().endsWith("/projects/" + id),
+  );
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  assert.equal((await saved).status(), 200);
+  await page.reload();
+  await page.getByText("Shot 1", { exact: true }).waitFor();
+  assert.equal(
+    await page.locator("textarea").first().inputValue(),
+    shots[1].prompt,
+  );
+  assert.equal(new URL(page.url()).pathname, "/ai-commercial-generator");
+  console.log("TC-20 signed-in editor saved and reloaded, same URL");
+}
+main()
+  .catch((e) => {
+    console.error(e.name, e.message.slice(0, 450));
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await browser?.close();
+    await db`delete from "user" where id=${uid}`;
+    await db.end();
+    server?.close();
+    await app.close();
+    process.exit(process.exitCode || 0);
+  });
