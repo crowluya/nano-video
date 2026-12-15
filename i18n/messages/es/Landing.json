@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NUEVO",
-      "text": "Gemini Omni 1.1 Flash para imagen a video y control con primer y ultimo fotograma",
+      "text": "Gemini Omni 1.2 Flash para imagen a video y control con primer y ultimo fotograma",
       "href": "/"
     },
     "title": "Convierte una imagen en video o guia el final con el primer y el ultimo fotograma",
-    "description": "Genera videos con Gemini Omni 1.1 Flash a partir de una sola imagen de referencia o fija inicio y final del plano para lograr mas continuidad en anuncios, reveals y contenido social.",
-    "getStarted": "Probar Gemini Omni 1.1 Flash",
+    "description": "Genera videos con Gemini Omni 1.2 Flash a partir de una sola imagen de referencia o fija inicio y final del plano para lograr mas continuidad en anuncios, reveals y contenido social.",
+    "getStarted": "Probar Gemini Omni 1.2 Flash",
     "getStartedLink": "/",
     "viewDocs": "Ver Documentación",
     "viewDocsLink": "/"
@@ -335,7 +335,7 @@
       "text": "Imagen a video y control con primer y último fotograma"
     },
     "title": "Crea movimiento desde una sola imagen o guía el plano con el primer y el último fotograma",
-    "description": "Con Gemini Omni 1.1 Flash puedes animar una imagen fija o bloquear el inicio y el final del plano cuando necesitas más continuidad para anuncios, reveals y videos sociales.",
+    "description": "Con Gemini Omni 1.2 Flash puedes animar una imagen fija o bloquear el inicio y el final del plano cuando necesitas más continuidad para anuncios, reveals y videos sociales.",
     "singleImage": {
       "eyebrow": "Imagen a video",
       "title": "Empieza con un solo fotograma y conviértelo en un plano en movimiento pulido",

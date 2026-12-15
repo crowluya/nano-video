@@ -1,4 +1,4 @@
-import { WELCOME_BONUS_CREDITS } from "@/config/credits";
+import { MIN_VIDEO_CREDITS, MAX_VIDEO_CREDITS, WELCOME_BONUS_CREDITS } from "@/config/credits";
 import { LOCALES, Locale } from "@/i18n/routing";
 import {
   GuidePageConfig,
@@ -1430,7 +1430,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         bullets: [
           "Use text-to-video when you only have an idea and need the scene, action, and camera built from scratch.",
           "Use image-to-video when the product, character, or composition is already approved and you only need motion.",
-          "Gemini Omni 1.1 Flash · 360p / 4s · 25 credits",
+          "Gemini Omni 1.2 Flash · 360p / 4s · 25 credits",
         ],
       },
       {
@@ -1438,7 +1438,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         description:
           "Choose the framing and clip length before you start.",
         bullets: [
-          "Gemini Omni 1.1 Flash supports 4–10 seconds, 360p–4K, native audio and up to seven reference images.",
+          "Gemini Omni 1.2 Flash supports 3–15 seconds (3–10 with both frames), 360p–4K, native audio and up to six reference images.",
           "The workflow supports both text-to-video and image-to-video, with 16:9 and 9:16 framing in the public tool.",
           "Generation is not instant: the product warns users to expect roughly 2 to 10 minutes depending on the model.",
         ],
@@ -1603,7 +1603,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         description:
           "The best pricing page explains the real output boundaries, not just subscription language.",
         bullets: [
-          "Gemini Omni 1.1 Flash · 360p / 4s · 25 credits",
+          "Gemini Omni 1.2 Flash · 360p / 4s · 25 credits",
         ],
       },
       {
@@ -1611,7 +1611,7 @@ const landingPageContent: Record<LandingPageKey, LandingPageContentSection> = {
         description:
           "These numbers help users decide whether they are still exploring or ready for higher-quality runs.",
         bullets: [
-          "Gemini Omni 1.1 Flash · 360p / 4s · 25 credits",
+          "Gemini Omni 1.2 Flash · 360p / 4s · 25 credits",
         ],
       },
       {
@@ -1645,7 +1645,7 @@ const localizedLandingPageContent: Record<
           bullets: [
             "如果你只有想法，没有现成画面，就先走文生视频，让模型把场景、动作和镜头先搭起来。",
             "如果商品图、角色图或关键构图已经确定，就先走图生视频，把控制重点放在运动和镜头上。",
-            "Gemini Omni 1.1 Flash · 360p / 4s · 25 积分",
+            "Gemini Omni 1.2 Flash · 360p / 4s · 25 积分",
           ],
         },
         {
@@ -1653,7 +1653,7 @@ const localizedLandingPageContent: Record<
           description:
             "先选画幅和时长，再决定是否需要高清输出。",
           bullets: [
-            "Gemini Omni 1.1 Flash 支持 4–10 秒、360p–4K、原生音频和最多 7 张参考图。",
+            "Gemini Omni 1.2 Flash 支持 3–15 秒（首尾帧模式 3–10 秒）、360p–4K、原生音频和最多 6 张参考图。",
             "实际流程同时支持文生视频和图生视频，公开工具里也给出了 16:9 和 9:16 两种主流画幅。",
             "生成不是秒出，产品内明确提示不同模型大约需要 2 到 10 分钟，所以内容里应该提前管理预期。",
           ],
@@ -1818,7 +1818,7 @@ const localizedLandingPageContent: Record<
           description:
             "好的定价/限制页应该先讲清真实可选项，再谈套餐和转化。",
           bullets: [
-            "Gemini Omni 1.1 Flash · 360p / 4s · 25 积分",
+            "Gemini Omni 1.2 Flash · 360p / 4s · 25 积分",
           ],
         },
         {
@@ -1826,7 +1826,7 @@ const localizedLandingPageContent: Record<
           description:
             "这些数字能帮用户判断自己现在是在探索阶段，还是已经值得切到更高质量。",
           bullets: [
-            "Gemini Omni 1.1 Flash · 360p / 4s · 25 积分",
+            "Gemini Omni 1.2 Flash · 360p / 4s · 25 积分",
           ],
         },
         {
@@ -1855,8 +1855,8 @@ const landingPageComparisons: Partial<
       "Most broad traffic is really trying to answer one decision question: which option gets me to a usable result with the least wasted time or credits?",
     comparisonCards: [
       {
-        title: "Gemini Omni 1.1 Flash",
-        summary: "The default model supports native audio, first and last frames, and up to seven reference images.",
+        title: "Gemini Omni 1.2 Flash",
+        summary: "The default model supports native audio, first and last frames, and up to six reference images.",
         bullets: [
           "360p · 4s · 25 credits",
           "720p · 8s · 100 credits",
@@ -1871,8 +1871,8 @@ const landingPageComparisons: Partial<
       "Users searching pro, 2, limit, or length are usually trying to compare real tradeoffs, not just read a pricing box.",
     comparisonCards: [
       {
-        title: "Gemini Omni 1.1 Flash",
-        summary: "The default model supports native audio, first and last frames, and up to seven reference images.",
+        title: "Gemini Omni 1.2 Flash",
+        summary: "The default model supports native audio, first and last frames, and up to six reference images.",
         bullets: [
           "360p · 4s · 25 credits",
           "720p · 8s · 100 credits",
@@ -1894,8 +1894,8 @@ const localizedLandingPageComparisons: Record<
         "很多总词流量表面上在搜 generator，实际上是在问一个决策问题：哪种选项能让我用最少的时间和 credits 得到第一条可用结果。",
       comparisonCards: [
         {
-          title: "Gemini Omni 1.1 Flash",
-          summary: "默认模型，支持原生音频、首尾帧和最多 7 张参考图。",
+          title: "Gemini Omni 1.2 Flash",
+          summary: "默认模型，支持原生音频、首尾帧和最多 6 张参考图。",
           bullets: [
             "360p · 4s · 25 积分",
             "720p · 8s · 100 积分",
@@ -1910,8 +1910,8 @@ const localizedLandingPageComparisons: Record<
         "搜 pro、2、limit、length 这类词的用户，本质是在比较真实取舍，而不是单纯看一个价格表。",
       comparisonCards: [
         {
-          title: "Gemini Omni 1.1 Flash",
-          summary: "默认模型，支持原生音频、首尾帧和最多 7 张参考图。",
+          title: "Gemini Omni 1.2 Flash",
+          summary: "默认模型，支持原生音频、首尾帧和最多 6 张参考图。",
           bullets: [
             "360p · 4s · 25 积分",
             "720p · 8s · 100 积分",
@@ -2273,7 +2273,7 @@ const guidePageContent: Record<GuidePageKey, GuidePageContentSection> = {
         description:
           "Users checking settings and limits are often only one step away from purchase or generation.",
         bullets: [
-          "Gemini Omni 1.1 Flash · 360p / 4s · 25 credits",
+          "Gemini Omni 1.2 Flash · 360p / 4s · 25 credits",
         ],
       },
       {
@@ -2389,7 +2389,7 @@ const localizedGuidePageContent: Record<
           description:
             "搜 settings 和 limits 的用户，通常离购买或正式生成只差一步。",
           bullets: [
-            "Gemini Omni 1.1 Flash · 360p / 4s · 25 积分",
+            "Gemini Omni 1.2 Flash · 360p / 4s · 25 积分",
           ],
         },
         {
@@ -2455,9 +2455,9 @@ export function getLocalizedSeoLandingPage(
   if (key === "videoPricingLimits") {
     const title = zh ? "Nano Banana 视频价格与生成限制" : "Nano Banana Video Pricing & Limits";
     const description = zh
-      ? `Gemini Omni 1.1 Flash 每条 25–350 积分。注册赠送 ${WELCOME_BONUS_CREDITS} 积分，可试拍一条 360p、4 秒草稿。`
-      : `Gemini Omni 1.1 Flash costs 25–350 credits per video. Sign up for ${WELCOME_BONUS_CREDITS} credits to try one 4-second draft at 360p.`;
-    return {...base, title, description, metaTitle: title + (zh ? " | 25 积分起" : " | From 25 Credits"), metaDescription: description};
+      ? `Gemini Omni 1.2 Flash 每条 ${MIN_VIDEO_CREDITS}–${MAX_VIDEO_CREDITS} 积分。注册赠送 ${WELCOME_BONUS_CREDITS} 积分，可试拍一条 360p、4 秒草稿。`
+      : `Gemini Omni 1.2 Flash costs ${MIN_VIDEO_CREDITS}–${MAX_VIDEO_CREDITS} credits per video. Sign up for ${WELCOME_BONUS_CREDITS} credits to try one 4-second draft at 360p.`;
+    return {...base, title, description, metaTitle: title + (zh ? ` | ${MIN_VIDEO_CREDITS} 积分起` : ` | From ${MIN_VIDEO_CREDITS} Credits`), metaDescription: description};
   }
   if (key === "videoPrompts") {
     const title = zh ? "Nano Banana 视频提示词库" : "Nano Banana Video Prompts";

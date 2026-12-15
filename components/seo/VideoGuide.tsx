@@ -5,9 +5,11 @@ import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import { IMAGE_CREDITS } from "@/config/image";
-import { WELCOME_BONUS_CREDITS, OMNI_VIDEO_CREDITS } from "@/config/credits";
+import { IMAGE_PRICES, IMAGE_RESOLUTIONS } from "@/config/image";
+import { KIE_IMAGE_MODELS, KIE_VIDEO_MODELS } from "@/config/models";
+import { WELCOME_BONUS_CREDITS, calculateVideoCredits } from "@/config/credits";
 
+const video = KIE_VIDEO_MODELS[0];
 const shots = [
   [
     "product",
@@ -36,6 +38,9 @@ export function VideoGuide({
   pricing: boolean;
 }) {
   const t = useTranslations("NanoBananaVideo.VideoGuide");
+  const parameter = useTranslations(
+    "NanoBananaVideo.VideoGeneration.parameterPanel",
+  );
   const [message, setMessage] = useState("");
   return (
     <article className="mx-auto max-w-3xl px-5 py-12 sm:py-20">
@@ -47,31 +52,34 @@ export function VideoGuide({
       </p>
       {pricing ? (
         <>
-          <table className="w-full text-right tabular-nums text-sm sm:text-base">
+          <table className="w-full text-right tabular-nums text-xs sm:text-base">
             <caption className="pb-3 text-left font-medium">
               {t("video")}
             </caption>
             <thead className="bg-muted">
               <tr>
-                <th scope="col" className="text-left p-3">
-                  {t("quality")}
+                <th
+                  scope="col"
+                  className="text-left p-1 break-all sm:break-normal"
+                >
+                  {parameter("duration.label")}
                 </th>
-                {["4", "6", "8", "10"].map((s) => (
-                  <th key={s} className="pr-3" scope="col">
-                    {s}s
+                {video.resolutions.map((r) => (
+                  <th key={r} className="pr-2" scope="col">
+                    {r === "4k" ? "4K" : r}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {Object.entries(OMNI_VIDEO_CREDITS).map(([quality, row]) => (
-                <tr key={quality} className="border-b">
-                  <th scope="row" className="text-left p-3">
-                    {quality === "4k" ? "4K" : quality}
+              {video.durations.map((seconds) => (
+                <tr key={seconds} className="border-b">
+                  <th scope="row" className="text-left p-2">
+                    {seconds}s
                   </th>
-                  {Object.entries(row).map(([seconds, cost]) => (
-                    <td key={seconds} className="pr-3">
-                      {cost}
+                  {video.resolutions.map((r) => (
+                    <td key={r} className="pr-2">
+                      {calculateVideoCredits(video.id, r, seconds)}
                     </td>
                   ))}
                 </tr>
@@ -80,25 +88,35 @@ export function VideoGuide({
           </table>
           <table className="mt-8 w-full text-right tabular-nums text-sm sm:text-base">
             <caption className="pb-3 text-left font-medium">
-              Nano Banana 3 · {t("image")}
+              {t("image")}
             </caption>
             <thead className="bg-muted">
               <tr>
                 <th scope="col" className="text-left p-3">
                   {t("quality")}
                 </th>
-                <th scope="col" className="pr-3">
-                  {t("image")}
-                </th>
+                {KIE_IMAGE_MODELS.map(({ id, name }) => (
+                  <th key={id} scope="col" className="pr-3">
+                    {name}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {Object.entries(IMAGE_CREDITS).map(([resolution, cost]) => (
+              {IMAGE_RESOLUTIONS.map((resolution) => (
                 <tr key={resolution} className="border-b">
                   <th scope="row" className="text-left p-3">
                     {resolution}
                   </th>
-                  <td className="pr-3">{cost}</td>
+                  {KIE_IMAGE_MODELS.map(({ id }) => {
+                    const prices: Partial<Record<typeof resolution, number>> =
+                      IMAGE_PRICES[id];
+                    return (
+                      <td key={id} className="pr-3">
+                        {prices[resolution] ?? "—"}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

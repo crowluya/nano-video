@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NEW",
-      "text": "Gemini Omni 1.1 Flash 单图生视频与首尾帧控制",
+      "text": "Gemini Omni 1.2 Flash 单图生视频与首尾帧控制",
       "href": "/"
     },
     "title": "把一张图生成视频，或用首尾帧精确控制镜头落点",
-    "description": "使用 Gemini Omni 1.1 Flash，你可以从单张参考图生成视频，也可以同时锁定开场帧和结束帧，让广告、转场和社交内容拥有更稳定的连续性。",
-    "getStarted": "体验 Gemini Omni 1.1 Flash",
+    "description": "使用 Gemini Omni 1.2 Flash，你可以从单张参考图生成视频，也可以同时锁定开场帧和结束帧，让广告、转场和社交内容拥有更稳定的连续性。",
+    "getStarted": "体验 Gemini Omni 1.2 Flash",
     "getStartedLink": "/",
     "viewDocs": "查看文档",
     "viewDocsLink": "/"
@@ -335,7 +335,7 @@
       "text": "单图生视频与首尾帧控制"
     },
     "title": "既能从一张图生成动态镜头，也能用首尾帧精确控制镜头走向",
-    "description": "使用 Gemini Omni 1.1 Flash，你可以把单张静态图转成动态视频，也可以同时锁定起始帧和结束帧，在广告、转场、产品展示和社交短视频里获得更稳定的连续性。",
+    "description": "使用 Gemini Omni 1.2 Flash，你可以把单张静态图转成动态视频，也可以同时锁定起始帧和结束帧，在广告、转场、产品展示和社交短视频里获得更稳定的连续性。",
     "singleImage": {
       "eyebrow": "单图生视频",
       "title": "从一张图出发，生成完整且精致的动态镜头",

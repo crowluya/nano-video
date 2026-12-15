@@ -380,7 +380,7 @@ export const DEFAULT_POLLING_OPTIONS = {
 } as const;
 
 
-export type GeminiOmniDuration = "4"|"6"|"8"|"10";
+export type GeminiOmniDuration = number;
 export type GeminiOmniResolution = "360p"|"720p"|"1080p"|"4k";
 export type GeminiOmniAspectRatio = "16:9"|"9:16";
 export interface GeminiOmniInput {

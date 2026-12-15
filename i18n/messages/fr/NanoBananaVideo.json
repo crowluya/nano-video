@@ -5,7 +5,7 @@
       "text": "{welcomeCredits, number} crédits de bienvenue"
     },
     "title": "Nano Banana Video - Générateur Vidéo IA",
-    "description": "Animez une photo de produit, un portrait ou une image créée avec Nano Banana grâce à Gemini Omni 1.1 Flash.",
+    "description": "Animez une photo de produit, un portrait ou une image créée avec Nano Banana grâce à Gemini Omni 1.2 Flash.",
     "getStarted": "Commencer à Créer",
     "viewGallery": "Voir la Galerie",
     "sellingPoints": {
@@ -45,7 +45,7 @@
           },
           {
             "title": "Sortie Haute Qualité",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Audio natif · Jusqu’à 7 images de référence."
+            "description": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (première et dernière images 3–10s) · Audio natif · Jusqu’à 6 images de référence."
           },
           {
             "title": "Génération Rapide",
@@ -100,7 +100,7 @@
         "details": [
           {
             "title": "Référence vers Vidéo",
-            "description": "Jusqu’à 7 images de référence"
+            "description": "Jusqu’à 6 images de référence"
           },
           {
             "title": "Transitions Fluides",
@@ -121,7 +121,7 @@
         "details": [
           {
             "title": "Livraison Rapide",
-            "description": "Gemini Omni 1.1 Flash · Audio natif · Jusqu’à 7 images de référence."
+            "description": "Gemini Omni 1.2 Flash · Audio natif · Jusqu’à 6 images de référence."
           },
           {
             "title": "Progrès en Temps Réel",
@@ -184,7 +184,7 @@
       "text": "Image vers video et controle par premiere et derniere image"
     },
     "title": "Creez du mouvement a partir d'une image ou guidez le plan avec la premiere et la derniere image",
-    "description": "Avec Gemini Omni 1.1 Flash, vous pouvez animer une image fixe ou verrouiller l'ouverture et la fin du plan lorsque vous avez besoin d'une meilleure continuite pour les publicites, reveals et videos sociales.",
+    "description": "Avec Gemini Omni 1.2 Flash, vous pouvez animer une image fixe ou verrouiller l'ouverture et la fin du plan lorsque vous avez besoin d'une meilleure continuite pour les publicites, reveals et videos sociales.",
     "singleImage": {
       "eyebrow": "Image vers video",
       "title": "Partez d'une image et transformez-la en plan anime de qualite",
@@ -230,11 +230,11 @@
     "items": [
       {
         "question": "Comment convertir Nano Banana en vidéo?",
-        "answer": "Importez une image, décrivez le mouvement et générez la vidéo avec Gemini Omni 1.1 Flash. Nano Banana crée ou retouche l’image source, puis Gemini Omni 1.1 Flash l’anime."
+        "answer": "Importez une image, décrivez le mouvement et générez la vidéo avec Gemini Omni 1.2 Flash. Nano Banana crée ou retouche l’image source, puis Gemini Omni 1.2 Flash l’anime."
       },
       {
         "question": "Nano Banana vers vidéo est-il gratuit?",
-        "answer": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits. Une vidéo Gemini Omni 1.1 Flash (360p · 4s) coûte {videoCredits, number} crédits. Ou créez une image Nano Banana 3 (2K) pour {imageCredits, number} crédits."
+        "answer": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits. Une vidéo Gemini Omni 1.2 Flash (360p · 4s) coûte {videoCredits, number} crédits. Ou créez une image Nano Banana 3 (2K) pour {imageCredits, number} crédits."
       },
       {
         "question": "Comment retirer le filigrane des vidéos Nano Banana?",
@@ -250,7 +250,7 @@
       },
       {
         "question": "Quels formats vidéo sont pris en charge?",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Audio natif · Jusqu’à 7 images de référence."
+        "answer": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (première et dernière images 3–10s) · Audio natif · Jusqu’à 6 images de référence."
       },
       {
         "question": "Dois-je créer un compte pour l'utiliser?",
@@ -263,8 +263,8 @@
     ]
   },
   "CTA": {
-    "title": "Convertissez les Images Nano Banana 3 en Vidéo Maintenant",
-    "description": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits. Une vidéo Gemini Omni 1.1 Flash (360p · 4s) coûte {videoCredits, number} crédits.",
+    "title": "Convertissez les Images Nano Banana 3 / Nano Banana Pro en Vidéo Maintenant",
+    "description": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits. Une vidéo Gemini Omni 1.2 Flash (360p · 4s) coûte {videoCredits, number} crédits.",
     "button": "Essayer Gratuitement Maintenant",
     "trustText": "Approuvé par les créateurs du monde entier",
     "features": {
@@ -298,7 +298,7 @@
   },
   "VideoGeneration": {
     "title": "Générateur vidéo Nano Banana",
-    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
+    "subtitle": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (première et dernière images 3–10s)",
     "costPerGeneration": "Coût par Génération",
     "selectModel": "Sélectionner le modèle",
     "availableCredits": "Disponible",
@@ -352,8 +352,8 @@
       "generating": "Génération du storyboard...",
       "upgradeRequired": "Mettez à niveau pour utiliser le mode Master",
       "noImages": "Veuillez télécharger d'abord l'image(s)",
-      "singleImageRequired": "Téléchargez 1 image pour Gemini Omni 1.1 Flash",
-      "dualImageRequired": "Téléchargez 2 images pour Gemini Omni 1.1 Flash",
+      "singleImageRequired": "Téléchargez 1 image pour Gemini Omni 1.2 Flash",
+      "dualImageRequired": "Téléchargez 2 images pour Gemini Omni 1.2 Flash",
       "result": "Prompt Storyboard Généré",
       "applyToPrompt": "Appliquer au Prompt",
       "fast": "Rapide",
@@ -386,14 +386,14 @@
       "videos": "Vidéos (720p · 8s) × {count, number}",
       "drafts": "ou brouillons (360p · 4s) × {count, number}",
       "images": "ou images (Nano Banana 3 · {resolution}) × {count, number}",
-      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Audio natif · Jusqu’à 7 images de référence.",
-      "image": "Nano Banana 3 · 1K–8K · Texte vers Image / Image vers Image",
+      "video": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (première et dernière images 3–10s) · Audio natif · Jusqu’à 6 images de référence.",
+      "image": "Nano Banana 3 · 1K–8K / Nano Banana Pro · 1K–4K · Texte vers Image / Image vers Image",
       "license": "Sans Filigrane · Licence Commerciale",
       "refund": "En cas d’échec, tous les crédits sont automatiquement restitués."
     }
   },
   "ImageGeneration": {
-    "title": "générateur d'images Nano Banana 3",
+    "title": "générateur d'images Nano Banana 3 / Nano Banana Pro",
     "subtitle": "Créez une image à partir de texte ou modifiez une image de référence. Résolution par défaut de 2K.",
     "costPerGeneration": "Coût par Génération",
     "selectModel": "Sélectionner le modèle",
@@ -434,7 +434,7 @@
     "invalidResponse": "Image ou identifiant de tâche manquant"
   },
   "ImageDemo": {
-    "title": "générateur d'images Nano Banana 3",
+    "title": "générateur d'images Nano Banana 3 / Nano Banana Pro",
     "loginPrompt": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits. Nano Banana 3 · 2K — {imageCredits, number} crédits",
     "loginButton": "Se Connecter"
   },
@@ -539,6 +539,6 @@
     "prompts": "Explorer les prompts vidéo",
     "costs": "Voir les coûts en crédits",
     "welcome": "Inscrivez-vous avec Google pour recevoir {welcomeCredits, number} crédits.",
-    "notes": "16:9 / 9:16 · Jusqu’à 7 images de référence · Sans Filigrane. En cas d’échec, tous les crédits sont automatiquement restitués."
+    "notes": "3–15s (première et dernière images 3–10s) · 16:9 / 9:16 · Jusqu’à 6 images de référence · Sans Filigrane. En cas d’échec, tous les crédits sont automatiquement restitués."
   }
 }
