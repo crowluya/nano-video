@@ -3,14 +3,14 @@
     "badge": {
       "label": "NEW",
       "text": "Gemini Omni 1.1 Flash 이미지 투 비디오와 시작·끝 프레임 제어",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "한 장의 이미지를 비디오로 바꾸거나 시작과 끝 프레임으로 장면 도착점을 제어하세요",
     "description": "Gemini Omni 1.1 Flash으로 한 장의 참고 이미지에서 비디오를 만들거나 시작 프레임과 끝 프레임을 고정해 광고, 리빌, 소셜 콘텐츠의 연속성을 더 안정적으로 만들 수 있습니다.",
     "getStarted": "Gemini Omni 1.1 Flash 체험",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "문서 보기",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {

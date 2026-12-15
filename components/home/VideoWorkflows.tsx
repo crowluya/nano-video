@@ -49,7 +49,7 @@ const WORKFLOW_MEDIA: Record<WorkflowKey, WorkflowMedia> = {
     },
   },
   firstLast: {
-    href: "/nanabananvideo",
+    href: "/",
     frames: [
       {
         src: "https://cdn.nanobananavideo.net/website/home/workflows/first-last/starting-frame.png",

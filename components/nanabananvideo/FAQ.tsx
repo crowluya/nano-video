@@ -1,12 +1,10 @@
-import { DEFAULT_IMAGE_RESOLUTION, IMAGE_CREDITS } from "@/config/image";
+import { faqCredits } from "@/lib/seo/homepage";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
-import { DEFAULT_VIDEO_MODEL_ID } from "@/config/models";
 import { useTranslations } from "next-intl";
 
 type FAQItem = {
@@ -46,11 +44,7 @@ export default function NanoBananaFAQ() {
               </AccordionTrigger>
               <AccordionContent>
                 <p className="text-base">
-                  {t(`items.${index}.answer`, {
-                    welcomeCredits: WELCOME_BONUS_CREDITS,
-                    imageCredits: IMAGE_CREDITS[DEFAULT_IMAGE_RESOLUTION],
-                    videoCredits: calculateVideoCredits(DEFAULT_VIDEO_MODEL_ID, "360p", "4"),
-                  })}
+                  {t(`items.${index}.answer`, faqCredits)}
                 </p>
               </AccordionContent>
             </AccordionItem>
