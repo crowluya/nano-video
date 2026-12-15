@@ -5,7 +5,7 @@
       "text": "{welcomeCredits, number} welkomstcredits"
     },
     "title": "Nano Banana to Video - AI Video Generator",
-    "description": "Animeer een productfoto, portret of Nano Banana-afbeelding met Gemini Omni 1.1 Flash.",
+    "description": "Animeer een productfoto, portret of Nano Banana-afbeelding met Gemini Omni 1.2 Flash.",
     "getStarted": "Begin Met Maken",
     "viewGallery": "Bekijk Galerij",
     "sellingPoints": {
@@ -45,7 +45,7 @@
           },
           {
             "title": "Hoge Kwaliteit Output",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden."
+            "description": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (begin- en eindframe 3–10s) · Ingebouwde audio · Tot 6 referentiebeelden."
           },
           {
             "title": "Snelle Generatie",
@@ -100,7 +100,7 @@
         "details": [
           {
             "title": "Referentie naar Video",
-            "description": "Tot 7 referentiebeelden"
+            "description": "Tot 6 referentiebeelden"
           },
           {
             "title": "Vloeiende Overgangen",
@@ -121,7 +121,7 @@
         "details": [
           {
             "title": "Snelle Oplevering",
-            "description": "Gemini Omni 1.1 Flash · Ingebouwde audio · Tot 7 referentiebeelden."
+            "description": "Gemini Omni 1.2 Flash · Ingebouwde audio · Tot 6 referentiebeelden."
           },
           {
             "title": "Real-time Voortgang",
@@ -184,7 +184,7 @@
       "text": "Afbeelding naar video en controle met eerste en laatste frame"
     },
     "title": "Maak beweging vanuit een beeld of stuur de shot met het eerste en laatste frame",
-    "description": "Met Gemini Omni 1.1 Flash kun je een stilstaand beeld animeren of zowel het begin- als eindframe vastzetten wanneer je meer continuiteit nodig hebt voor ads, reveals en social video.",
+    "description": "Met Gemini Omni 1.2 Flash kun je een stilstaand beeld animeren of zowel het begin- als eindframe vastzetten wanneer je meer continuiteit nodig hebt voor ads, reveals en social video.",
     "singleImage": {
       "eyebrow": "Afbeelding naar video",
       "title": "Begin met een frame en verander het in een verzorgde bewegende shot",
@@ -230,11 +230,11 @@
     "items": [
       {
         "question": "Hoe converteer ik Nano Banana naar video?",
-        "answer": "Upload een afbeelding, beschrijf de beweging en genereer een video met Gemini Omni 1.1 Flash. Nano Banana maakt of bewerkt de bronafbeelding. Gemini Omni 1.1 Flash animeert deze."
+        "answer": "Upload een afbeelding, beschrijf de beweging en genereer een video met Gemini Omni 1.2 Flash. Nano Banana maakt of bewerkt de bronafbeelding. Gemini Omni 1.2 Flash animeert deze."
       },
       {
         "question": "Is Nano Banana to video gratis?",
-        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (360p · 4s) kost {videoCredits, number} credits. Of maak één afbeelding met Nano Banana 3 (2K) voor {imageCredits, number} credits."
+        "answer": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.2 Flash (360p · 4s) kost {videoCredits, number} credits. Of maak één afbeelding met Nano Banana 3 (2K) voor {imageCredits, number} credits."
       },
       {
         "question": "Hoe verwijder ik watermerk van Nano Banana video's?",
@@ -250,7 +250,7 @@
       },
       {
         "question": "Welke videoformaten worden ondersteund?",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden."
+        "answer": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (begin- en eindframe 3–10s) · Ingebouwde audio · Tot 6 referentiebeelden."
       },
       {
         "question": "Moet ik een account maken om het te gebruiken?",
@@ -263,8 +263,8 @@
     ]
   },
   "CTA": {
-    "title": "Converteer Nano Banana 3 Afbeeldingen Nu naar Video",
-    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.1 Flash (360p · 4s) kost {videoCredits, number} credits.",
+    "title": "Converteer Nano Banana 3 / Nano Banana Pro Afbeeldingen Nu naar Video",
+    "description": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Een video met Gemini Omni 1.2 Flash (360p · 4s) kost {videoCredits, number} credits.",
     "button": "Probeer Nu Gratis",
     "trustText": "Vertrouwd door creators wereldwijd",
     "features": {
@@ -294,7 +294,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana video generator",
-    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
+    "subtitle": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (begin- en eindframe 3–10s)",
     "costPerGeneration": "Kosten per Generatie",
     "selectModel": "Selecteer model",
     "availableCredits": "Beschikbaar",
@@ -348,8 +348,8 @@
       "generating": "Storyboard genereren...",
       "upgradeRequired": "Upgrade om de Master modus te gebruiken",
       "noImages": "Upload eerst afbeelding(en)",
-      "singleImageRequired": "Upload 1 afbeelding voor Gemini Omni 1.1 Flash",
-      "dualImageRequired": "Upload 2 afbeeldingen voor Gemini Omni 1.1 Flash",
+      "singleImageRequired": "Upload 1 afbeelding voor Gemini Omni 1.2 Flash",
+      "dualImageRequired": "Upload 2 afbeeldingen voor Gemini Omni 1.2 Flash",
       "result": "Gegenereerde Storyboard Prompt",
       "applyToPrompt": "Toepassen op Prompt",
       "fast": "Snel",
@@ -382,14 +382,14 @@
       "videos": "Video’s (720p · 8s) × {count, number}",
       "drafts": "of concepten (360p · 4s) × {count, number}",
       "images": "of afbeeldingen (Nano Banana 3 · {resolution}) × {count, number}",
-      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Ingebouwde audio · Tot 7 referentiebeelden.",
-      "image": "Nano Banana 3 · 1K–8K · Tekst naar Afbeelding / Afbeelding naar Afbeelding",
+      "video": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (begin- en eindframe 3–10s) · Ingebouwde audio · Tot 6 referentiebeelden.",
+      "image": "Nano Banana 3 · 1K–8K / Nano Banana Pro · 1K–4K · Tekst naar Afbeelding / Afbeelding naar Afbeelding",
       "license": "Geen Watermerk · Commerciële Licentie",
       "refund": "Bij een mislukte generatie krijg je automatisch alle credits terug."
     }
   },
   "ImageGeneration": {
-    "title": "Nano Banana 3 afbeelding generator",
+    "title": "Nano Banana 3 / Nano Banana Pro afbeelding generator",
     "subtitle": "Maak een afbeelding op basis van tekst of bewerk een referentieafbeelding. De standaardresolutie is 2K.",
     "costPerGeneration": "Kosten per Generatie",
     "selectModel": "Selecteer model",
@@ -430,7 +430,7 @@
     "invalidResponse": "Afbeelding of taak-ID ontbreekt"
   },
   "ImageDemo": {
-    "title": "Nano Banana 3 afbeelding generator",
+    "title": "Nano Banana 3 / Nano Banana Pro afbeelding generator",
     "loginPrompt": "Meld je aan met Google en ontvang {welcomeCredits, number} credits. Nano Banana 3 · 2K — {imageCredits, number} credits",
     "loginButton": "Log In"
   },
@@ -535,6 +535,6 @@
     "prompts": "Videoprompts bekijken",
     "costs": "Creditkosten bekijken",
     "welcome": "Meld je aan met Google en ontvang {welcomeCredits, number} credits.",
-    "notes": "16:9 / 9:16 · Tot 7 referentiebeelden · Geen Watermerk. Bij een mislukte generatie krijg je automatisch alle credits terug."
+    "notes": "3–15s (begin- en eindframe 3–10s) · 16:9 / 9:16 · Tot 6 referentiebeelden · Geen Watermerk. Bij een mislukte generatie krijg je automatisch alle credits terug."
   }
 }

@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NEU",
-      "text": "Gemini Omni 1.1 Flash Bild-zu-Video und Steuerung mit erstem und letztem Frame",
+      "text": "Gemini Omni 1.2 Flash Bild-zu-Video und Steuerung mit erstem und letztem Frame",
       "href": "/nanabananvideo"
     },
     "title": "Verwandeln Sie ein Bild in Video oder steuern Sie das Ende mit erstem und letztem Frame",
-    "description": "Erzeugen Sie mit Gemini Omni 1.1 Flash Videos aus einem einzelnen Referenzbild oder fixieren Sie Anfang und Ende des Shots fuer mehr Kontinuitaet in Ads, Reveals und Social Content.",
-    "getStarted": "Gemini Omni 1.1 Flash testen",
+    "description": "Erzeugen Sie mit Gemini Omni 1.2 Flash Videos aus einem einzelnen Referenzbild oder fixieren Sie Anfang und Ende des Shots fuer mehr Kontinuitaet in Ads, Reveals und Social Content.",
+    "getStarted": "Gemini Omni 1.2 Flash testen",
     "getStartedLink": "/nanabananvideo",
     "viewDocs": "Dokumentation anzeigen",
     "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
@@ -335,7 +335,7 @@
       "text": "Einzelbild-zu-Video und Steuerung mit erstem und letztem Frame"
     },
     "title": "Erzeugen Sie Bewegung aus einem Bild oder steuern Sie den Shot mit erstem und letztem Frame",
-    "description": "Mit Gemini Omni 1.1 Flash können Sie ein einzelnes Bild animieren oder Anfangs- und Endframe festlegen, wenn Sie bei Anzeigen, Reveals und Social Videos mehr Kontrolle über die Kontinuität brauchen.",
+    "description": "Mit Gemini Omni 1.2 Flash können Sie ein einzelnes Bild animieren oder Anfangs- und Endframe festlegen, wenn Sie bei Anzeigen, Reveals und Social Videos mehr Kontrolle über die Kontinuität brauchen.",
     "singleImage": {
       "eyebrow": "Einzelbild zu Video",
       "title": "Starten Sie mit einem Frame und erzeugen Sie daraus einen ausgereiften bewegten Shot",

@@ -152,7 +152,7 @@ function WorkflowCard({
               <span>{copy.videoLabel}</span>
               <span className="inline-flex items-center gap-2 text-white/70">
                 <Play className="h-3.5 w-3.5 fill-current" />
-                Gemini Omni 1.1 Flash
+                Gemini Omni 1.2 Flash
               </span>
             </div>
             <video

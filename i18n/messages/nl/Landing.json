@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NIEUW",
-      "text": "Gemini Omni 1.1 Flash voor afbeelding naar video en controle met eerste en laatste frame",
+      "text": "Gemini Omni 1.2 Flash voor afbeelding naar video en controle met eerste en laatste frame",
       "href": "/nanabananvideo"
     },
     "title": "Zet een beeld om naar video of stuur de uitkomst met het eerste en laatste frame",
-    "description": "Genereer Gemini Omni 1.1 Flash-video's vanuit een enkel referentiebeeld of zet begin en einde van de shot vast voor meer continuiteit in ads, reveals en social content.",
-    "getStarted": "Probeer Gemini Omni 1.1 Flash",
+    "description": "Genereer Gemini Omni 1.2 Flash-video's vanuit een enkel referentiebeeld of zet begin en einde van de shot vast voor meer continuiteit in ads, reveals en social content.",
+    "getStarted": "Probeer Gemini Omni 1.2 Flash",
     "getStartedLink": "/nanabananvideo",
     "viewDocs": "Documentatie Bekijken",
     "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
@@ -335,7 +335,7 @@
       "text": "Afbeelding naar video en controle met eerste en laatste frame"
     },
     "title": "Maak beweging vanuit een beeld of stuur de shot met het eerste en laatste frame",
-    "description": "Met Gemini Omni 1.1 Flash kun je een stilstaand beeld animeren of zowel het begin- als eindframe vastzetten wanneer je meer continuiteit nodig hebt voor ads, reveals en social video.",
+    "description": "Met Gemini Omni 1.2 Flash kun je een stilstaand beeld animeren of zowel het begin- als eindframe vastzetten wanneer je meer continuiteit nodig hebt voor ads, reveals en social video.",
     "singleImage": {
       "eyebrow": "Afbeelding naar video",
       "title": "Begin met een frame en verander het in een verzorgde bewegende shot",

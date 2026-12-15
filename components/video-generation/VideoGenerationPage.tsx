@@ -15,6 +15,7 @@ import { calculateVideoCredits } from "@/config/credits";
 import {
   DEFAULT_VIDEO_MODEL_ID,
   KIE_VIDEO_MODELS,
+  OMNI_FRAME_MAX_SECONDS,
   type KieVideoModel,
 } from "@/config/models";
 import { useUserBenefits } from "@/hooks/useUserBenefits";
@@ -331,7 +332,14 @@ export default function VideoGenerationPage({
   const quality =
     manual ??
     (paid || (benefits?.totalAvailableCredits ?? 0) > 100 ? defaults : draft);
-  const params = { ...quality, aspectRatio: ratio };
+  const pairedFrames = generationType === "image-to-video" && imageToVideoMode === "startEnd";
+  const params = {
+    ...quality,
+    duration: pairedFrames && Number(quality.duration) > OMNI_FRAME_MAX_SECONDS
+      ? String(OMNI_FRAME_MAX_SECONDS)
+      : quality.duration,
+    aspectRatio: ratio,
+  };
   function setParams(next: VideoGenerationParams) {
     if (next.aspectRatio) setRatio(next.aspectRatio);
     if (next.aspectRatio === ratio) setManual(next);
@@ -974,7 +982,7 @@ export default function VideoGenerationPage({
               </Label>
               <VideoParameterPanel
                 model={selectedModel}
-                generationMode={getEffectiveGenerationMode()}
+                pairedFrames={pairedFrames}
                 params={params}
                 onParamsChange={setParams}
               />

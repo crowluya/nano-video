@@ -16,18 +16,18 @@ config({ path: '.env.local' });
 
 // Language configuration with OG image titles
 const LANGUAGE_CONFIG = {
-  en: { title: 'Nano Banana Video', subtitle: 'AI Video Generator', tagline: 'Create with Gemini Omni 1.1 Flash' },
-  zh: { title: '香蕉视频', subtitle: 'AI 视频生成器', tagline: '使用 Gemini Omni 1.1 Flash 创作' },
-  ja: { title: 'バナナビデオ', subtitle: 'AI動画生成器', tagline: 'Gemini Omni 1.1 Flashで作成' },
-  es: { title: 'Nano Banana Video', subtitle: 'Generador de Video IA', tagline: 'Crea con Gemini Omni 1.1 Flash' },
-  fr: { title: 'Nano Banana Video', subtitle: 'Générateur Vidéo IA', tagline: 'Créez avec Gemini Omni 1.1 Flash' },
-  ko: { title: '나노 바나나 비디오', subtitle: 'AI 비디오 생성기', tagline: 'Gemini Omni 1.1 Flash로 창작' },
-  pt: { title: 'Nano Banana Video', subtitle: 'Gerador de Vídeo IA', tagline: 'Crie com Gemini Omni 1.1 Flash' },
-  de: { title: 'Nano Banana Video', subtitle: 'KI-Video-Generator', tagline: 'Erstellen mit Gemini Omni 1.1 Flash' },
-  it: { title: 'Nano Banana Video', subtitle: 'Generatore Video IA', tagline: 'Crea con Gemini Omni 1.1 Flash' },
-  nl: { title: 'Nano Banana Video', subtitle: 'AI Video Generator', tagline: 'Maak met Gemini Omni 1.1 Flash' },
-  ru: { title: 'Нано Банана Видео', subtitle: 'Генератор AI Видео', tagline: 'Создавайте с Gemini Omni 1.1 Flash' },
-  pl: { title: 'Nano Banana Video', subtitle: 'Generator Wideo AI', tagline: 'Twórz z Gemini Omni 1.1 Flash' },
+  en: { title: 'Nano Banana Video', subtitle: 'AI Video Generator', tagline: 'Create with Gemini Omni 1.2 Flash' },
+  zh: { title: '香蕉视频', subtitle: 'AI 视频生成器', tagline: '使用 Gemini Omni 1.2 Flash 创作' },
+  ja: { title: 'バナナビデオ', subtitle: 'AI動画生成器', tagline: 'Gemini Omni 1.2 Flashで作成' },
+  es: { title: 'Nano Banana Video', subtitle: 'Generador de Video IA', tagline: 'Crea con Gemini Omni 1.2 Flash' },
+  fr: { title: 'Nano Banana Video', subtitle: 'Générateur Vidéo IA', tagline: 'Créez avec Gemini Omni 1.2 Flash' },
+  ko: { title: '나노 바나나 비디오', subtitle: 'AI 비디오 생성기', tagline: 'Gemini Omni 1.2 Flash로 창작' },
+  pt: { title: 'Nano Banana Video', subtitle: 'Gerador de Vídeo IA', tagline: 'Crie com Gemini Omni 1.2 Flash' },
+  de: { title: 'Nano Banana Video', subtitle: 'KI-Video-Generator', tagline: 'Erstellen mit Gemini Omni 1.2 Flash' },
+  it: { title: 'Nano Banana Video', subtitle: 'Generatore Video IA', tagline: 'Crea con Gemini Omni 1.2 Flash' },
+  nl: { title: 'Nano Banana Video', subtitle: 'AI Video Generator', tagline: 'Maak met Gemini Omni 1.2 Flash' },
+  ru: { title: 'Нано Банана Видео', subtitle: 'Генератор AI Видео', tagline: 'Создавайте с Gemini Omni 1.2 Flash' },
+  pl: { title: 'Nano Banana Video', subtitle: 'Generator Wideo AI', tagline: 'Twórz z Gemini Omni 1.2 Flash' },
 } as const;
 
 type Locale = keyof typeof LANGUAGE_CONFIG;

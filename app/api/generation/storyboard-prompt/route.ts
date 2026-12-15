@@ -1,3 +1,4 @@
+import { KIE_VIDEO_MODELS } from "@/config/models";
 import { getSession } from "@/lib/auth/server";
 import { validImage, MAX_INLINE_BYTES } from "@/lib/kie/omni";
 import { createAIModel } from "@/lib/ai-model-factory";
@@ -5,7 +6,7 @@ import { generateText } from "ai";
 import { NextRequest, NextResponse } from "next/server";
 
 // System prompt for cinematic storyboard generation
-const SYSTEM_PROMPT = `You are a professional cinematographer and AI video prompt engineer. Your task is to analyze images and generate highly detailed, cinematic prompts for AI video generation (Gemini Omni 1.1 Flash).
+const SYSTEM_PROMPT = `You are a professional cinematographer and AI video prompt engineer. Your task is to analyze images and generate highly detailed, cinematic prompts for AI video generation (Gemini Omni 1.2 Flash).
 
 When generating prompts, include:
 1. **Emotion & Mood**: Specific emotional atmosphere (e.g., "melancholic tension", "euphoric excitement")
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
     if (Buffer.byteLength(raw) > MAX_INLINE_BYTES)
       return NextResponse.json({ error: "Images too large" }, { status: 413 });
     const { images, mode, modelType = "omni", frameMode } = JSON.parse(raw);
-    const max = modelType === "omni" ? 7 : 0;
+    const max = modelType === "omni" ? KIE_VIDEO_MODELS[0].maxReferenceImages : 0;
     if (
       !Array.isArray(images) ||
       !images.length ||

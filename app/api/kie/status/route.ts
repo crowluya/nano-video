@@ -1,4 +1,4 @@
-import { IMAGE_MODEL_ID } from "@/config/image";
+import { isImageModel } from "@/config/image";
 import { refreshImage } from "@/lib/kie/image-status";
 /**
  * Kie.ai Task Status API Route
@@ -123,8 +123,8 @@ export async function GET(req: Request) {
     const { taskId, type, modelId } = validationResult.data;
     const owner=await taskOwner(taskId);
     if(owner && (owner.userId!==userId||owner.type!==type))return apiResponse.notFound();
-    if (type === "image" && (owner?.model === IMAGE_MODEL_ID || modelId === IMAGE_MODEL_ID)) {
-      if (owner?.model !== IMAGE_MODEL_ID || (modelId && modelId !== owner.model)) return apiResponse.notFound();
+    if (type === "image" && (isImageModel(owner?.model) || isImageModel(modelId))) {
+      if (!owner || !isImageModel(owner.model) || (modelId && modelId !== owner.model)) return apiResponse.notFound();
       return apiResponse.success(await refreshImage(taskId, userId, owner.model));
     }
     if(type==="video")return apiResponse.success(await refreshVideo(taskId,owner?.model??modelId,userId,!!owner));

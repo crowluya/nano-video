@@ -1,8 +1,12 @@
-## Gemini Omni 1.1 Flash
+## Gemini Omni 1.2 Flash
 
 Both video endpoints accept the same payload. Use a fresh Idempotency-Key per user action and reuse it on network retries. PostgreSQL serializes the debit and checks the user's last five minutes of usage under the same lock. A duplicate does not create a second job. It does not replay the first response.
 
-The default is 720p for 8 seconds, costing 100 credits. See config/credits.ts for the full matrix. To change the default back to Veo, set DEFAULT_VIDEO_MODEL_ID to VEO_3_1_FAST_MODEL_ID and rebuild. Existing tasks retain their provider model in the debit log. Older records without a model use the polling client's model hint. Older records without a debit split retain the historical subscription refund policy.
+The default is 720p for 8 seconds, costing 100 credits. The application accepts whole seconds as strings and sends an integer to Kie. Text, first frame and up to six reference images support 3–15 seconds. Paired first and last frames support 3–10 seconds. See config/credits.ts for the per-second rates. Each job rounds up once. The 360p draft remains four seconds and costs 25 credits. Existing tasks retain their provider model in the debit log. Older records without a model use the polling client's model hint. Older records without a debit split retain the historical subscription refund policy.
+
+## Images
+
+Nano Banana 3 is the default at 2K. Nano Banana Pro supports 1K and 2K at 60 credits, or 4K at 80 credits. Both models use the same task store and verify completion with Kie before settlement. See [Omni 1.2](https://docs.kie.ai/market/google/gemini-omni-flash-1-2) and [Nano Banana Pro](https://kie.ai/nano-banana-pro).
 
 ## Environment
 

@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { KIE_IMAGE_MODELS } from "@/config/models";
 import { useUserBenefits } from "@/hooks/useUserBenefits";
 import { cn } from "@/lib/utils";
 import {
@@ -29,15 +28,13 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImageParameterPanel } from "./ImageParameterPanel";
 
-import { DEFAULT_IMAGE_RESOLUTION, IMAGE_CREDITS, type ImageResolution } from "@/config/image";
+import { calculateImageCredits, defaultImageOptions, type ImageOptions } from "@/config/image";
 export type ImageGenerationType = "text-to-image" | "image-to-image";
 export type ImageAspectRatio = "1:1" | "9:16" | "16:9";
 
 
-export interface ImageGenerationParams {
+export interface ImageGenerationParams extends ImageOptions {
   aspectRatio?: ImageAspectRatio;
-  resolution: ImageResolution;
-
 }
 
 export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { headingAs?: "h1" | "h2" | "h3" }) {
@@ -47,12 +44,11 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
   // Generation Type State
   const [generationType, setGenerationType] = useState<ImageGenerationType>("text-to-image");
 
-  const selectedModel = KIE_IMAGE_MODELS[0];
   const [prompt, setPrompt] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [params, setParams] = useState<ImageGenerationParams>({
     aspectRatio: "1:1",
-    resolution: DEFAULT_IMAGE_RESOLUTION,
+    ...defaultImageOptions,
   });
 
   const [loading, setLoading] = useState(false);
@@ -107,8 +103,6 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
 
     try {
       const requestBody = {
-        modelId: selectedModel.id,
-        provider: selectedModel.provider,
         prompt: prompt.trim(),
         generationType,
         images: generationType === "image-to-image" ? images : undefined,
@@ -164,7 +158,7 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
     setLoading(false);
   };
 
-  const getCreditsCost = () => IMAGE_CREDITS[params.resolution];
+  const getCreditsCost = () => calculateImageCredits(params.modelId, params.resolution);
 
   const hasEnoughCredits = () => {
     if (!benefits) return false;
@@ -235,8 +229,6 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
             </div>
           </div>
 
-          <div className="font-medium text-sm">{selectedModel.name}</div>
-
           {/* Image Upload - Only for image-to-image */}
           {generationType === "image-to-image" && (
             <div>
@@ -248,7 +240,7 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
                 accept="image/png,image/jpeg,image/webp"
                 disabled={loading}
                 className="hidden"
-                id="param-image-upload"
+                id="image-reference-upload"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) {
@@ -260,7 +252,7 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
 
               {images.length === 0 ? (
                 <label
-                  htmlFor="param-image-upload"
+                  htmlFor="image-reference-upload"
                   className={cn(
                     "flex flex-col items-center justify-center w-full h-24 rounded-lg border-2 border-dashed border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors",
                     loading && "opacity-50 cursor-not-allowed"
@@ -394,7 +386,7 @@ export default function ImageGenerationPage({ headingAs: Heading = "h1" }: { hea
       {/* Polling for async results */}
       {taskId && loading && <ImagePolling
         taskId={taskId}
-        modelId={selectedModel.id}
+        modelId={params.modelId}
         onComplete={handleImageComplete}
         onError={handleImageError}
       />}

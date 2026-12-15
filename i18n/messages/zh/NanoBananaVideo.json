@@ -5,7 +5,7 @@
       "text": "注册赠送 {welcomeCredits, number} 积分"
     },
     "title": "Nano Banana 转视频 - AI 视频生成器",
-    "description": "用 Gemini Omni 1.1 Flash 把商品图、人像或 Nano Banana 生成的图片做成视频。",
+    "description": "用 Gemini Omni 1.2 Flash 把商品图、人像或 Nano Banana 生成的图片做成视频。",
     "getStarted": "开始创作",
     "viewGallery": "查看画廊",
     "sellingPoints": {
@@ -45,7 +45,7 @@
           },
           {
             "title": "高质量输出",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图."
+            "description": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (首尾帧 3–10s) · 原生音频 · 最多 6 张参考图."
           },
           {
             "title": "快速生成",
@@ -100,7 +100,7 @@
         "details": [
           {
             "title": "参考图转视频",
-            "description": "最多使用 7 张参考图"
+            "description": "最多使用 6 张参考图"
           },
           {
             "title": "流畅过渡",
@@ -121,7 +121,7 @@
         "details": [
           {
             "title": "快速交付",
-            "description": "Gemini Omni 1.1 Flash · 原生音频 · 最多 7 张参考图."
+            "description": "Gemini Omni 1.2 Flash · 原生音频 · 最多 6 张参考图."
           },
           {
             "title": "实时进度",
@@ -184,7 +184,7 @@
       "text": "单图生视频与首尾帧控制"
     },
     "title": "既能从一张图生成动态镜头，也能用首尾帧精确控制镜头走向",
-    "description": "使用 Gemini Omni 1.1 Flash，你可以把单张静态图转成动态视频，也可以同时锁定起始帧和结束帧，在广告、转场、产品展示和社交短视频里获得更稳定的连续性。",
+    "description": "使用 Gemini Omni 1.2 Flash，你可以把单张静态图转成动态视频，也可以同时锁定起始帧和结束帧，在广告、转场、产品展示和社交短视频里获得更稳定的连续性。",
     "singleImage": {
       "eyebrow": "单图生视频",
       "title": "从一张图出发，生成完整且精致的动态镜头",
@@ -230,11 +230,11 @@
     "items": [
       {
         "question": "如何将 Nano Banana 转换为视频？",
-        "answer": "上传图片，描述画面和镜头要怎么动，再用 Gemini Omni 1.1 Flash 生成视频。Nano Banana 用于创建或编辑原图，Gemini Omni 1.1 Flash 负责把图做成视频。"
+        "answer": "上传图片，描述画面和镜头要怎么动，再用 Gemini Omni 1.2 Flash 生成视频。Nano Banana 用于创建或编辑原图，Gemini Omni 1.2 Flash 负责把图做成视频。"
       },
       {
         "question": "Nano Banana 转视频免费吗？",
-        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。 也可以用 {imageCredits, number} 积分生成一张 Nano Banana 3 图片（2K）。"
+        "answer": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.2 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。 也可以用 {imageCredits, number} 积分生成一张 Nano Banana 3 图片（2K）。"
       },
       {
         "question": "如何去除 Nano Banana 视频的水印？",
@@ -250,7 +250,7 @@
       },
       {
         "question": "支持哪些视频格式？",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图."
+        "answer": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (首尾帧 3–10s) · 原生音频 · 最多 6 张参考图."
       },
       {
         "question": "我需要创建帐户才能使用吗？",
@@ -263,8 +263,8 @@
     ]
   },
   "CTA": {
-    "title": "立刻将 Nano Banana 3 图片转换为视频",
-    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.1 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。",
+    "title": "立刻将 Nano Banana 3 / Nano Banana Pro 图片转换为视频",
+    "description": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。生成一条 Gemini Omni 1.2 Flash (360p · 4s) 视频需要 {videoCredits, number} 积分。",
     "button": "立即免费试用",
     "trustText": "深受全球创作者信赖",
     "features": {
@@ -294,7 +294,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana 视频生成器",
-    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
+    "subtitle": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (首尾帧 3–10s)",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
     "availableCredits": "可用",
@@ -348,8 +348,8 @@
       "generating": "正在生成分镜...",
       "upgradeRequired": "升级以使用专业模式",
       "noImages": "请先上传图片",
-      "singleImageRequired": "为 Gemini Omni 1.1 Flash 上传 1 张图片",
-      "dualImageRequired": "为 Gemini Omni 1.1 Flash 上传 2 张图片",
+      "singleImageRequired": "为 Gemini Omni 1.2 Flash 上传 1 张图片",
+      "dualImageRequired": "为 Gemini Omni 1.2 Flash 上传 2 张图片",
       "result": "生成的分镜提示词",
       "applyToPrompt": "应用到提示词",
       "fast": "快速",
@@ -382,14 +382,14 @@
       "videos": "视频 (720p · 8s) × {count, number}",
       "drafts": "或草稿视频 (360p · 4s) × {count, number}",
       "images": "或图片 (Nano Banana 3 · {resolution}) × {count, number}",
-      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · 原生音频 · 最多 7 张参考图.",
-      "image": "Nano Banana 3 · 1K–8K · 文生图 / 图生图",
+      "video": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (首尾帧 3–10s) · 原生音频 · 最多 6 张参考图.",
+      "image": "Nano Banana 3 · 1K–8K / Nano Banana Pro · 1K–4K · 文生图 / 图生图",
       "license": "无水印 · 商业许可",
       "refund": "生成失败时自动全额退还积分。"
     }
   },
   "ImageGeneration": {
-    "title": "Nano Banana 3 图像生成器",
+    "title": "Nano Banana 3 / Nano Banana Pro 图像生成器",
     "subtitle": "输入文字生成图片，或上传参考图进行编辑。默认分辨率为 2K。",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
@@ -430,7 +430,7 @@
     "invalidResponse": "未返回图片或任务编号"
   },
   "ImageDemo": {
-    "title": "Nano Banana 3 图像生成器",
+    "title": "Nano Banana 3 / Nano Banana Pro 图像生成器",
     "loginPrompt": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。 Nano Banana 3 · 2K — {imageCredits, number} 积分",
     "loginButton": "登录"
   },
@@ -535,6 +535,6 @@
     "prompts": "浏览视频提示词",
     "costs": "查看积分表",
     "welcome": "使用 Google 注册可获赠 {welcomeCredits, number} 积分。",
-    "notes": "16:9 / 9:16 · 最多使用 7 张参考图 · 无水印. 生成失败时自动全额退还积分。"
+    "notes": "3–15s (首尾帧 3–10s) · 16:9 / 9:16 · 最多使用 6 张参考图 · 无水印. 生成失败时自动全额退还积分。"
   }
 }

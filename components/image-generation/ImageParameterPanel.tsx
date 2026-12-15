@@ -26,6 +26,10 @@ export function ImageParameterPanel({
 
   return (
     <div className="space-y-4">
+      <ImageResolutionPicker
+        value={params}
+        onChange={(value) => onParamsChange({ ...params, ...value })}
+      />
       {/* Aspect Ratio - Common for all models */}
       <div>
         <Label className="text-xs text-muted-foreground mb-2 block">
@@ -55,7 +59,6 @@ export function ImageParameterPanel({
         </p>
       </div>
 
-      <ImageResolutionPicker value={params.resolution} onChange={value => updateParam("resolution", value)} />
     </div>
   );
 }

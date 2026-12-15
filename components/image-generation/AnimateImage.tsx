@@ -1,5 +1,6 @@
 "use client";
 
+import { MIN_VIDEO_CREDITS } from "@/config/credits";
 import { Button } from "@/components/ui/button";
 import { uploadGeneratedStill } from "@/components/video-generation/upload";
 import { useRouter } from "@/i18n/routing";
@@ -51,8 +52,8 @@ export function AnimateImage({ source }: { source: string }) {
           ? "正在转存…"
           : "Preparing…"
         : zh
-          ? "一键生成视频（25 积分起）"
-          : "Animate this image · from 25 credits"}
+          ? `一键生成视频（${MIN_VIDEO_CREDITS} 积分起）`
+          : `Animate this image · from ${MIN_VIDEO_CREDITS} credits`}
     </Button>
   );
 }

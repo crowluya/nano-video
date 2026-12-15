@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NEW",
-      "text": "Gemini Omni 1.1 Flash の画像から動画と開始・終了フレーム制御",
+      "text": "Gemini Omni 1.2 Flash の画像から動画と開始・終了フレーム制御",
       "href": "/nanabananvideo"
     },
     "title": "1 枚の画像から動画を作るか、開始フレームと終了フレームで着地を導けます",
-    "description": "Gemini Omni 1.1 Flash を使って 1 枚の参照画像から動画を生成したり、開始フレームと終了フレームを固定して広告、演出、SNS 動画の連続性を高められます。",
-    "getStarted": "Gemini Omni 1.1 Flash を試す",
+    "description": "Gemini Omni 1.2 Flash を使って 1 枚の参照画像から動画を生成したり、開始フレームと終了フレームを固定して広告、演出、SNS 動画の連続性を高められます。",
+    "getStarted": "Gemini Omni 1.2 Flash を試す",
     "getStartedLink": "/nanabananvideo",
     "viewDocs": "ドキュメントを見る",
     "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
@@ -335,7 +335,7 @@
       "text": "1 枚画像から動画生成と開始・終了フレーム制御"
     },
     "title": "1 枚の画像から動きを作ることも、開始フレームと終了フレームでショットを導くこともできます",
-    "description": "Gemini Omni 1.1 Flash を使えば、1 枚の静止画を動画に変換したり、開始フレームと終了フレームを固定して広告、演出、SNS 向け動画の連続性をより強くコントロールできます。",
+    "description": "Gemini Omni 1.2 Flash を使えば、1 枚の静止画を動画に変換したり、開始フレームと終了フレームを固定して広告、演出、SNS 向け動画の連続性をより強くコントロールできます。",
     "singleImage": {
       "eyebrow": "1 枚画像から動画",
       "title": "1 枚のフレームから完成度の高い動くショットへ",

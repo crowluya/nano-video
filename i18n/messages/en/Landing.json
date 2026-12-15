@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NEW",
-      "text": "Gemini Omni 1.1 Flash image to video and first-last-frame control",
+      "text": "Gemini Omni 1.2 Flash image to video and first-last-frame control",
       "href": "/nanabananvideo"
     },
     "title": "Turn one image into video or guide the ending with first and last frames",
-    "description": "Generate Gemini Omni 1.1 Flash videos from a single reference image, or lock both the opening and ending frame for tighter continuity in ads, reveals, and social content.",
-    "getStarted": "Try Gemini Omni 1.1 Flash",
+    "description": "Generate Gemini Omni 1.2 Flash videos from a single reference image, or lock both the opening and ending frame for tighter continuity in ads, reveals, and social content.",
+    "getStarted": "Try Gemini Omni 1.2 Flash",
     "getStartedLink": "/nanabananvideo",
     "viewDocs": "View Documentation",
     "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
@@ -335,7 +335,7 @@
       "text": "Single image to video and first-last-frame control"
     },
     "title": "Create motion from one image or guide the shot with first and last frames",
-    "description": "Use Gemini Omni 1.1 Flash to animate a single still, or lock both the opening and ending frame when you need tighter continuity for ads, reveals, and social videos.",
+    "description": "Use Gemini Omni 1.2 Flash to animate a single still, or lock both the opening and ending frame when you need tighter continuity for ads, reveals, and social videos.",
     "singleImage": {
       "eyebrow": "Single Image to Video",
       "title": "Start with one frame and turn it into a polished moving shot",

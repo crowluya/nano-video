@@ -5,7 +5,7 @@
       "text": "{welcomeCredits, number} приветственных кредитов"
     },
     "title": "Nano Banana в Видео - AI генератор видео",
-    "description": "Оживите фото товара, портрет или изображение из Nano Banana с помощью Gemini Omni 1.1 Flash.",
+    "description": "Оживите фото товара, портрет или изображение из Nano Banana с помощью Gemini Omni 1.2 Flash.",
     "getStarted": "Начать создавать",
     "viewGallery": "Просмотреть галерею",
     "sellingPoints": {
@@ -45,7 +45,7 @@
           },
           {
             "title": "Высокое качество вывода",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Встроенный звук · До 7 референсных изображений."
+            "description": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (первый и последний кадры 3–10s) · Встроенный звук · До 6 референсных изображений."
           },
           {
             "title": "Быстрая генерация",
@@ -100,7 +100,7 @@
         "details": [
           {
             "title": "Изображения в видео",
-            "description": "До 7 референсных изображений"
+            "description": "До 6 референсных изображений"
           },
           {
             "title": "Плавные переходы",
@@ -121,7 +121,7 @@
         "details": [
           {
             "title": "Быстрое выполнение",
-            "description": "Gemini Omni 1.1 Flash · Встроенный звук · До 7 референсных изображений."
+            "description": "Gemini Omni 1.2 Flash · Встроенный звук · До 6 референсных изображений."
           },
           {
             "title": "Прогресс в реальном времени",
@@ -184,7 +184,7 @@
       "text": "Изображение в видео и управление первым и последним кадром"
     },
     "title": "Создавайте движение из одного изображения или направляйте сцену первым и последним кадром",
-    "description": "С Gemini Omni 1.1 Flash можно анимировать один статичный кадр или зафиксировать начало и конец сцены, если нужна более точная непрерывность для рекламы, reveals и роликов для соцсетей.",
+    "description": "С Gemini Omni 1.2 Flash можно анимировать один статичный кадр или зафиксировать начало и конец сцены, если нужна более точная непрерывность для рекламы, reveals и роликов для соцсетей.",
     "singleImage": {
       "eyebrow": "Изображение в видео",
       "title": "Начните с одного кадра и превратите его в качественный движущийся шот",
@@ -230,11 +230,11 @@
     "items": [
       {
         "question": "Как конвертировать Nano Banana в видео?",
-        "answer": "Загрузите изображение, опишите движение и создайте видео в Gemini Omni 1.1 Flash. Nano Banana создаёт или редактирует исходное изображение, а Gemini Omni 1.1 Flash его анимирует."
+        "answer": "Загрузите изображение, опишите движение и создайте видео в Gemini Omni 1.2 Flash. Nano Banana создаёт или редактирует исходное изображение, а Gemini Omni 1.2 Flash его анимирует."
       },
       {
         "question": "Nano Banana в видео бесплатно?",
-        "answer": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.1 Flash (360p · 4s) стоит {videoCredits, number} кредитов. Или создайте одно изображение в Nano Banana 3 (2K) за {imageCredits, number} кредитов."
+        "answer": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.2 Flash (360p · 4s) стоит {videoCredits, number} кредитов. Или создайте одно изображение в Nano Banana 3 (2K) за {imageCredits, number} кредитов."
       },
       {
         "question": "Как удалить водяной знак с видео Nano Banana?",
@@ -250,7 +250,7 @@
       },
       {
         "question": "Какие видео форматы поддерживаются?",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Встроенный звук · До 7 референсных изображений."
+        "answer": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (первый и последний кадры 3–10s) · Встроенный звук · До 6 референсных изображений."
       },
       {
         "question": "Нужно ли создавать аккаунт для использования?",
@@ -263,8 +263,8 @@
     ]
   },
   "CTA": {
-    "title": "Превращайте изображения Nano Banana 3 в видео прямо сейчас",
-    "description": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.1 Flash (360p · 4s) стоит {videoCredits, number} кредитов.",
+    "title": "Превращайте изображения Nano Banana 3 / Nano Banana Pro в видео прямо сейчас",
+    "description": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Одно видео в Gemini Omni 1.2 Flash (360p · 4s) стоит {videoCredits, number} кредитов.",
     "button": "Попробуйте бесплатно",
     "trustText": "Доверяют создатели по всему миру",
     "features": {
@@ -294,7 +294,7 @@
   },
   "VideoGeneration": {
     "title": "nano banana генератор видео",
-    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
+    "subtitle": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (первый и последний кадры 3–10s)",
     "costPerGeneration": "Стоимость за генерацию",
     "selectModel": "Выбрать модель",
     "availableCredits": "Доступно",
@@ -348,8 +348,8 @@
       "generating": "Генерация сториборда...",
       "upgradeRequired": "Обновитесь для использования режима Мастер",
       "noImages": "Пожалуйста, сначала загрузите изображения",
-      "singleImageRequired": "Загрузите 1 изображение для Gemini Omni 1.1 Flash",
-      "dualImageRequired": "Загрузите 2 изображения для Gemini Omni 1.1 Flash",
+      "singleImageRequired": "Загрузите 1 изображение для Gemini Omni 1.2 Flash",
+      "dualImageRequired": "Загрузите 2 изображения для Gemini Omni 1.2 Flash",
       "result": "Сгенерированный сториборд-промпт",
       "applyToPrompt": "Применить к промпту",
       "fast": "Быстро",
@@ -382,14 +382,14 @@
       "videos": "Видео (720p · 8s) × {count, number}",
       "drafts": "или черновики (360p · 4s) × {count, number}",
       "images": "или изображения (Nano Banana 3 · {resolution}) × {count, number}",
-      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · Встроенный звук · До 7 референсных изображений.",
-      "image": "Nano Banana 3 · 1K–8K · Текст в изображение / Изображение в изображение",
+      "video": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (первый и последний кадры 3–10s) · Встроенный звук · До 6 референсных изображений.",
+      "image": "Nano Banana 3 · 1K–8K / Nano Banana Pro · 1K–4K · Текст в изображение / Изображение в изображение",
       "license": "Без водяных знаков · Коммерческая лицензия",
       "refund": "При сбое генерации все кредиты возвращаются автоматически."
     }
   },
   "ImageGeneration": {
-    "title": "Nano Banana 3 генератор изображений",
+    "title": "Nano Banana 3 / Nano Banana Pro генератор изображений",
     "subtitle": "Создайте изображение по описанию или отредактируйте исходное изображение. Разрешение по умолчанию — 2K.",
     "costPerGeneration": "Стоимость за генерацию",
     "selectModel": "Выбрать модель",
@@ -430,7 +430,7 @@
     "invalidResponse": "Нет изображения или ID задачи"
   },
   "ImageDemo": {
-    "title": "Nano Banana 3 генератор изображений",
+    "title": "Nano Banana 3 / Nano Banana Pro генератор изображений",
     "loginPrompt": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов. Nano Banana 3 · 2K — {imageCredits, number} кредитов",
     "loginButton": "Войти"
   },
@@ -535,6 +535,6 @@
     "prompts": "Посмотреть промпты для видео",
     "costs": "Стоимость в кредитах",
     "welcome": "Зарегистрируйтесь через Google и получите {welcomeCredits, number} кредитов.",
-    "notes": "16:9 / 9:16 · До 7 референсных изображений · Без водяных знаков. При сбое генерации все кредиты возвращаются автоматически."
+    "notes": "3–15s (первый и последний кадры 3–10s) · 16:9 / 9:16 · До 6 референсных изображений · Без водяных знаков. При сбое генерации все кредиты возвращаются автоматически."
   }
 }

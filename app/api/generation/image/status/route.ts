@@ -1,4 +1,4 @@
-import { IMAGE_MODEL_ID } from "@/config/image";
+import { isImageModel } from "@/config/image";
 import { refreshImage } from "@/lib/kie/image-status";
 /**
  * Image Generation Status API Route
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     const owner=await taskOwner(taskId);
     if(owner&&(owner.userId!==userId||owner.type!=="image"||(owner.model&&owner.model!==modelId)))return apiResponse.notFound();
 
-    if (modelId === IMAGE_MODEL_ID) {
+    if (isImageModel(modelId)) {
       if (owner?.model !== modelId) return apiResponse.notFound();
       const result = await refreshImage(taskId, userId, modelId);
       return apiResponse.success({
@@ -51,8 +51,8 @@ export async function POST(req: Request) {
     let status = "processing";
 
     // Check status based on model
-    if (modelId === "google/nano-banana" || modelId === "google/nano-banana-edit" || modelId === "nano-banana-pro") {
-      // Nano Banana / Nano Banana Pro
+    if (modelId === "google/nano-banana" || modelId === "google/nano-banana-edit") {
+      // Nano Banana
       const nanoStatus = await client.getNanoBananaStatus(taskId);
 
       if (nanoStatus.state === 'success') {

@@ -23,7 +23,7 @@ export async function generateMetadata({
     page: "VideoGeneration",
     title: "Video Generation - AI Demo",
     description:
-      "Generate videos from text, an image, or start and end frames with Gemini Omni 1.1 Flash.",
+      "Generate videos from text, an image, or start and end frames with Gemini Omni 1.2 Flash.",
     locale: locale as Locale,
     path: `/video-generation`,
   });

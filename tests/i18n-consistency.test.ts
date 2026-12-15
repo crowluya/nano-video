@@ -12,7 +12,7 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
     const page = read("NanoBananaVideo");
     assert.doesNotMatch(
       JSON.stringify([common, page]),
-      /Suno|Midjourney|Nano Banana Pro\b/i,
+      /Suno|Midjourney|Omni 1\.1|4–10s/i,
     );
     for (const pricing of [landing.Pricing, page.Pricing]) {
       assert.match(pricing.saveTip, /17%/);
@@ -20,14 +20,17 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
     }
     const card = page.Pricing.card;
     assert.doesNotMatch(JSON.stringify(card), /Sora|API Access|All AI Models/i);
-    assert.match(card.video, /Gemini Omni 1\.1 Flash.*360p–4K/);
-    assert.match(card.image, /Nano Banana 3.*1K–8K/);
+    assert.match(
+      card.video,
+      /Gemini Omni 1\.2 Flash.*360p–4K.*3–15s.*3–10s.*6/,
+    );
+    assert.match(card.image, /Nano Banana 3.*1K–8K.*Nano Banana Pro.*1K–4K/);
     assert.match(card.save, /\{percent\}/);
     for (const key of ["videos", "drafts", "images"]) {
       assert.match(card[key], /\{count, number\}/);
     }
     assert.match(card.images, /\{resolution\}/);
-    assert.match(page.Features.items[3].details[0].description, /7/);
+    assert.match(page.Features.items[3].details[0].description, /6/);
     assert.doesNotMatch(
       JSON.stringify(page.Features.items),
       /2\s*[-–〜]\s*3|Batch Generation|批量生成/i,
@@ -66,10 +69,10 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
     ] as const) {
       for (const key of keys.split(" ")) assert.ok(block[key]?.trim(), key);
     }
-    assert.match(page.ImageGeneration.title, /Nano Banana 3/);
+    assert.match(page.ImageGeneration.title, /Nano Banana 3.*Nano Banana Pro/);
     assert.match(page.ImageGeneration.subtitle, /2K/);
     assert.ok(page.ImageGeneration.parameterPanel.credits);
-    assert.match(page.VideoGeneration.subtitle, /Gemini Omni 1.1 Flash/);
+    assert.match(page.VideoGeneration.subtitle, /Gemini Omni 1\.2 Flash/);
     assert.ok(
       page.VideoGeneration.parameterPanel.nativeAudio &&
         page.VideoGeneration.parameterPanel.credits,

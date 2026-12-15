@@ -20,7 +20,7 @@ const params = {
   prompt: "pan",
   aspect_ratio: "9:16",
   resolution: "4k",
-  duration: "10",
+  duration: 10,
 } as const;
 test("four mutually exclusive modes", () => {
   assert.deepEqual(omniInput("TEXT_2_VIDEO", [], params), params);
@@ -32,10 +32,10 @@ test("four mutually exclusive modes", () => {
     omniInput("FIRST_AND_LAST_FRAMES_2_VIDEO", ["a", "b"], params),
     { ...params, first_frame_url: "a", last_frame_url: "b" },
   );
-  for (const n of [0, 1, 7, 8]) {
+  for (const n of [0, 1, 6, 7]) {
     const urls = Array(n).fill("a");
     const build = () => omniInput("REFERENCE_2_VIDEO", urls, params);
-    if (n === 0 || n === 8) assert.throws(build);
+    if (n === 0 || n === 7) assert.throws(build);
     else assert.deepEqual(build(), { ...params, image_urls: urls });
   }
 });
@@ -67,7 +67,7 @@ test("reject malformed inputs and foreign URLs", () => {
     assert.equal(parse(input), false);
   assert.throws(() => videoBody({ images: ["a".repeat(3 * 1024 * 1024)] }));
 });
-test("seven 10 MB images PUT separately", async (t) => {
+test("six 10 MB images PUT separately", async (t) => {
   let puts = 0;
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     if (url === "/api/generation/upload-url")
@@ -84,9 +84,9 @@ test("seven 10 MB images PUT separately", async (t) => {
   });
   const file = new Blob([new Uint8Array(10485760)], { type: "image/jpeg" });
   const imageUrls = await Promise.all(
-    Array.from({ length: 7 }, () => uploadImage(file)),
+    Array.from({ length: 6 }, () => uploadImage(file)),
   );
-  assert.equal(puts, 7);
+  assert.equal(puts, 6);
   assert.ok(videoBody({ imageUrls }).length < 2048);
 });
 
@@ -164,4 +164,54 @@ test("generated still is re-uploaded and valid only for the signed owner", async
   assert.ok(validImage(result, "me"));
   assert.equal(validImage(result, "other"), false);
   await assert.rejects(uploadGeneratedStill("http://example.invalid"));
+});
+
+test("Omni 1.2 bounds paired frames separately, including inferred modes", () => {
+  const schema = videoSchema("me");
+  const parse = (duration: string, count: number, generationType?: string) =>
+    schema.safeParse({
+      modelId,
+      prompt: "pan",
+      duration,
+      images: Array(count).fill("data:image/png;base64,YQ=="),
+      generationType,
+    }).success;
+  for (let i = 2; i <= 16; i++) {
+    const valid = i >= 3 && i <= 15;
+    for (const n of [0, 1, 6]) assert.equal(parse(String(i), n), valid);
+    assert.equal(parse(String(i), 2, "REFERENCE_2_VIDEO"), valid);
+    assert.equal(parse(String(i), 2), valid && i <= 10);
+    assert.equal(
+      parse(String(i), 2, "FIRST_AND_LAST_FRAMES_2_VIDEO"),
+      valid && i <= 10,
+    );
+  }
+  assert.equal(parse("8", 7), false);
+  assert.equal(
+    schema.safeParse({ modelId: "google/gemini-omni-flash-1-1", prompt: "pan" })
+      .success,
+    false,
+  );
+});
+
+test("Nano Banana Pro supports up to eight references and excludes 8K", async () => {
+  const { imageSchema } = await import("../lib/kie/image");
+  const { calculateImageCredits } = await import("../config/image");
+  const modelId = "nano-banana-pro";
+  const parse = (count: number, resolution = "2K") =>
+    imageSchema.safeParse({
+      modelId,
+      prompt: "edit",
+      resolution,
+      generationType: "image-to-image",
+      images: Array(count).fill("data:image/png;base64,YQ=="),
+    }).success;
+  assert.ok(parse(8));
+  assert.ok(!parse(9));
+  assert.ok(!parse(1, "8K"));
+  assert.equal(calculateImageCredits(modelId), 60);
+  assert.equal(calculateImageCredits(modelId, "1K"), 60);
+  assert.equal(calculateImageCredits(modelId, "4K"), 80);
+  assert.throws(() => calculateImageCredits(modelId, "8K"));
+  assert.throws(() => calculateImageCredits("constructor", "2K"));
 });

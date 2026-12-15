@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageResolutionPicker } from "@/components/image-generation/ImageResolutionPicker";
-import { DEFAULT_IMAGE_RESOLUTION, IMAGE_MODEL_ID, IMAGE_CREDITS, type ImageResolution } from "@/config/image";
+import { calculateImageCredits, defaultImageOptions } from "@/config/image";
 
 import { useState, useCallback } from "react";
 import { AnimateImage } from "@/components/image-generation/AnimateImage";
@@ -32,7 +32,7 @@ interface GeneratedImage {
 }
 
 export default function ImageGenPage() {
-  const [imageResolution, setImageResolution] = useState<ImageResolution>(DEFAULT_IMAGE_RESOLUTION);
+  const [imageOptions, setImageOptions] = useState(defaultImageOptions);
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState("16:9");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -53,8 +53,8 @@ export default function ImageGenPage() {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({
-          modelId: IMAGE_MODEL_ID,
-          resolution: imageResolution,
+          modelId: imageOptions.modelId,
+          resolution: imageOptions.resolution,
           prompt,
           aspectRatio,
         }),
@@ -101,7 +101,7 @@ export default function ImageGenPage() {
           Image Generation
         </h1>
         <p className="text-muted-foreground">
-          Create images from a prompt at 1K, 2K, 4K or 8K.
+          Choose Nano Banana 3 (up to 8K) or Nano Banana Pro (up to 4K).
         </p>
       </div>
 
@@ -112,8 +112,7 @@ export default function ImageGenPage() {
             <CardTitle>Create Image</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="font-medium">Nano Banana 3</p>
-            <ImageResolutionPicker value={imageResolution} onChange={setImageResolution} disabled={isGenerating} />
+            <ImageResolutionPicker value={imageOptions} onChange={setImageOptions} disabled={isGenerating} />
 
             {/* Prompt */}
             <div>
@@ -157,7 +156,7 @@ export default function ImageGenPage() {
               ) : (
                 <>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Generate ({IMAGE_CREDITS[imageResolution]} credits)
+                  Generate ({calculateImageCredits(imageOptions.modelId, imageOptions.resolution)} credits)
                 </>
               )}
             </Button>
@@ -167,7 +166,7 @@ export default function ImageGenPage() {
               <TaskProgress
                 taskId={activeTaskId}
                 type="image"
-                modelId={IMAGE_MODEL_ID}
+                modelId={imageOptions.modelId}
                 onComplete={handleComplete}
                 onError={handleError}
               />
@@ -196,7 +195,7 @@ export default function ImageGenPage() {
                     <div className="relative">
                     <img
                       src={img.url}
-                      alt={`AI generated image ${index + 1} using Nano Banana 3 for prompt: ${prompt.slice(0, 80) || "custom prompt"}`}
+                      alt={`AI generated image ${index + 1}`}
                       className="w-full aspect-square object-cover"
                     />
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">

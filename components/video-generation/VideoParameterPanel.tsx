@@ -7,13 +7,14 @@ import type { VideoGenerationParams, VideoModel } from "./VideoGenerationPage";
 
 interface VideoParameterPanelProps {
   model: VideoModel | null;
-  generationMode: string;
+  pairedFrames: boolean;
   params: VideoGenerationParams;
   onParamsChange: (params: VideoGenerationParams) => void;
 }
 
 export function VideoParameterPanel({
   model,
+  pairedFrames,
   params,
   onParamsChange,
 }: VideoParameterPanelProps) {
@@ -47,6 +48,7 @@ export function VideoParameterPanel({
         })}
       </div>
       <OmniOptions
+        pairedFrames={pairedFrames}
         value={{
           duration: params.duration ?? "8",
           resolution: params.resolution ?? "720p",

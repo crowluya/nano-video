@@ -143,7 +143,7 @@ export default function VideoGenPage() {
           Video Generation
         </h1>
         <p className="text-muted-foreground">
-          Create stunning videos with AI - Gemini Omni 1.1 Flash
+          Create stunning videos with AI - Gemini Omni 1.2 Flash
         </p>
       </div>
 
