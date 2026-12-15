@@ -1,4 +1,4 @@
-import { IMAGE_MODEL_ID, IMAGE_CREDITS, DEFAULT_IMAGE_RESOLUTION } from "./image";
+import { IMAGE_MODEL_ID, PRO_IMAGE_MODEL_ID, IMAGE_PRICES, DEFAULT_IMAGE_RESOLUTION } from "./image";
 export const LANGUAGE_MODELS = [
   {
     provider: "openrouter",
@@ -104,16 +104,29 @@ export const LANGUAGE_MODELS = [
 // Kie.ai Image Generation Models
 // =============================================================================
 
+const imageCapabilities = {
+  provider: "kie",
+  features: ["text-to-image", "image-to-image"],
+  aspectRatios: ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "auto"],
+  outputFormats: ["png", "jpg"],
+} as const;
+
 export const KIE_IMAGE_MODELS = [
   {
-    provider: "kie",
+    ...imageCapabilities,
     id: IMAGE_MODEL_ID,
     name: "Nano Banana 3",
     description: "Nano Banana 3 · 1K–8K",
-    features: ["text-to-image", "image-to-image"],
-    aspectRatios: ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "auto"] as const,
-    outputFormats: ["png", "jpg"] as const,
-    creditsPerGeneration: IMAGE_CREDITS[DEFAULT_IMAGE_RESOLUTION],
+    maxReferenceImages: 14,
+    creditsPerGeneration: IMAGE_PRICES[IMAGE_MODEL_ID][DEFAULT_IMAGE_RESOLUTION],
+  },
+  {
+    ...imageCapabilities,
+    id: PRO_IMAGE_MODEL_ID,
+    name: "Nano Banana Pro",
+    description: "Nano Banana Pro · 1K–4K",
+    maxReferenceImages: 8,
+    creditsPerGeneration: IMAGE_PRICES[PRO_IMAGE_MODEL_ID][DEFAULT_IMAGE_RESOLUTION],
   },
 ] as const;
 
@@ -121,20 +134,21 @@ export const KIE_IMAGE_MODELS = [
 // Kie.ai Video Generation Models
 // =============================================================================
 
-export const GEMINI_OMNI_MODEL_ID = "google/gemini-omni-flash-1-1";
+export const GEMINI_OMNI_MODEL_ID = "google/gemini-omni-flash-1-2";
+export const OMNI_FRAME_MAX_SECONDS = 10;
 export const DEFAULT_VIDEO_MODEL_ID: string = GEMINI_OMNI_MODEL_ID;
 
 export const KIE_VIDEO_MODELS = [
   {
     provider: "kie",
     id: GEMINI_OMNI_MODEL_ID,
-    name: "Gemini Omni 1.1 Flash",
-    description: "Google Gemini Omni 1.1 Flash",
+    name: "Gemini Omni 1.2 Flash",
+    description: "Google Gemini Omni 1.2 Flash",
     features: ["text-to-video", "image-to-video", "start-end-frame-to-video", "reference-to-video"],
     aspectRatios: ["16:9", "9:16"],
-    durations: ["4", "6", "8", "10"],
+    durations: ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"],
     resolutions: ["360p", "720p", "1080p", "4k"],
-    maxReferenceImages: 7,
+    maxReferenceImages: 6,
     hasNativeAudio: true,
   },
 ] as const;

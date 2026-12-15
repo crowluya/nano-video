@@ -1,4 +1,4 @@
-import { IMAGE_MODEL_ID } from "@/config/image";
+import { isImageModel } from "@/config/image";
 import { refreshImage } from "@/lib/kie/image-status";
 import { taskOwner } from "@/lib/ai/task-store";
 import { refreshVideo } from "@/lib/kie/video-status";
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
         if (key) continue;
         return ack;
       }
-      if (owner.type === "image" && owner.model === IMAGE_MODEL_ID) {
+      if (owner.type === "image" && isImageModel(owner.model)) {
         const result = await refreshImage(id, owner.userId, owner.model);
         if (result.isComplete) return ack;
         continue;

@@ -175,7 +175,7 @@ test(
           callBackUrl: "https://site.example/api/kie/callback",
           input: {
             prompt: "pan",
-            duration: "8",
+            duration: 8,
             resolution: "720p",
             aspect_ratio: "16:9",
           },
@@ -219,15 +219,42 @@ test(
         },
       );
       await t.test(
+        "Omni 1.2 sends integer seconds and charges the exact selected duration",
+        async () => {
+          const before = await balance();
+          taskId = randomUUID();
+          const result = await submit({ duration: "15", resolution: "360p" });
+          assert.equal((await result.json()).data.creditsUsed, 94);
+          assert.deepEqual(await balance(), [0, 106]);
+          assert.deepEqual(calls.at(-1)?.input, {
+            prompt: "pan",
+            duration: 15,
+            resolution: "360p",
+            aspect_ratio: "16:9",
+          });
+          state = "fail";
+          await Promise.all([poll(), hook()]);
+          assert.deepEqual(await balance(), before);
+        },
+      );
+      await t.test(
         "Reject retired models, settle historical callbacks",
         async () => {
-          for (const legacy of ["veo-3.1-fast", "sora-2-text-to-video"]) {
+          for (const legacy of [
+            "veo-3.1-fast",
+            "sora-2-text-to-video",
+            "google/gemini-omni-flash-1-1",
+          ]) {
+            await db
+              .update(usage)
+              .set({ oneTimeCreditsBalance: 170 })
+              .where(eq(usage.userId, id));
             taskId = randomUUID();
             state = "success";
             const before = await balance();
             const requests = creates;
             const response = await submit(
-              legacy.startsWith("veo")
+              !legacy.startsWith("sora")
                 ? { modelId: legacy, aspectRatio: "9:16" }
                 : { modelId: legacy, n_frames: "10" },
             );
@@ -390,7 +417,7 @@ test(
         },
       );
       await t.test(
-        "Nano Banana 3 debits, editing and concurrent settlement across both APIs",
+        "Nano Banana debits, editing and concurrent settlement across both APIs",
         async (t) => {
           const { POST: generate } = await import(
             "../app/api/generation/image/route"
@@ -409,12 +436,13 @@ test(
             });
           const image = (extra: object, post = generate) =>
             post(request({ modelId, prompt: "product", ...extra }));
-          const status = () => imageStatus(request({ taskId, modelId }));
-          const dashboardStatus = () =>
+          const status = (model = modelId) =>
+            imageStatus(request({ taskId, modelId: model }));
+          const dashboardStatus = (model = modelId) =>
             GET(
               new Request(
                 "https://site.example/api/kie/status?type=image&modelId=" +
-                  modelId +
+                  model +
                   "&taskId=" +
                   taskId,
               ),
@@ -427,7 +455,7 @@ test(
           for (const post of [generate, dashboard]) {
             for (const invalid of [
               { modelId: "google/nano-banana" },
-              { modelId: "nano-banana-pro" },
+              { modelId: "nano-banana-pro", resolution: "8K" },
               { modelId: "midjourney" },
               { modelId: "flux-kontext-pro" },
               { modelId: "flux-kontext-max" },
@@ -555,6 +583,75 @@ test(
           const attempts = await Promise.all([image({}), image({}, dashboard)]);
           assert.deepEqual(attempts.map((r) => r.status).sort(), [200, 400]);
           assert.deepEqual(await balance(), [0, 10]);
+
+          await t.test(
+            "Pro charges the selected resolution and reconciles both APIs and callbacks once",
+            async () => {
+              const pro = "nano-banana-pro";
+              const before = creates;
+              assert.equal((await image({ modelId: pro })).status, 400);
+              assert.equal(creates, before);
+              await db
+                .update(usage)
+                .set({
+                  subscriptionCreditsBalance: 25,
+                  oneTimeCreditsBalance: 55,
+                })
+                .where(eq(usage.userId, id));
+              for (const [resolution, cost] of [
+                ["1K", 60],
+                ["2K", 60],
+                ["4K", 80],
+              ] as const) {
+                taskId = randomUUID();
+                const response = await image(
+                  { modelId: pro, resolution },
+                  dashboard,
+                );
+                assert.equal((await response.json()).data.creditsUsed, cost);
+                assert.equal(calls.at(-1)?.model, pro);
+                assert.deepEqual(await balance(), [0, 80 - cost]);
+                assert.equal((await status()).status, 404);
+                assert.equal((await dashboardStatus()).status, 404);
+                state = "fail";
+                if (resolution === "1K") await hook();
+                else
+                  await Promise.all([
+                    status(pro),
+                    dashboardStatus(pro),
+                    hook(),
+                    hook(),
+                  ]);
+                assert.deepEqual(await balance(), [25, 55]);
+              }
+              taskId = randomUUID();
+              state = "success";
+              const edit = await image({
+                modelId: pro,
+                generationType: "image-to-image",
+                images: ["data:image/png;base64,YQ=="],
+              });
+              assert.equal((await edit.json()).data.creditsUsed, 60);
+              assert.deepEqual(calls.at(-1), {
+                model: pro,
+                callBackUrl: "https://site.example/api/kie/callback",
+                input: {
+                  prompt: "product",
+                  aspect_ratio: "1:1",
+                  resolution: "2K",
+                  output_format: "png",
+                  image_input: ["https://cdn.example/input.png"],
+                },
+              });
+              assert.equal(
+                (await (await status(pro)).json()).data.status,
+                "completed",
+              );
+              state = "fail";
+              await hook();
+              assert.deepEqual(await balance(), [0, 20]);
+            },
+          );
         },
       );
     } finally {

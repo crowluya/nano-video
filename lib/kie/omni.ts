@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KIE_VIDEO_MODELS } from "@/config/models";
+import { KIE_VIDEO_MODELS, OMNI_FRAME_MAX_SECONDS } from "@/config/models";
 import type { GeminiOmniInput, VideoGenerationType } from "./types";
 
 const model = KIE_VIDEO_MODELS[0];
@@ -72,6 +72,8 @@ export function videoSchema(userId: string) {
       if (
         [v.images, v.imageUrls, v.imageUrl].filter(Boolean).length > 1 ||
         !files.every((f) => validImage(f, userId)) ||
+        (mode === "FIRST_AND_LAST_FRAMES_2_VIDEO" &&
+          Number(v.duration) > OMNI_FRAME_MAX_SECONDS) ||
         !checkCount(mode, files.length, model.maxReferenceImages)
       ) {
         ctx.addIssue({

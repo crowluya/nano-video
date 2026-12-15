@@ -52,7 +52,7 @@ export async function prepareVideo(v: VideoInput) {
   );
   const input = omniInput(v.mode, urls, {
     prompt: v.prompt,
-    duration: v.duration ?? "8",
+    duration: Number(v.duration ?? "8"),
     resolution: v.resolution ?? "720p",
     aspect_ratio: v.ratio,
   });

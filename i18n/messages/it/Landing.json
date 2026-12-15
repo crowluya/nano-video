@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NUOVO",
-      "text": "Gemini Omni 1.1 Flash per immagine in video e controllo con primo e ultimo frame",
+      "text": "Gemini Omni 1.2 Flash per immagine in video e controllo con primo e ultimo frame",
       "href": "/"
     },
     "title": "Trasforma un'immagine in video o guida l'arrivo con primo e ultimo frame",
-    "description": "Genera video Gemini Omni 1.1 Flash da una sola immagine di riferimento oppure blocca inizio e fine dello shot per una continuita piu forte in ads, reveal e contenuti social.",
-    "getStarted": "Prova Gemini Omni 1.1 Flash",
+    "description": "Genera video Gemini Omni 1.2 Flash da una sola immagine di riferimento oppure blocca inizio e fine dello shot per una continuita piu forte in ads, reveal e contenuti social.",
+    "getStarted": "Prova Gemini Omni 1.2 Flash",
     "getStartedLink": "/",
     "viewDocs": "Visualizza Documentazione",
     "viewDocsLink": "/"
@@ -335,7 +335,7 @@
       "text": "Da immagine a video e controllo con primo e ultimo frame"
     },
     "title": "Crea movimento da una sola immagine oppure guida lo shot con primo e ultimo frame",
-    "description": "Con Gemini Omni 1.1 Flash puoi animare un singolo still oppure bloccare inizio e fine dello shot quando ti serve piu continuita per ads, reveal e video social.",
+    "description": "Con Gemini Omni 1.2 Flash puoi animare un singolo still oppure bloccare inizio e fine dello shot quando ti serve piu continuita per ads, reveal e video social.",
     "singleImage": {
       "eyebrow": "Da immagine a video",
       "title": "Parti da un frame e trasformalo in uno shot in movimento rifinito",

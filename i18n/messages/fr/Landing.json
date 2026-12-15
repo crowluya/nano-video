@@ -2,12 +2,12 @@
   "Hero": {
     "badge": {
       "label": "NOUVEAU",
-      "text": "Gemini Omni 1.1 Flash pour image vers video et controle par premiere et derniere image",
+      "text": "Gemini Omni 1.2 Flash pour image vers video et controle par premiere et derniere image",
       "href": "/"
     },
     "title": "Transformez une image en video ou guidez la fin avec la premiere et la derniere image",
-    "description": "Generez des videos Gemini Omni 1.1 Flash a partir d'une seule image de reference ou verrouillez le debut et la fin du plan pour plus de continuite dans les publicites, reveals et contenus sociaux.",
-    "getStarted": "Essayer Gemini Omni 1.1 Flash",
+    "description": "Generez des videos Gemini Omni 1.2 Flash a partir d'une seule image de reference ou verrouillez le debut et la fin du plan pour plus de continuite dans les publicites, reveals et contenus sociaux.",
+    "getStarted": "Essayer Gemini Omni 1.2 Flash",
     "getStartedLink": "/",
     "viewDocs": "Voir la Documentation",
     "viewDocsLink": "/"
@@ -335,7 +335,7 @@
       "text": "Image vers video et controle par premiere et derniere image"
     },
     "title": "Creez du mouvement a partir d'une image ou guidez le plan avec la premiere et la derniere image",
-    "description": "Avec Gemini Omni 1.1 Flash, vous pouvez animer une image fixe ou verrouiller l'ouverture et la fin du plan lorsque vous avez besoin d'une meilleure continuite pour les publicites, reveals et videos sociales.",
+    "description": "Avec Gemini Omni 1.2 Flash, vous pouvez animer une image fixe ou verrouiller l'ouverture et la fin du plan lorsque vous avez besoin d'une meilleure continuite pour les publicites, reveals et videos sociales.",
     "singleImage": {
       "eyebrow": "Image vers video",
       "title": "Partez d'une image et transformez-la en plan anime de qualite",

@@ -5,7 +5,7 @@
       "text": "登録で {welcomeCredits, number} クレジット"
     },
     "title": "Nano Banana Video - AIビデオジェネレーター",
-    "description": "商品写真、ポートレート、Nano Banana で作った画像を Gemini Omni 1.1 Flash で動画にできます。",
+    "description": "商品写真、ポートレート、Nano Banana で作った画像を Gemini Omni 1.2 Flash で動画にできます。",
     "getStarted": "作成開始",
     "viewGallery": "ギャラリーを見る",
     "sellingPoints": {
@@ -45,7 +45,7 @@
           },
           {
             "title": "高品質出力",
-            "description": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚."
+            "description": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (開始・終了フレーム 3–10s) · ネイティブ音声 · 参照画像は最大6枚."
           },
           {
             "title": "高速生成",
@@ -100,7 +100,7 @@
         "details": [
           {
             "title": "参照からビデオ",
-            "description": "参照画像は最大7枚"
+            "description": "参照画像は最大6枚"
           },
           {
             "title": "スムーズなトランジション",
@@ -121,7 +121,7 @@
         "details": [
           {
             "title": "迅速な納期",
-            "description": "Gemini Omni 1.1 Flash · ネイティブ音声 · 参照画像は最大7枚."
+            "description": "Gemini Omni 1.2 Flash · ネイティブ音声 · 参照画像は最大6枚."
           },
           {
             "title": "リアルタイム進捗",
@@ -184,7 +184,7 @@
       "text": "1 枚画像から動画生成と開始・終了フレーム制御"
     },
     "title": "1 枚の画像から動きを作ることも、開始フレームと終了フレームでショットを導くこともできます",
-    "description": "Gemini Omni 1.1 Flash を使えば、1 枚の静止画を動画に変換したり、開始フレームと終了フレームを固定して広告、演出、SNS 向け動画の連続性をより強くコントロールできます。",
+    "description": "Gemini Omni 1.2 Flash を使えば、1 枚の静止画を動画に変換したり、開始フレームと終了フレームを固定して広告、演出、SNS 向け動画の連続性をより強くコントロールできます。",
     "singleImage": {
       "eyebrow": "1 枚画像から動画",
       "title": "1 枚のフレームから完成度の高い動くショットへ",
@@ -230,11 +230,11 @@
     "items": [
       {
         "question": "Nano Bananaをビデオに変換する方法は？",
-        "answer": "画像をアップロードし、動きを説明して Gemini Omni 1.1 Flash で動画を生成します。Nano Banana で元の画像を作成・編集し、Gemini Omni 1.1 Flash で動きを加えます。"
+        "answer": "画像をアップロードし、動きを説明して Gemini Omni 1.2 Flash で動画を生成します。Nano Banana で元の画像を作成・編集し、Gemini Omni 1.2 Flash で動きを加えます。"
       },
       {
         "question": "Nano Banana to Videoは無料ですか？",
-        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。 または {imageCredits, number} クレジットで Nano Banana 3 の画像（2K）を1枚生成できます。"
+        "answer": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.2 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。 または {imageCredits, number} クレジットで Nano Banana 3 の画像（2K）を1枚生成できます。"
       },
       {
         "question": "Nano Bananaビデオからウォーターマークを削除する方法は？",
@@ -250,7 +250,7 @@
       },
       {
         "question": "どのビデオ形式がサポートされていますか？",
-        "answer": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚."
+        "answer": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (開始・終了フレーム 3–10s) · ネイティブ音声 · 参照画像は最大6枚."
       },
       {
         "question": "使用するにはアカウントを作成する必要がありますか？",
@@ -263,8 +263,8 @@
     ]
   },
   "CTA": {
-    "title": "今すぐ Nano Banana 3 の画像を動画に変換",
-    "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.1 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。",
+    "title": "今すぐ Nano Banana 3 / Nano Banana Pro の画像を動画に変換",
+    "description": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。Gemini Omni 1.2 Flash (360p · 4s) の動画1本に {videoCredits, number} クレジットを使用します。",
     "button": "今すぐ無料で試す",
     "trustText": "世界中のクリエイターに信頼されています",
     "features": {
@@ -298,7 +298,7 @@
   },
   "VideoGeneration": {
     "title": "Nano Banana 動画生成ツール",
-    "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
+    "subtitle": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (開始・終了フレーム 3–10s)",
     "costPerGeneration": "生成あたりのコスト",
     "selectModel": "モデルを選択",
     "availableCredits": "利用可能",
@@ -352,8 +352,8 @@
       "generating": "ストーリーボードを生成中...",
       "upgradeRequired": "マスターモードを使用するにはアップグレードが必要です",
       "noImages": "まず画像をアップロードしてください",
-      "singleImageRequired": "Gemini Omni 1.1 Flash 用に1枚の画像をアップロード",
-      "dualImageRequired": "Gemini Omni 1.1 Flash 用に2枚の画像をアップロード",
+      "singleImageRequired": "Gemini Omni 1.2 Flash 用に1枚の画像をアップロード",
+      "dualImageRequired": "Gemini Omni 1.2 Flash 用に2枚の画像をアップロード",
       "result": "生成されたストーリーボードプロンプト",
       "applyToPrompt": "プロンプトに適用",
       "fast": "高速",
@@ -386,14 +386,14 @@
       "videos": "動画 (720p · 8s) × {count, number}",
       "drafts": "または下書き動画 (360p · 4s) × {count, number}",
       "images": "または画像 (Nano Banana 3 · {resolution}) × {count, number}",
-      "video": "Gemini Omni 1.1 Flash · 360p–4K · 4–10s · ネイティブ音声 · 参照画像は最大7枚.",
-      "image": "Nano Banana 3 · 1K–8K · テキストから画像 / 画像から画像",
+      "video": "Gemini Omni 1.2 Flash · 360p–4K · 3–15s (開始・終了フレーム 3–10s) · ネイティブ音声 · 参照画像は最大6枚.",
+      "image": "Nano Banana 3 · 1K–8K / Nano Banana Pro · 1K–4K · テキストから画像 / 画像から画像",
       "license": "ウォーターマークなし · 商用ライセンス",
       "refund": "生成に失敗するとクレジットが自動で全額返還されます。"
     }
   },
   "ImageGeneration": {
-    "title": "Nano Banana 3 画像ジェネレーター",
+    "title": "Nano Banana 3 / Nano Banana Pro 画像ジェネレーター",
     "subtitle": "テキストから画像を生成したり、参照画像を編集したりできます。標準解像度は2Kです。",
     "costPerGeneration": "生成あたりのコスト",
     "selectModel": "モデルを選択",
@@ -434,7 +434,7 @@
     "invalidResponse": "画像またはタスク ID がありません"
   },
   "ImageDemo": {
-    "title": "Nano Banana 3 画像ジェネレーター",
+    "title": "Nano Banana 3 / Nano Banana Pro 画像ジェネレーター",
     "loginPrompt": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。 Nano Banana 3 · 2K — {imageCredits, number} クレジット",
     "loginButton": "サインイン"
   },
@@ -539,6 +539,6 @@
     "prompts": "動画プロンプトを見る",
     "costs": "必要クレジットを見る",
     "welcome": "Google で登録すると {welcomeCredits, number} クレジットが付与されます。",
-    "notes": "16:9 / 9:16 · 参照画像は最大7枚 · ウォーターマークなし. 生成に失敗するとクレジットが自動で全額返還されます。"
+    "notes": "3–15s (開始・終了フレーム 3–10s) · 16:9 / 9:16 · 参照画像は最大6枚 · ウォーターマークなし. 生成に失敗するとクレジットが自動で全額返還されます。"
   }
 }

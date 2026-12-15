@@ -1,22 +1,27 @@
 "use client";
 import { trackFunnel } from "@/lib/analytics/funnel";
 import { useLocale, useTranslations } from "next-intl";
-import { GEMINI_OMNI_MODEL_ID, KIE_VIDEO_MODELS } from "@/config/models";
+import { KIE_VIDEO_MODELS, OMNI_FRAME_MAX_SECONDS } from "@/config/models";
 import { calculateVideoCredits, WELCOME_BONUS_CREDITS } from "@/config/credits";
 
 export const draft = { duration: "4", resolution: "360p" };
 export const defaults = { duration: "8", resolution: "720p" };
 export function OmniOptions({
+  pairedFrames = false,
   value,
   onChange,
 }: {
+  pairedFrames?: boolean;
   value: typeof defaults;
   onChange: (v: typeof defaults) => void;
 }) {
   const t = useTranslations("NanoBananaVideo.VideoGeneration.parameterPanel");
   const trial = useTranslations("NanoBananaVideo.CTA");
   const zh = useLocale() === "zh";
-  const model = KIE_VIDEO_MODELS.find((m) => m.id === GEMINI_OMNI_MODEL_ID)!;
+  const model = KIE_VIDEO_MODELS[0];
+  const durations = pairedFrames
+    ? model.durations.filter((s) => Number(s) <= OMNI_FRAME_MAX_SECONDS)
+    : model.durations;
   return (
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
@@ -72,8 +77,14 @@ export function OmniOptions({
           <p className="text-xs text-muted-foreground mb-2">
             {t(key + ".label")}
           </p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {model[key === "resolution" ? "resolutions" : "durations"].map(
+          <div
+            className={
+              key === "duration"
+                ? "grid grid-cols-4 gap-1.5"
+                : "grid grid-cols-2 gap-1.5"
+            }
+          >
+            {(key === "resolution" ? model.resolutions : durations).map(
               (option) => (
                 <button
                   key={option}

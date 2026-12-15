@@ -44,7 +44,7 @@ const featuresImages: ImageConfig[] = [
   },
   {
     filename: 'feature-ai-models.webp',
-    prompt: 'A two-step workflow showing Nano Banana 3 image creation followed by Gemini Omni 1.1 Flash video generation. Modern tech visualization, clean data visualization style, gradient colors.',
+    prompt: 'A two-step workflow showing Nano Banana 3 image creation followed by Gemini Omni 1.2 Flash video generation. Modern tech visualization, clean data visualization style, gradient colors.',
     model: 'google/nano-banana',
     aspectRatio: '16:9'
   },
