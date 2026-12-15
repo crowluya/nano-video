@@ -532,6 +532,7 @@ export const adJobs = pgTable(
         revision: number;
         fingerprint?: string;
         selection?: string | null;
+        preparation?: import("@/lib/ad-studio/model").ExportProgress;
       }>()
       .notNull(),
     result: jsonb('result_json').$type<{ url: string }>(),

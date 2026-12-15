@@ -5,6 +5,9 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    "/api/cron/reconcile-ads": ["./public/ads/*.mp3"],
+  },
   ...(process.env.NEXT_DIST_DIR
     ? {
         distDir: process.env.NEXT_DIST_DIR,

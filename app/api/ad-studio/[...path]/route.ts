@@ -66,7 +66,7 @@ async function handle(req: Request, path: string[]) {
     const owned = and(eq(jobs.id, uuid.parse(id)), eq(jobs.userId, uid));
     const [job] = await db.select().from(jobs).where(owned);
     if (!job) throw missing();
-    await advance(id, provider);
+    await advance(id, provider, false);
     const [updated] = await db.select().from(jobs).where(owned);
     return {
       id,
@@ -107,7 +107,7 @@ async function handle(req: Request, path: string[]) {
     .parse(await body());
   const result = await enqueue(uid, id, action, key, revision);
   if (!result.ids.length) throw new AdError(402, "Insufficient credits");
-  await reconcile(provider, id);
+  if (action !== "export") await reconcile(provider, id);
   return result;
 }
 async function route(

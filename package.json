@@ -122,6 +122,7 @@
     "framer-motion": "^12.6.3",
     "gray-matter": "^4.0.3",
     "input-otp": "^1.4.2",
+    "ipaddr.js": "2.2.0",
     "js-cookie": "^3.0.5",
     "lucide-react": "^0.548.0",
     "motion": "^12.23.6",

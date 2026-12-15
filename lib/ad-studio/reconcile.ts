@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   adJobs as jobs,
@@ -10,6 +10,11 @@ import { active, projectFor, refund } from "./credits";
 import { selected } from "./model";
 
 export interface Provider {
+  prepare?: (
+    j: AdJob,
+    p: AdProject,
+  ) => Promise<NonNullable<AdJob["input"]["preparation"]>>;
+  cleanup?: (id: string) => Promise<void>;
   submit: (j: AdJob, p: AdProject) => Promise<string>;
   status: (j: AdJob) => Promise<"pending" | "failed" | { url: string }>;
   persist: (j: AdJob, url: string) => Promise<string>;
@@ -27,12 +32,18 @@ const current = (j: AdJob) =>
 
 // The lease is committed before any network call. Only queued jobs can be
 // submitted. An abandoned submission without an ID is refunded, never resent.
-async function claim(id: string) {
+// Only the scheduled worker may start export work. Polling and callbacks
+// can still settle submitted jobs without running encoders.
+const pollable = or(
+  eq(jobs.kind, "shot_video"),
+  isNotNull(jobs.providerTaskId),
+);
+async function claim(id: string, worker: boolean) {
   return db.transaction(async (tx) => {
     const [j] = await tx
       .select()
       .from(jobs)
-      .where(and(eq(jobs.id, id), due))
+      .where(and(eq(jobs.id, id), due, worker ? undefined : pollable))
       .for("update", { skipLocked: true });
     if (!j) return;
     if (j.status === "queued") {
@@ -46,7 +57,12 @@ async function claim(id: string) {
           and(
             eq(jobs.userId, j.userId),
             isNull(jobs.completedAt),
-            inArray(jobs.status, ["submitting", "running", "persisting"]),
+            inArray(jobs.status, [
+              "preparing",
+              "submitting",
+              "running",
+              "persisting",
+            ]),
           ),
         )
         .limit(3);
@@ -58,22 +74,55 @@ async function claim(id: string) {
         return;
       }
     }
+    const prepare =
+      j.kind === "export_compose" &&
+      (j.status === "queued" || j.status === "preparing");
     const [claimed] = await tx
       .update(jobs)
       .set({
-        status: j.status === "queued" ? "submitting" : j.status,
+        status: prepare
+          ? "preparing"
+          : j.status === "queued"
+            ? "submitting"
+            : j.status,
         startedAt: j.startedAt ?? new Date(),
         attemptCount: j.attemptCount + 1,
-        leaseUntil: sql`now()+interval '10 minutes'`,
+        leaseUntil: prepare
+          ? sql`now()+interval '2 minutes'`
+          : sql`now()+interval '10 minutes'`,
       })
       .where(eq(jobs.id, j.id))
       .returning();
-    return { job: claimed, submit: j.status === "queued" };
+    return { job: claimed, submit: prepare || j.status === "queued" };
   });
 }
 
-async function finish(j: AdJob, url?: string) {
-  await db.transaction(async (tx) => {
+// A terminal export with a non-null lease has a durable cleanup obligation.
+// Never roll back settlement because an object store deletion failed.
+async function clean(id: string, provider: Provider) {
+  if (!provider.cleanup) return;
+  try {
+    await provider.cleanup(id);
+  } catch {
+    await db
+      .update(jobs)
+      .set({ leaseUntil: sql`now()+interval '2 minutes'` })
+      .where(
+        and(
+          eq(jobs.id, id),
+          isNotNull(jobs.completedAt),
+          isNotNull(jobs.leaseUntil),
+        ),
+      );
+    return;
+  }
+  await db
+    .update(jobs)
+    .set({ leaseUntil: null })
+    .where(and(eq(jobs.id, id), isNotNull(jobs.completedAt)));
+}
+async function finish(j: AdJob, provider: Provider, url?: string) {
+  const cleanup = await db.transaction(async (tx) => {
     const p = await projectFor(tx, j.userId, j.projectId, true);
     const [locked] = await tx
       .select()
@@ -90,7 +139,7 @@ async function finish(j: AdJob, url?: string) {
         status: failed ? "failed" : "succeeded",
         refunded,
         result: url ? { url } : null,
-        leaseUntil: null,
+        leaseUntil: j.kind === "export_compose" ? new Date() : null,
         lastError: failed ? "Generation failed" : null,
       })
       .where(current(j));
@@ -129,21 +178,41 @@ async function finish(j: AdJob, url?: string) {
             ? "ready"
             : "draft";
     await tx.update(projects).set(patch).where(eq(projects.id, p.id));
+    return j.kind === "export_compose";
   });
+  if (cleanup) await clean(j.id, provider);
 }
 
-export async function advance(id: string, provider: Provider) {
-  const work = await claim(id);
+export async function advance(id: string, provider: Provider, worker = true) {
+  const work = await claim(id, worker);
   if (!work) return;
-  const j = work.job;
+  let j = work.job;
   if (work.submit) {
     let task: string;
     try {
       const p = await projectFor(db, j.userId, j.projectId);
+      if (j.status === "preparing") {
+        if (!provider.prepare) throw new Error("Missing export preparation");
+        const preparation = await provider.prepare(j, p);
+        const [saved] = await db
+          .update(jobs)
+          .set({
+            input: { ...j.input, preparation },
+            status: preparation.ready ? "submitting" : "preparing",
+            leaseUntil: preparation.ready
+              ? sql`now()+interval '10 minutes'`
+              : null,
+          })
+          .where(current(j))
+          .returning();
+        // Persist the claim before the only irreversible provider call.
+        if (!saved || !preparation.ready) return;
+        j = saved;
+      }
       task = await provider.submit(j, p);
       if (!task) throw new Error("Missing task ID");
     } catch {
-      return finish(j);
+      return finish(j, provider);
     }
     // Never treat a database error after upstream acceptance as a new submission.
     await db
@@ -152,13 +221,13 @@ export async function advance(id: string, provider: Provider) {
       .where(current(j));
     return;
   }
-  if (!j.providerTaskId) return finish(j);
+  if (!j.providerTaskId) return finish(j, provider);
   let state: Awaited<ReturnType<Provider["status"]>>;
   try {
-    state = j.result ?? (await provider.status(j));
+    state = await provider.status(j);
     if (state === "pending") {
       if (j.startedAt && Date.now() - j.startedAt.getTime() > 86400000)
-        return finish(j);
+        return finish(j, provider);
       await db
         .update(jobs)
         .set({ leaseUntil: sql`now()+interval '4 seconds'` })
@@ -171,34 +240,58 @@ export async function advance(id: string, provider: Provider) {
         .set({ status: "persisting", result: state })
         .where(current(j));
       const url = await provider.persist(j, state.url);
-      return finish(j, url);
+      return finish(j, provider, url);
     }
   } catch {
     if (j.startedAt && Date.now() - j.startedAt.getTime() > 86400000)
-      return finish(j);
+      return finish(j, provider);
     await db
       .update(jobs)
       .set({
         leaseUntil: sql`now()+interval '30 seconds'`,
+        // Temporary result URLs may expire. Refresh the authoritative
+        // provider status on every retry without resubmitting the job.
+        result: null,
+        status: "running",
         lastError: "Retrying status or storage",
       })
       .where(current(j));
     return;
   }
-  return finish(j);
+  return finish(j, provider);
 }
 export const BATCH_SIZE = 20;
 export async function reconcile(provider: Provider, projectId?: string) {
+  const worker = !projectId;
+  const started = Date.now();
+  const cleanupDue = and(
+    eq(jobs.kind, "export_compose"),
+    isNotNull(jobs.completedAt),
+    sql`${jobs.leaseUntil} <= now()`,
+  );
   const list = await db.transaction((tx) =>
     tx
-      .select({ id: jobs.id })
+      .select({ id: jobs.id, completed: jobs.completedAt })
       .from(jobs)
-      .where(and(due, projectId ? eq(jobs.projectId, projectId) : undefined))
+      .where(
+        projectId
+          ? and(due, eq(jobs.projectId, projectId), pollable)
+          : or(due, cleanupDue),
+      )
       .orderBy(asc(jobs.updatedAt))
       .limit(BATCH_SIZE)
       .for("update", { skipLocked: true }),
   );
-  for (let i = 0; i < list.length; i += 3)
-    await Promise.all(list.slice(i, i + 3).map((j) => advance(j.id, provider)));
-  return list.length;
+  let checked = 0;
+  for (let i = 0; i < list.length; i += 3) {
+    if (worker && Date.now() - started >= 20000) break;
+    const group = list.slice(i, i + 3);
+    await Promise.all(
+      group.map((j) =>
+        j.completed ? clean(j.id, provider) : advance(j.id, provider, worker),
+      ),
+    );
+    checked += group.length;
+  }
+  return checked;
 }

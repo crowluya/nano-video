@@ -2,8 +2,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { serverUploadFile } from "@/lib/cloudflare/r2";
 import { getKieClient } from "@/lib/kie/client";
 import { videoRequest, kieStatus } from "./kie-video";
-import { renderSequence, submitFal, falStatus } from "./fal-compose";
-import { mediaKey, persist } from "./r2-persist";
+import {
+  prepareSequence,
+  preparedInput,
+  submitFal,
+  falStatus,
+} from "./fal-compose";
+import { cleanupExport, tempPrefix, persist } from "./r2-persist";
 import type { Provider } from "../reconcile";
 
 function signature(id: string) {
@@ -24,6 +29,21 @@ export function verifyCallback(id: string, token: string) {
   );
 }
 export const provider: Provider = {
+  async prepare(j, p) {
+    return prepareSequence(
+      p,
+      async (name, data, contentType) =>
+        (
+          await serverUploadFile({
+            data,
+            contentType,
+            key: tempPrefix(j.id) + name,
+          })
+        ).url,
+      j.input.preparation,
+    );
+  },
+  cleanup: (id) => cleanupExport(id),
   async submit(j, p) {
     const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
     const token = signature(j.id);
@@ -40,12 +60,8 @@ export const provider: Provider = {
         callBackUrl: callback,
       });
     }
-    const payload = await renderSequence(
-      p,
-      async (name, data, contentType) =>
-        (await serverUploadFile({ data, contentType, key: mediaKey(j, name) }))
-          .url,
-    );
+    if (!j.input.preparation) throw new Error("Export was not prepared");
+    const payload = preparedInput(p, j.input.preparation);
     return submitFal(payload, callback);
   },
   status: (j) =>

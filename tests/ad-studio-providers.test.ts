@@ -1,11 +1,25 @@
+import {
+  boundedBody,
+  mediaTarget,
+  withSizedBody,
+  cleanupExport,
+} from "../lib/ad-studio/providers/r2-persist";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { defaults, editShot, type Brief } from "../lib/ad-studio/model";
+import {
+  defaults,
+  editShot,
+  subtitles,
+  type ExportProgress,
+  type Brief,
+} from "../lib/ad-studio/model";
 import { videoRequest } from "../lib/ad-studio/providers/kie-video";
 import {
   sequence,
   composeInput,
-  renderSequence,
+  prepareSequence,
+  preparedInput,
+  type Upload,
   wrapCaption,
 } from "../lib/ad-studio/providers/fal-compose";
 import { normalizePlan } from "../lib/ad-studio/planner";
@@ -73,7 +87,7 @@ test("TC-14 single silent visual track with matching captions, card and music", 
     { timestamp: 0, duration: 16000, url: "music" },
   ]);
 });
-test("TC-14 FFmpeg fixture strips audio and renders PNG overlays", async (t) => {
+test("TC-14 FFmpeg fixture strips audio and renders PNG overlays", async () => {
   const sample = execFileSync("ffmpeg", [
     "-loglevel",
     "error",
@@ -93,15 +107,7 @@ test("TC-14 FFmpeg fixture strips audio and renders PNG overlays", async (t) => 
     "mp4",
     "-",
   ]);
-  t.mock.method(
-    globalThis,
-    "fetch",
-    async () =>
-      new Response(new Uint8Array(sample), {
-        headers: { "content-length": String(sample.length) },
-      }),
-  );
-  const output = await renderSequence(project, async (name, data, type) => {
+  const upload: Upload = async (name, data, type) => {
     const probe = JSON.parse(
       execFileSync(
         "ffprobe",
@@ -117,7 +123,22 @@ test("TC-14 FFmpeg fixture strips audio and renders PNG overlays", async (t) => 
       assert.equal(Number(s.duration), [6, 8, 2][Number(name[5])]);
     } else assert.equal(s.codec_type, "audio");
     return name;
+  };
+  const download = async () => ({
+    body: boundedBody(
+      (async function* () {
+        yield sample;
+      })(),
+    ),
+    size: sample.length,
   });
+  let progress: ExportProgress = { mode: "local", clips: [], ready: false };
+  for (let i = 0; i < 4; i++) {
+    progress = await prepareSequence(project, upload, progress, download);
+    assert.equal(progress.clips.length, Math.min(i + 1, 3));
+    assert.equal(progress.ready, i === 3);
+  }
+  const output = preparedInput(project, progress);
   assert.equal(output.tracks[0].keyframes.length, 3);
 });
 test("TC-15 invalid script durations and invented prices", () => {
@@ -225,5 +246,193 @@ test("Keep subtitle words intact and recompute beats when retiming", () => {
   assert.doesNotMatch(
     videoRequest(input, shorter).request.input.prompt,
     /8–12s/,
+  );
+});
+
+test("P0-3 camera numbers survive; only confirmed commercial claims are allowed", () => {
+  const brief = {
+    ...input,
+    product: { ...input.product, price: "$99", cta: "Save 20% off" },
+  };
+  const camera = "35mm lens, 45-degree pan, 3-second dolly, 360 orbit, 2 hands";
+  const shot = (subtitleText: string, prompt = camera) =>
+    normalizePlan(brief, {
+      appearance: "black",
+      shots: [{ durationSeconds: 14, prompt, subtitleText }],
+    }).shots[0];
+  assert.equal(shot("$99 · Save 20% off").prompt, camera);
+  assert.equal(shot("$99 · Save 20% off").subtitleText, "$99 · Save 20% off");
+  for (const text of [
+    "$9",
+    "$999",
+    "29 USD",
+    "10元",
+    "5折",
+    "50% off",
+    "Buy at a discount",
+    "FDA approved",
+    "ISO 9001",
+    "CE certified",
+    "保证",
+    "官方认证",
+    "guaranteed",
+  ]) {
+    assert.equal(shot(text).subtitleText, "", text);
+    assert.notEqual(shot("", text).prompt, text);
+  }
+});
+
+test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", async (t) => {
+  for (const key of ["FFMPEG_PATH", "AD_EXPORT_MODE"]) {
+    const old = process.env[key];
+    t.after(() => {
+      if (old === undefined) delete process.env[key];
+      else process.env[key] = old;
+    });
+  }
+  process.env.AD_EXPORT_MODE = "local";
+  process.env.FFMPEG_PATH = "/nonexistent/ffmpeg";
+  const uploads: string[] = [];
+  const upload: Upload = async (name, data, type) => {
+    uploads.push(name);
+    if (name === "card.png") {
+      const info = await (await import("sharp")).default(data).metadata();
+      assert.deepEqual(
+        [type, info.format, info.width, info.height],
+        ["image/png", "png", 360, 640],
+      );
+    } else assert.equal(type, "audio/mpeg");
+    return "https://cdn.example/" + name;
+  };
+  const noDownload = async (): Promise<never> =>
+    assert.fail("Cloud export tried to download a clip");
+  const progress = await prepareSequence(
+    project,
+    upload,
+    undefined,
+    noDownload,
+  );
+  assert.equal(progress.mode, "cloud");
+  assert.deepEqual(uploads, ["card.png", "score.mp3"]);
+  const { tracks } = preparedInput(project, progress);
+  assert.deepEqual(
+    tracks[0].keyframes.map((f) => [f.url, f.timestamp, f.duration]),
+    [
+      ["https://example.org/0.mp4", 0, 6000],
+      ["https://example.org/1.mp4", 6000, 8000],
+      ["https://cdn.example/card.png", 14000, 2000],
+    ],
+  );
+  assert.deepEqual(
+    tracks[1].keyframes.map((f) => [f.timestamp, f.duration]),
+    [
+      [0, 10000],
+      [10000, 6000],
+    ],
+  );
+  process.env.AD_EXPORT_MODE = "cloud";
+  const silent: AdProject = {
+    ...project,
+    shots: [...shots, ...shots],
+    targetDurationSeconds: 28,
+    endCardSeconds: 0,
+    timeline: { ...defaults, music: "off" },
+  };
+  const direct = await prepareSequence(silent, upload, undefined, noDownload);
+  assert.equal(preparedInput(silent, direct).tracks.length, 1);
+  assert.equal(uploads.length, 2);
+});
+test("P0-1 cleanup stays in the temporary job prefix and reports partial failures", async () => {
+  type CommandInput = {
+    Prefix?: string;
+    Delete?: { Objects: { Key: string }[] };
+  };
+  const commands: CommandInput[] = [];
+  const client = {
+    send: async ({ input }: { input: CommandInput }) => {
+      commands.push(input);
+      if (input.Prefix)
+        return {
+          Contents: [
+            { Key: "ad-studio-tmp/abc/card.png" },
+            { Key: "ad-studio-tmp/abcd/card.png" },
+            { Key: "ad-studio/u/p/abc-result.mp4" },
+          ],
+        };
+      return commands.length > 2 ? { Errors: [{ Code: "Denied" }] } : {};
+    },
+  } as unknown as Parameters<typeof cleanupExport>[1];
+  await cleanupExport("abc", client);
+  assert.equal(commands[0].Prefix, "ad-studio-tmp/abc/");
+  assert.deepEqual(commands[1].Delete?.Objects, [
+    { Key: "ad-studio-tmp/abc/card.png" },
+  ]);
+  await assert.rejects(() => cleanupExport("abc", client), /Incomplete/);
+});
+test("P1-3 rejects non-public addresses including mixed DNS responses", async () => {
+  const valid = { address: "93.184.216.34", family: 4 };
+  for (const host of [
+    "localhost",
+    "127.1",
+    "10.0.0.1",
+    "169.254.169.254",
+    "192.168.1.1",
+    "172.16.1.1",
+    "[::1]",
+    "[::ffff:127.0.0.1]",
+    "[fd00::1]",
+    "[fe80::1]",
+    "0.0.0.0",
+    "foo.local.",
+  ]) {
+    await assert.rejects(
+      () => mediaTarget("https://" + host + "/a", async () => [valid]),
+      /Invalid|Non-public/,
+      host,
+    );
+  }
+  const url = "https://cdn.example/a";
+  await assert.rejects(
+    () =>
+      mediaTarget(url, async () => [valid, { address: "10.1.2.3", family: 4 }]),
+    /Non-public/,
+  );
+  assert.deepEqual(
+    (await mediaTarget(url, async () => [valid])).endpoint,
+    valid,
+  );
+});
+test("P1-3 bounded media handles chunked and known lengths, fails closed on truncation or overflow", async () => {
+  const send = async (size?: number, limit = 6) =>
+    withSizedBody(
+      {
+        size,
+        body: boundedBody(
+          (async function* () {
+            yield Buffer.from("abc");
+            yield Buffer.from("def");
+          })(),
+          size,
+          limit,
+        ),
+      },
+      async (stream, length) => {
+        let s = "";
+        for await (const chunk of stream) s += chunk;
+        return [s, length];
+      },
+    );
+  for (const size of [undefined, 6])
+    assert.deepEqual(await send(size), ["abcdef", 6]);
+  await assert.rejects(() => send(undefined, 5), /exceeds/);
+  await assert.rejects(() => send(7), /incomplete/);
+  await assert.rejects(() => send(5), /exceeds/);
+});
+
+test("SRT follows the cumulative clock across blank shots and minute boundaries", () => {
+  const blank = { durationSeconds: 15, subtitleText: "" };
+  assert.equal(
+    subtitles([blank, blank, blank, blank, ...shots]),
+    "1\r\n00:01:00,000 --> 00:01:06,000\r\n灯 Light 0\r\n\r\n2\r\n00:01:06,000 --> 00:01:14,000\r\n灯 Light 1",
   );
 });

@@ -23,6 +23,7 @@ test(
     const { health, cron } = await import("../lib/ad-studio/cron");
     const uid = crypto.randomUUID(),
       other = crypto.randomUUID();
+    let actor = other;
     const shots = Array.from({ length: 5 }, () =>
       editShot({
         shotId: crypto.randomUUID(),
@@ -128,9 +129,9 @@ test(
     });
     await t.test("TC-11 owner checks", async () => {
       for (const call of [
-        projectFor(db, other, p.id),
-        enqueue(other, p.id, shot, "key", 0),
-        enqueue(other, p.id, "export", "key", 0),
+        () => projectFor(db, other, p.id),
+        () => enqueue(other, p.id, shot, "key", 0),
+        () => enqueue(other, p.id, "export", "key", 0),
       ])
         await assert.rejects(call, { status: 404 });
     });
@@ -139,7 +140,7 @@ test(
       async () => {
         require.cache[require.resolve("../lib/auth/server")] = {
           loaded: true,
-          exports: { getSession: async () => ({ user: { id: other } }) },
+          exports: { getSession: async () => ({ user: { id: actor } }) },
         } as NodeModule;
         const { GET: handle } = await import(
           "../app/api/ad-studio/[...path]/route"
@@ -200,6 +201,108 @@ test(
       );
       assert.equal((await logs()).length, 4);
     });
+    await t.test(
+      "Export POST only queues, worker checkpoints once, refreshes expired URLs and retries cleanup",
+      async () => {
+        actor = uid;
+        const [copy] = await db
+          .insert(adProjects)
+          .values({
+            ...p,
+            id: crypto.randomUUID(),
+            shots: shots.map((s) => ({
+              ...s,
+              selectedAssetId: s.shotId,
+              versions: [
+                {
+                  id: s.shotId,
+                  url: "https://cdn.example/clip.mp4",
+                  fingerprint: s.fingerprint,
+                },
+              ],
+            })),
+          })
+          .returning();
+        const { POST } = await import("../app/api/ad-studio/[...path]/route");
+        const path = ["projects", copy.id, "export"];
+        const res = await POST(
+          new Request("http://localhost/api/ad-studio/" + path.join("/"), {
+            method: "POST",
+            headers: { "Idempotency-Key": crypto.randomUUID() },
+            body: JSON.stringify({ revision: 0 }),
+          }),
+          { params: Promise.resolve({ path }) },
+        );
+        assert.equal(res.status, 200);
+        const jobId = (await res.json()).ids[0];
+        const read = async () =>
+          (await db.select().from(adJobs).where(eq(adJobs.id, jobId)))[0];
+        const expire = async () =>
+          db
+            .update(adJobs)
+            .set({ leaseUntil: new Date(0) })
+            .where(eq(adJobs.id, jobId));
+        let submits = 0,
+          checks = 0,
+          cleanups = 0;
+        const exp: Provider = {
+          prepare: async (j) => ({
+            mode: "local",
+            clips: [...(j.input.preparation?.clips ?? []), "clip"],
+            ready: !!j.input.preparation,
+          }),
+          submit: async (j) => {
+            assert.equal(j.input.preparation?.clips.length, 2);
+            submits++;
+            return crypto.randomUUID();
+          },
+          status: async () => ({ url: ++checks === 1 ? "expired" : "fresh" }),
+          persist: async (_, url) => {
+            if (url === "expired") throw Error("410");
+            assert.equal(url, "fresh");
+            return "https://cdn.example/final.mp4";
+          },
+          cleanup: async () => {
+            if (++cleanups === 1) throw Error("503");
+          },
+        };
+        await reconcile(exp, copy.id);
+        await advance(jobId, exp, false);
+        assert.equal((await read()).status, "queued");
+        await advance(jobId, exp);
+        assert.equal((await read()).status, "preparing");
+        assert.equal(submits, 0);
+        await Promise.all([advance(jobId, exp), advance(jobId, exp)]);
+        assert.equal(submits, 1);
+        if (!checks) await advance(jobId, exp);
+        const retry = await read();
+        assert.equal(retry.status, "running");
+        assert.equal(retry.result, null);
+        await expire();
+        await advance(jobId, exp);
+        const done = await read();
+        assert.equal(done.status, "succeeded");
+        assert.ok(done.leaseUntil);
+        assert.equal(done.result?.url, "https://cdn.example/final.mp4");
+        assert.equal(checks, 2);
+        assert.equal(submits, 1);
+        await expire();
+        await reconcile(exp);
+        assert.equal(cleanups, 2);
+        assert.equal((await read()).leaseUntil, null);
+        const failed = (await enqueue(uid, copy.id, "export", "broken", 0))
+          .ids[0];
+        await advance(failed, {
+          ...exp,
+          prepare: async () => {
+            throw Error("upload failed");
+          },
+        });
+        assert.equal(cleanups, 3);
+        assert.equal(submits, 1);
+        assert.equal((await logs()).length, 4);
+      },
+    );
     await t.test(
       "cap across queued tasks and refund unknown submission",
       async () => {
