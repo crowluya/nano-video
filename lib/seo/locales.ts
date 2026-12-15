@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/routing";
 
 export const editorialLocales: Locale[] = ["en", "zh"];
 export const editorialPaths = [
+  "/ai-commercial-generator",
   "/nano-banana-video-generator",
   "/nano-banana-image-to-video",
   "/nano-banana-text-to-video",

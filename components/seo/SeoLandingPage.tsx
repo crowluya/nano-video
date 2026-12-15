@@ -35,6 +35,11 @@ export function SeoLandingPage({ page, locale }: SeoLandingPageProps) {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
+            {page.href === "/nano-banana-video-generator" && (
+              <Button asChild variant="outline">
+                <I18nLink href="/ai-commercial-generator">AI Commercial Generator</I18nLink>
+              </Button>
+            )}
             <Button asChild size="lg">
               <I18nLink href={page.primaryCtaHref}>{page.primaryCtaLabel}</I18nLink>
             </Button>
