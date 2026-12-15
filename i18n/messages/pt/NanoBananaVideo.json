@@ -275,6 +275,10 @@
     }
   },
   "VideoDemo": {
+    "guideAction": "Abra o <home>gerador de vídeos Nano Banana</home> para acompanhar as etapas.",
+    "fromPhoto": "Se já tiver uma foto com o enquadramento ideal, envie para o Nano Banana Video e descreva um movimento. Por exemplo, a câmera se aproxima lentamente de uma xícara de café soltando vapor.",
+    "fromFrames": "Já sabe como a cena termina? Envie os quadros inicial e final e descreva a transição. A tampa da caixa se abre e revela o produto.",
+    "fromText": "Para criar um vídeo com texto, descreva o assunto, a ação, a luz e o movimento da câmera. Escolha a proporção, a duração e a resolução. Confira o custo em créditos antes de gerar o rascunho e ajuste um detalhe por vez.",
     "title": "Gerador de vídeos Nano Banana",
     "loginPrompt": "Entre para salvar seus vídeos e acessar mais recursos",
     "loginButton": "Entrar"

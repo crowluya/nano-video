@@ -275,6 +275,10 @@
     }
   },
   "VideoDemo": {
+    "guideAction": "Otwórz <home>generator wideo Nano Banana</home> i wykonaj kolejne kroki.",
+    "fromPhoto": "Jeśli masz już zdjęcie z odpowiednim kadrem, prześlij je do Nano Banana Video i opisz jeden ruch. Na przykład kamera powoli zbliża się do filiżanki parującej kawy.",
+    "fromFrames": "Wiesz, jak ma się zakończyć ujęcie? Prześlij pierwszą i ostatnią klatkę i opisz przejście. Wieczko pudełka unosi się i odsłania produkt.",
+    "fromText": "Aby stworzyć film z tekstu, opisz temat, akcję, światło i ruch kamery. Wybierz proporcje, czas i rozdzielczość. Sprawdź koszt w kredytach przed wygenerowaniem filmu. Obejrzyj wersję roboczą i zmieniaj po jednym szczególe.",
     "title": "Generator wideo Nano Banana",
     "loginPrompt": "Zaloguj się, aby zapisać swoje wideo i uzyskać dostęp do więcej funkcji",
     "loginButton": "Zaloguj się"

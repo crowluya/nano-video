@@ -15,6 +15,15 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
       assert.match(section.title, /Nano Banana/);
     }
     assert.match(common.Seo.title, /^Nano Banana Video - .+/);
+    const { guideAction, fromPhoto, fromFrames, fromText } = page.VideoDemo;
+    assert.match(guideAction, /<home>.+<\/home>/);
+    const instructions = [fromPhoto, fromFrames, fromText];
+    assert.ok(instructions.every((text) => text?.trim()));
+    if (lang === "en") {
+      assert.match(guideAction, /<home>nano banana video generator<\/home>/);
+      const words = instructions.join(" ").split(/\s+/).length;
+      assert.ok(words >= 120 && words <= 160);
+    }
     const description = common.Seo.description;
     assert.match(description, /^.{0,12}Nano Banana Video/);
     const limit = ["zh", "ja", "ko"].includes(lang) ? 95 : 155;

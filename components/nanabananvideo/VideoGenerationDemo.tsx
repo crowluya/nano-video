@@ -70,6 +70,12 @@ export default function VideoGenerationDemo() {
           <VideoGenerationPage headingAs="h3" initialMode="image-to-video" />
         </div>
 
+        <div className="mt-6 grid gap-4 text-sm leading-6 text-muted-foreground md:grid-cols-3">
+          <p>{t("VideoDemo.fromPhoto")}</p>
+          <p>{t("VideoDemo.fromFrames")}</p>
+          <p>{t("VideoDemo.fromText")}</p>
+        </div>
+
         <div id="prompt-generator" className="scroll-mt-20 mt-10 rounded-2xl border-2 border-border overflow-hidden shadow-2xl bg-background">
           <PromptGeneratorChat headingAs="h2" />
         </div>

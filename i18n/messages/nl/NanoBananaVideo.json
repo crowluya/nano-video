@@ -275,6 +275,10 @@
     }
   },
   "VideoDemo": {
+    "guideAction": "Open de <home>Nano Banana-videogenerator</home> en volg de stappen.",
+    "fromPhoto": "Heb je al een foto met de juiste compositie? Upload die in Nano Banana Video en beschrijf één beweging. Laat de camera bijvoorbeeld langzaam naar een dampend kopje koffie bewegen.",
+    "fromFrames": "Weet je hoe het shot eindigt? Upload het begin- en eindbeeld en beschrijf de overgang. Denk aan een doos die opengaat en het product laat zien.",
+    "fromText": "Voor een video uit tekst beschrijf je het onderwerp, de actie, het licht en de camerabeweging. Kies de beeldverhouding, duur en resolutie. Controleer hoeveel credits je nodig hebt, bekijk de eerste versie en pas telkens één detail aan.",
     "title": "Nano Banana Videogenerator",
     "loginPrompt": "Log in om uw video's op te slaan en meer functies te krijgen",
     "loginButton": "Log In"

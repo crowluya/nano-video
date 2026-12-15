@@ -275,6 +275,10 @@
     }
   },
   "VideoDemo": {
+    "guideAction": "Öffne den <home>Nano Banana Videogenerator</home> und mach gleich mit.",
+    "fromPhoto": "Lade ein Foto in Nano Banana Video hoch, wenn der Bildausschnitt schon passt. Beschreibe eine Bewegung, etwa eine langsame Kamerafahrt auf eine dampfende Kaffeetasse zu.",
+    "fromFrames": "Steht die letzte Szene schon fest? Lade ein Startbild und ein Endbild hoch und beschreibe den Übergang. Zum Beispiel öffnet sich der Deckel einer Schachtel und das Produkt wird sichtbar.",
+    "fromText": "Für ein Video aus Text beschreibst du Motiv, Handlung, Licht und Kamerabewegung. Wähle Seitenverhältnis, Dauer und Auflösung und prüfe den Creditbedarf. Schau dir den Entwurf an und ändere jeweils ein Detail.",
     "title": "Nano Banana Videogenerator",
     "loginPrompt": "Melden Sie sich an, um Ihre Videos zu speichern und auf mehr Funktionen zuzugreifen",
     "loginButton": "Anmelden"

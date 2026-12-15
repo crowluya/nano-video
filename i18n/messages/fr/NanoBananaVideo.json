@@ -275,6 +275,10 @@
     }
   },
   "VideoDemo": {
+    "guideAction": "Ouvrez le <home>générateur vidéo Nano Banana</home> pour suivre ces étapes.",
+    "fromPhoto": "Si le cadrage vous convient, importez la photo dans Nano Banana Video et décrivez un mouvement. Par exemple, la caméra se rapproche lentement d’une tasse de café fumante.",
+    "fromFrames": "Vous connaissez déjà la fin du plan ? Importez les images de début et de fin et décrivez la transition. Le couvercle d’une boîte se soulève et révèle le produit.",
+    "fromText": "Pour partir d’un texte, précisez le sujet, son geste, la lumière et le mouvement de caméra. Choisissez le format, la durée et la résolution. Vérifiez le coût en crédits avant de lancer la génération, puis ajustez un détail à la fois.",
     "title": "Générateur vidéo Nano Banana",
     "loginPrompt": "Connectez-vous pour sauvegarder vos vidéos et accéder à plus de fonctionnalités",
     "loginButton": "Se Connecter"
