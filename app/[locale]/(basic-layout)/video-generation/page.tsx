@@ -1,3 +1,4 @@
+import { Link } from "@/i18n/routing";
 import { InternalLinksSection } from "@/components/seo/InternalLinksSection";
 import VideoGenerationPage from "@/components/video-generation/VideoGenerationPage";
 import { Locale } from "@/i18n/routing";
@@ -61,6 +62,9 @@ export default async function VideoGenerationRoute({
           initialRatio={ratio === "9:16" ? ratio : "16:9"}
         />
       </div>
+      <Link className="block py-5 text-center font-medium underline underline-offset-4" href="/ai-commercial-generator">
+        {locale === "zh" ? "用商品照片制作 15～120 秒广告" : "AI Commercial Generator · Create a 15–120 second product ad"}
+      </Link>
       <InternalLinksSection
         eyebrow={copy.videoTool.eyebrow}
         title={copy.videoTool.title}

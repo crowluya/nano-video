@@ -1,0 +1,231 @@
+import { and, eq, isNull, desc, sql } from "drizzle-orm";
+import { db } from "@/lib/db";
+import {
+  adProjects as projects,
+  adJobs as jobs,
+  type AdProject,
+} from "@/lib/db/schema";
+import { projectFor, idle, active } from "./credits";
+import { brief, changes, defaults, editShot, selected, AdError } from "./model";
+import { target } from "./duration";
+import { validImage } from "@/lib/kie/omni";
+import { planCommercial } from "./planner";
+import { z } from "zod";
+
+export async function createProject(userId: string, body: unknown) {
+  const input = brief.parse(body);
+  const id = z.object({ id: z.string().uuid() }).parse(body).id;
+  const root =
+    process.env.R2_PUBLIC_URL?.replace(/\/$/, "") +
+    "/ad-studio/" +
+    userId +
+    "/" +
+    id +
+    "/";
+  if (
+    !input.product.images.every(
+      (url) => url.startsWith(root) && validImage(url, userId),
+    )
+  )
+    throw new AdError(400, "Use uploaded product images");
+  const [p] = await db
+    .insert(projects)
+    .values({ ...input, id, userId, timeline: defaults })
+    .onConflictDoNothing()
+    .returning();
+  if (!p) throw new AdError(409, "Duplicate project");
+  return p;
+}
+export function listProjects(userId: string) {
+  return db
+    .select({ id: projects.id, title: projects.title, status: projects.status })
+    .from(projects)
+    .where(and(eq(projects.userId, userId), isNull(projects.deletedAt)))
+    .orderBy(desc(projects.updatedAt))
+    .limit(50);
+}
+export async function details(userId: string, id: string) {
+  const p = await projectFor(db, userId, id);
+  if (
+    p.status === "planning" &&
+    p.plannedAt &&
+    p.plannedAt.getTime() < Date.now() - 90000
+  )
+    p.status = "failed";
+  const pending = await db
+    .select({ id: jobs.id, status: jobs.status, targetKey: jobs.targetKey })
+    .from(jobs)
+    .where(active(id));
+  const failures = await db
+    .select({ target: jobs.targetKey, refunded: jobs.refunded })
+    .from(jobs)
+    .where(and(eq(jobs.projectId, id), eq(jobs.status, "failed")))
+    .orderBy(desc(jobs.completedAt))
+    .limit(3);
+  return { ...p, pending, failures };
+}
+export async function plan(userId: string, id: string) {
+  const p = await db.transaction(async (tx) => {
+    const p = await projectFor(tx, userId, id, true);
+    if (p.shots.length) throw new AdError(409, "Already planned");
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${"plan:" + userId}))`,
+    );
+    const [recent] = await tx
+      .select({ id: projects.id })
+      .from(projects)
+      .where(
+        and(
+          eq(projects.userId, userId),
+          sql`${projects.plannedAt}>now()-interval '30 seconds'`,
+        ),
+      )
+      .limit(1);
+    if (recent) throw new AdError(429, "Wait 30 seconds between plans");
+    if (
+      p.status === "planning" &&
+      p.plannedAt &&
+      p.plannedAt.getTime() > Date.now() - 90000
+    )
+      throw new AdError(409, "Planning in progress");
+    const [updated] = await tx
+      .update(projects)
+      .set({
+        status: "planning",
+        plannedAt: new Date(),
+        revision: p.revision + 1,
+      })
+      .where(eq(projects.id, id))
+      .returning();
+    return updated;
+  });
+  const same = and(
+    eq(projects.id, id),
+    eq(projects.revision, p.revision),
+    isNull(projects.deletedAt),
+  );
+  try {
+    const { shots, appearance } = await planCommercial(p);
+    const [updated] = await db
+      .update(projects)
+      .set({
+        shots,
+        product: { ...p.product, appearance },
+        status: "draft",
+        revision: p.revision + 1,
+      })
+      .where(same)
+      .returning();
+    if (!updated) throw new AdError(409, "Project changed");
+    return updated;
+  } catch (error) {
+    await db.update(projects).set({ status: "failed" }).where(same);
+    if (error instanceof AdError) throw error;
+    throw new AdError(502, "Planning failed. Check the images and retry.");
+  }
+}
+export function modify(
+  userId: string,
+  id: string,
+  action: "edit" | "delete" | "variant",
+  body: unknown,
+) {
+  return db.transaction(async (tx) => {
+    const p = await projectFor(tx, userId, id, true);
+    await idle(tx, id);
+    if (action === "delete") {
+      await tx
+        .update(projects)
+        .set({ deletedAt: new Date() })
+        .where(eq(projects.id, id));
+      return { deleted: true };
+    }
+    if (!p.shots.length) throw new AdError(409, "Plan first");
+    // Rebuild the draft from the locked original. A variant applies edits
+    // to the inserted row only, including unsaved shot and timeline edits.
+    const isCopy = action === "variant";
+    const copy = isCopy
+      ? z
+          .object({
+            opening: z.boolean(),
+            price: brief.shape.product.shape.price,
+            cta: brief.shape.product.shape.cta,
+            shots: z.array(z.unknown()).optional(),
+          })
+          .parse(body)
+      : null;
+    const data = changes.parse(
+      copy && !copy.shots
+        ? {
+            ...copy,
+            shots: p.shots,
+            timeline: p.timeline,
+            endCardSeconds: p.endCardSeconds,
+            revision: p.revision,
+          }
+        : body,
+    );
+
+    if (data.revision !== p.revision)
+      throw new AdError(409, "Storyboard changed. Refresh and retry.");
+    if (new Set(data.shots.map((s) => s.shotId)).size !== data.shots.length)
+      throw new AdError(400, "Duplicate shot");
+    const shots = data.shots.map((s) =>
+      editShot(
+        s,
+        p.shots.find((old) => old.shotId === s.shotId),
+      ),
+    );
+    const targetDurationSeconds = target.parse(
+      shots.reduce((sum, s) => sum + s.durationSeconds, data.endCardSeconds),
+    );
+    const draft = {
+      shots,
+      targetDurationSeconds,
+      endCardSeconds: data.endCardSeconds,
+      timeline: data.timeline,
+      product: { ...p.product, price: data.price, cta: data.cta },
+    };
+    if (copy) {
+      const [created] = await tx
+        .insert(projects)
+        .values(variant({ ...p, ...draft }, copy.opening))
+        .returning();
+      return created;
+    }
+    const [updated] = await tx
+      .update(projects)
+      .set({
+        ...draft,
+        latestExportUrl: null,
+        status: shots.every(selected) ? "ready" : "draft",
+        revision: p.revision + 1,
+      })
+      .where(eq(projects.id, id))
+      .returning();
+    return updated;
+  });
+}
+export function variant(p: AdProject, opening: boolean) {
+  const shots = structuredClone(p.shots);
+  if (opening) {
+    const first = shots[0];
+    shots[0] = editShot({
+      shotId: crypto.randomUUID(),
+      durationSeconds: first.durationSeconds,
+      subtitleText: first.subtitleText,
+      prompt:
+        "Open on a macro detail, then pull back to reveal the product. " +
+        first.prompt.slice(0, 1850),
+    });
+  }
+  return {
+    ...brief.parse(p),
+    product: p.product,
+    parentProjectId: p.id,
+    userId: p.userId,
+    shots,
+    timeline: p.timeline,
+    status: shots.every(selected) ? "ready" : "draft",
+  };
+}
