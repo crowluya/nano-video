@@ -10,6 +10,15 @@ for (const lang of "en zh ja es fr ko pt de it nl ru pl".split(" "))
     const common = read("common");
     const landing = read("Landing");
     const page = read("NanoBananaVideo");
+    assert.match(page.Hero.title, /Nano Banana Video/);
+    for (const section of [page.VideoDemo, page.VideoGeneration]) {
+      assert.match(section.title, /Nano Banana/);
+    }
+    assert.match(common.Seo.title, /^Nano Banana Video - .+/);
+    const description = common.Seo.description;
+    assert.match(description, /^.{0,12}Nano Banana Video/);
+    const limit = ["zh", "ja", "ko"].includes(lang) ? 95 : 155;
+    assert.ok(description.length <= limit, description);
     assert.doesNotMatch(
       JSON.stringify([common, page]),
       /Suno|Midjourney|Nano Banana Pro\b/i,

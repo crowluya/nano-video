@@ -4,7 +4,7 @@
       "label": "НОВОЕ",
       "text": "{welcomeCredits, number} приветственных кредитов"
     },
-    "title": "Nano Banana в Видео - AI генератор видео",
+    "title": "Nano Banana Video - Генератор видео с ИИ",
     "description": "Оживите фото товара, портрет или изображение из Nano Banana с помощью Gemini Omni 1.1 Flash.",
     "getStarted": "Начать создавать",
     "viewGallery": "Просмотреть галерею",
@@ -275,7 +275,7 @@
     }
   },
   "VideoDemo": {
-    "title": "nano banana генератор видео",
+    "title": "Генератор видео Nano Banana",
     "loginPrompt": "Войдите, чтобы сохранять ваши видео и получить доступ к большим возможностям",
     "loginButton": "Войти"
   },
@@ -293,7 +293,7 @@
     "defaultError": "Не удалось сгенерировать ответ"
   },
   "VideoGeneration": {
-    "title": "nano banana генератор видео",
+    "title": "Генератор видео Nano Banana",
     "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "Стоимость за генерацию",
     "selectModel": "Выбрать модель",

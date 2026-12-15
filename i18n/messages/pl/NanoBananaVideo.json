@@ -4,7 +4,7 @@
       "label": "NEW",
       "text": "{welcomeCredits, number} kredytów na powitanie"
     },
-    "title": "Nano Banana to Video - Generator Wideo AI",
+    "title": "Nano Banana Video - Generator Wideo AI",
     "description": "Ożyw zdjęcie produktu, portret lub obraz z Nano Banana za pomocą Gemini Omni 1.1 Flash.",
     "getStarted": "Rozpocznij Tworzenie",
     "viewGallery": "Zobacz Galerię",
@@ -275,7 +275,7 @@
     }
   },
   "VideoDemo": {
-    "title": "nano banana video generator",
+    "title": "Generator wideo Nano Banana",
     "loginPrompt": "Zaloguj się, aby zapisać swoje wideo i uzyskać dostęp do więcej funkcji",
     "loginButton": "Zaloguj się"
   },
@@ -293,7 +293,7 @@
     "defaultError": "Nie udało się wygenerować odpowiedzi"
   },
   "VideoGeneration": {
-    "title": "nano banana video generator",
+    "title": "Generator wideo Nano Banana",
     "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "Koszt na Generację",
     "selectModel": "Wybierz model",

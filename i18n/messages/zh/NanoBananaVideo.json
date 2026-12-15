@@ -4,7 +4,7 @@
       "label": "最新",
       "text": "注册赠送 {welcomeCredits, number} 积分"
     },
-    "title": "Nano Banana 转视频 - AI 视频生成器",
+    "title": "Nano Banana Video - AI 视频生成器",
     "description": "用 Gemini Omni 1.1 Flash 把商品图、人像或 Nano Banana 生成的图片做成视频。",
     "getStarted": "开始创作",
     "viewGallery": "查看画廊",
@@ -275,7 +275,7 @@
     }
   },
   "VideoDemo": {
-    "title": "nano banana 视频生成器",
+    "title": "Nano Banana 视频生成器",
     "loginPrompt": "登录以保存你的视频并访问更多功能",
     "loginButton": "登录"
   },
@@ -293,7 +293,7 @@
     "defaultError": "生成失败，请稍后重试"
   },
   "VideoGeneration": {
-    "title": "nano banana 视频生成器",
+    "title": "Nano Banana 视频生成器",
     "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "每次生成费用",
     "selectModel": "选择模型",
