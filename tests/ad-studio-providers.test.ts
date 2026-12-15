@@ -6,6 +6,7 @@ import {
   sequence,
   composeInput,
   renderSequence,
+  wrapCaption,
 } from "../lib/ad-studio/providers/fal-compose";
 import { normalizePlan } from "../lib/ad-studio/planner";
 import type { AdProject } from "../lib/db/schema";
@@ -185,7 +186,7 @@ test("Planner requests structured Omni text and parses proposed lengths", async 
               role: "assistant",
               content: JSON.stringify({
                 appearance: "White lamp",
-                shots: [5, 9].map((durationSeconds) => ({
+                shots: ["5", 9].map((durationSeconds) => ({
                   prompt: "Slide left",
                   durationSeconds,
                   subtitleText: "Soft light",
@@ -204,5 +205,25 @@ test("Planner requests structured Omni text and parses proposed lengths", async 
   assert.deepEqual(
     script.shots.map((s) => s.durationSeconds),
     [5, 9],
+  );
+});
+
+test("Keep subtitle words intact and recompute beats when retiming", () => {
+  assert.deepEqual(wrapCaption("Experience pure sound.", 19), [
+    "Experience pure",
+    "sound.",
+  ]);
+  assert.deepEqual(wrapCaption("画面中的商品", 3), ["画面中", "的商品"]);
+  const shot = editShot({
+    shotId: crypto.randomUUID(),
+    prompt: "Close-up",
+    durationSeconds: 12,
+    subtitleText: "",
+  });
+  assert.match(videoRequest(input, shot).request.input.prompt, /8–12s/);
+  const shorter = editShot({ ...shot, durationSeconds: 8 }, shot);
+  assert.doesNotMatch(
+    videoRequest(input, shorter).request.input.prompt,
+    /8–12s/,
   );
 });

@@ -11,6 +11,7 @@ export function videoRequest(p: Brief, s: Shot) {
     duration: s.durationSeconds,
     prompt:
       s.prompt +
+      (s.beats.length > 1 ? "\nCamera beats: " + s.beats.join(" / ") : "") +
       " Preserve reference product shape, color and material. No captions, titles or added graphics.",
   });
   return {

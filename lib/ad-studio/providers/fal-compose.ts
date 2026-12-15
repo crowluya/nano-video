@@ -54,14 +54,23 @@ export function composeInput(p: AdProject, clips: string[], music?: string) {
     });
   return { tracks };
 }
+export function wrapCaption(text: string, width: number) {
+  const lines: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    let chars = Array.from(paragraph.trim());
+    while (chars.length > width) {
+      const space = chars.slice(0, width + 1).lastIndexOf(" ");
+      const cut = space >= width / 3 ? space : width;
+      lines.push(chars.slice(0, cut).join("").trim());
+      chars = chars.slice(cut);
+      if (chars[0] === " ") chars.shift();
+    }
+    if (chars.length) lines.push(chars.join(""));
+  }
+  return lines;
+}
 function overlay(text: string, card: boolean, w: number, h: number) {
-  const lines = text.split("\n").flatMap((s) =>
-    Array.from(s).reduce<string[]>((a, c, i) => {
-      const n = Math.floor(i / (w < h ? 19 : 32));
-      a[n] = (a[n] ?? "") + c;
-      return a;
-    }, []),
-  );
+  const lines = wrapCaption(text, w < h ? 19 : 32);
   const size = Math.round(Math.min(w, h) * 0.066);
   const y = (card ? 0.48 : 0.73) * h - (lines.length - 1) * size * 0.64;
   const labels = lines
@@ -73,7 +82,16 @@ function overlay(text: string, card: boolean, w: number, h: number) {
         .replaceAll(">", "&gt;");
       const px = Math.min(
         size,
-        Math.floor((w * 0.78) / Math.max(1, Array.from(line).length)),
+        Math.floor(
+          (w * 0.76) /
+            Math.max(
+              1,
+              Array.from(line).reduce(
+                (n, c) => n + (/^[ -~]$/.test(c) ? 0.64 : 1),
+                0,
+              ),
+            ),
+        ),
       );
       return `<text x="50%" y="${y + i * size * 1.28}" font-size="${px}" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${card && i === 0 ? "#fadc69" : "white"}">${clean}</text>`;
     })
