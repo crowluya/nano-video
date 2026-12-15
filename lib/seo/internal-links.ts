@@ -102,87 +102,75 @@ export interface GuidePageConfig {
 const internalLinkMap: Record<InternalLinkId, InternalLinkItem> = {
   videoGenerator: {
     href: "/nano-banana-video-generator",
-    title: "Nano Banana Video Generator",
-    description:
-      "The core landing page for Nano Banana video creation, workflows, and commercial use cases.",
-    ctaLabel: "Explore the generator",
+    title: "Video creation with Nano Banana",
+    description: "Compare ways to create a clip from a photo or text.",
+    ctaLabel: "Compare modes",
   },
   imageToVideo: {
     href: "/nano-banana-image-to-video",
-    title: "Nano Banana Image to Video",
-    description:
-      "Learn how to turn still images, product shots, and scenes into short AI videos.",
-    ctaLabel: "See image-to-video",
+    title: "Image to video",
+    description: "Add a camera move to a still photo.",
+    ctaLabel: "Animate a photo",
   },
   textToVideo: {
     href: "/nano-banana-text-to-video",
-    title: "Nano Banana Text to Video",
-    description:
-      "Go from prompts to motion with a text-first workflow for ads, explainers, and social clips.",
-    ctaLabel: "See text-to-video",
+    title: "Text to video",
+    description: "Describe a scene and the action you want to see.",
+    ctaLabel: "Start with text",
   },
   videoFree: {
     href: "/nano-banana-video-free",
-    title: "Nano Banana Video Free",
-    description:
-      "Clarify what can be previewed without login and what free trial credits unlock after sign up.",
-    ctaLabel: "Review free access",
+    title: "Free trial",
+    description: "See what you can try with your welcome credits.",
+    ctaLabel: "See trial details",
   },
   videoPrompts: {
     href: "/nano-banana-video-prompts",
-    title: "Nano Banana Video Prompts",
-    description:
-      "Prompt frameworks, examples, and reusable structures for better Nano Banana videos.",
-    ctaLabel: "Browse prompt examples",
+    title: "Video prompts",
+    description: "Adapt example prompts to your subject.",
+    ctaLabel: "Browse prompts",
   },
   videoPricingLimits: {
     href: "/nano-banana-video-pricing-limits",
-    title: "Nano Banana Pricing and Limits",
-    description:
-      "See credit usage, expected limits, length constraints, and practical settings guidance.",
-    ctaLabel: "Check pricing and limits",
+    title: "Pricing and limits",
+    description: "See how duration and quality affect credit cost.",
+    ctaLabel: "Check costs",
   },
   videoGenerationTool: {
     href: "/video-generation",
-    title: "Video Generation Tool",
-    description:
-      "Open the production workflow and generate videos after sign in with available credits.",
-    ctaLabel: "Open video tool",
+    title: "Video generator",
+    description: "Choose a format and make your first draft.",
+    ctaLabel: "Open generator",
   },
   promptGeneratorTool: {
     href: "/prompt-generator",
-    title: "Prompt Generator Tool",
-    description:
-      "Draft stronger prompts, refine scene direction, and turn ideas into generation-ready inputs.",
-    ctaLabel: "Open prompt tool",
+    title: "Prompt generator",
+    description: "Turn a rough idea into shot instructions.",
+    ctaLabel: "Write a prompt",
   },
   blog: {
     href: "/blog",
-    title: "Nano Banana Blog",
-    description:
-      "Read updates, experiments, examples, and supporting content tied back to the main workflow pages.",
-    ctaLabel: "Read the blog",
+    title: "Video blog",
+    description: "Discover new features and creative experiments.",
+    ctaLabel: "Read articles",
   },
   guideHowTo: {
     href: "/guides/how-to-make-videos-with-nano-banana",
-    title: "How to Make Videos With Nano Banana",
-    description:
-      "A step-by-step guide for moving from idea to first usable video output.",
-    ctaLabel: "Read the guide",
+    title: "Your first Nano Banana video",
+    description: "Follow each step from input to preview.",
+    ctaLabel: "Follow the steps",
   },
   guideBestPrompts: {
     href: "/guides/best-nano-banana-video-prompts",
-    title: "Best Nano Banana Video Prompts",
-    description:
-      "Prompt formulas, examples, and adjustments for better motion, framing, and clarity.",
-    ctaLabel: "Read prompt guide",
+    title: "Writing better prompts",
+    description: "Refine framing, motion and lighting.",
+    ctaLabel: "Read prompt tips",
   },
   guideSettingsLimits: {
     href: "/guides/nano-banana-video-settings-and-limits",
-    title: "Nano Banana Video Settings and Limits",
-    description:
-      "Understand length, quality, and settings tradeoffs before you spend credits on generation.",
-    ctaLabel: "Read settings guide",
+    title: "Video settings",
+    description: "Choose a resolution and length for your clip.",
+    ctaLabel: "Compare settings",
   },
 };
 

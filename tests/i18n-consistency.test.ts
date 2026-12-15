@@ -131,3 +131,36 @@ test("optional analytics has no dependency on third-party scripts", async () => 
     else process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN = domain;
   }
 });
+
+test("homepage, menu and footer use localized product guidance for every link", async () => {
+  const { LOCALES } = await import("../i18n/routing");
+  const { guidePageIds, p0LandingPageIds } = await import("../lib/seo/internal-links");
+  const { getInternalLinksUiCopy, getLocalizedInternalLinks } = await import(
+    "../lib/seo/internal-links-localized"
+  );
+  const ids = [...p0LandingPageIds, ...guidePageIds, ...(["videoGenerationTool", "promptGeneratorTool", "blog"] as const)];
+  const english = getInternalLinksUiCopy("en");
+  const base = getLocalizedInternalLinks("en", ids);
+  for (const locale of LOCALES) {
+    const copy = getInternalLinksUiCopy(locale);
+    const links = getLocalizedInternalLinks(locale, ids);
+    assert.doesNotMatch(
+      JSON.stringify([copy, links]),
+      /search intent|routing users|dead end|landing page|route traffic|supporting pages|承接|分发|搜索意图|検索意図|intenci[oó]n de b[uú]squeda/i,
+    );
+    assert.deepEqual(links.map((item) => item.href), base.map((item) => item.href));
+    if (locale === "en") continue;
+    assert.notEqual(copy.navExplore, english.navExplore);
+    assert.notEqual(copy.navGuides, english.navGuides);
+    for (const key of ["homeExplore", "homeGuides", "homeStart"] as const) {
+      assert.notEqual(copy[key].title, english[key].title, locale);
+      assert.notEqual(copy[key].description, english[key].description, locale);
+    }
+    links.forEach((item, index) => {
+      for (const key of ["title", "description", "ctaLabel"] as const) {
+        assert.ok(item[key].trim());
+        assert.notEqual(item[key], base[index][key], locale + item.href);
+      }
+    });
+  }
+});

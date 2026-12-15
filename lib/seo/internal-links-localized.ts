@@ -1,5 +1,5 @@
 import { WELCOME_BONUS_CREDITS } from "@/config/credits";
-import { Locale } from "@/i18n/routing";
+import { LOCALES, Locale } from "@/i18n/routing";
 import {
   GuidePageConfig,
   guidePages,
@@ -80,495 +80,443 @@ type GuidePageContentSection = SharedContentSection;
 
 const supportedLocales = new Set<SupportedSeoLocale>(["en", "zh", "ja", "es"]);
 
-function resolveLocale(locale: Locale | string): SupportedSeoLocale {
+function resolveEditorialLocale(locale: Locale | string): SupportedSeoLocale {
   return supportedLocales.has(locale as SupportedSeoLocale)
     ? (locale as SupportedSeoLocale)
     : "en";
 }
 
-const defaultUiCopy: InternalLinksUiCopy = {
-  navExplore: "Explore",
-  navGuides: "Guides",
-  homeExplore: {
-    eyebrow: "Explore more pages",
-    title: "Explore Nano Banana Video Workflows",
-    description:
-      "Move from the broad homepage into the exact workflow page that matches the user's search intent, whether that is image-to-video, text-to-video, prompts, free access, or current limits.",
+function section(eyebrow: string, title: string, description: string): HomeSectionCopy {
+  return { eyebrow, title, description };
+}
+
+function item(title: string, description: string, ctaLabel: string) {
+  return { title, description, ctaLabel };
+}
+
+type LinkCopy = Record<InternalLinkId, Omit<InternalLinkItem, "href">>;
+
+const itemOverrides: Record<Exclude<Locale, "en">, LinkCopy> = {
+  zh: {
+    videoGenerator: item("用 Nano Banana 制作视频", "了解从照片或文字制作短片的不同方法。", "比较生成方式"),
+    imageToVideo: item("图生视频", "用镜头运动让静态照片动起来。", "查看图片示例"),
+    textToVideo: item("文生视频", "用文字描述场景和想要的动作。", "从文字开始"),
+    videoFree: item("免费试用", "看看注册赠送的积分可以做什么。", "了解试用"),
+    videoPrompts: item("视频提示词", "把示例中的主体换成你想拍的对象。", "浏览提示词"),
+    videoPricingLimits: item("价格与限制", "了解时长和清晰度如何影响积分消耗。", "查看费用"),
+    videoGenerationTool: item("视频生成器", "选择画幅，生成第一版短片。", "打开生成器"),
+    promptGeneratorTool: item("提示词生成器", "把简单的想法写成具体的镜头描述。", "写提示词"),
+    blog: item("视频创作博客", "了解新功能和创作实验。", "阅读文章"),
+    guideHowTo: item("制作第一条视频", "从准备素材到预览成片，跟着步骤操作。", "查看步骤"),
+    guideBestPrompts: item("提示词写法", "调整构图、动作和光线。", "学习写法"),
+    guideSettingsLimits: item("视频设置", "为短片选择合适的清晰度和时长。", "比较设置"),
   },
-  homeGuides: {
-    eyebrow: "Popular guides",
-    title: "Learn before you generate",
-    description:
-      "These guide pages answer workflow, prompt, and settings questions while routing users back into the real product flow.",
+  ja: {
+    videoGenerator: item("Nano Banana で動画制作", "写真や文章から動画を作る方法を比較できます。", "作り方を比較"),
+    imageToVideo: item("画像から動画へ", "カメラの動きで写真に変化をつけます。", "作例を見る"),
+    textToVideo: item("文章から動画へ", "場面と動きを文章で指定します。", "文章から始める"),
+    videoFree: item("無料体験", "登録時のクレジットで試せる内容を確認できます。", "詳細を見る"),
+    videoPrompts: item("動画プロンプト集", "作例の被写体を自分の素材に置き換えましょう。", "例を見る"),
+    videoPricingLimits: item("料金と制限", "長さと画質による消費クレジットの違いを確認できます。", "料金を確認"),
+    videoGenerationTool: item("動画生成ツール", "画面比率を選んで試作します。", "ツールを開く"),
+    promptGeneratorTool: item("プロンプト生成ツール", "アイデアを撮影指示にまとめます。", "プロンプトを書く"),
+    blog: item("動画制作ブログ", "新機能や表現の実験を紹介します。", "記事を読む"),
+    guideHowTo: item("初めての動画制作", "素材の準備からプレビューまで順番に進めます。", "手順を見る"),
+    guideBestPrompts: item("プロンプトの書き方", "構図、動き、光を調整しましょう。", "コツを読む"),
+    guideSettingsLimits: item("動画の設定", "解像度と長さを選びましょう。", "設定を比較"),
   },
-  homeStart: {
-    eyebrow: "Start here",
-    title: "Move from research into the product",
-    description:
-      "Once users understand the workflow, the best next step is usually to open the prompt tool, generate a video, or continue reading in the blog.",
+  es: {
+    videoGenerator: item("Crear videos con Nano Banana", "Compara las opciones para trabajar con imágenes o texto.", "Comparar modos"),
+    imageToVideo: item("De imagen a video", "Añade movimiento de cámara a una foto.", "Ver ejemplos"),
+    textToVideo: item("De texto a video", "Describe la escena y la acción que quieres ver.", "Usar texto"),
+    videoFree: item("Prueba gratuita", "Descubre qué permiten los créditos de bienvenida.", "Ver la prueba"),
+    videoPrompts: item("Instrucciones para videos", "Adapta los ejemplos a tu tema.", "Ver ejemplos"),
+    videoPricingLimits: item("Precios y límites", "Consulta cómo influyen la duración y la calidad en el costo.", "Ver precios"),
+    videoGenerationTool: item("Generador de videos", "Elige el formato y crea un borrador.", "Abrir generador"),
+    promptGeneratorTool: item("Generador de instrucciones", "Convierte una idea en indicaciones de cámara.", "Redactar"),
+    blog: item("Blog de video", "Descubre novedades y experimentos creativos.", "Leer artículos"),
+    guideHowTo: item("Tu primer video", "Sigue los pasos hasta la vista previa.", "Ver pasos"),
+    guideBestPrompts: item("Cómo escribir instrucciones", "Ajusta el encuadre, el movimiento y la luz.", "Leer consejos"),
+    guideSettingsLimits: item("Ajustes de video", "Elige la resolución y la duración del clip.", "Comparar ajustes"),
   },
-  promptTool: {
-    eyebrow: "Learn before you generate",
-    title: "Related pages for prompt-led workflows",
-    description:
-      "The prompt tool should route visitors into the supporting pages for prompts, workflow choice, and onboarding instead of becoming a dead end.",
+  fr: {
+    videoGenerator: item("Créer avec Nano Banana", "Comparez les méthodes de création à partir de photos ou de texte.", "Comparer les modes"),
+    imageToVideo: item("De l’image à la vidéo", "Ajoutez un mouvement de caméra à une photo.", "Voir les exemples"),
+    textToVideo: item("Du texte à la vidéo", "Décrivez la scène et le geste souhaité.", "Partir d’un texte"),
+    videoFree: item("Essai gratuit", "Découvrez comment utiliser vos crédits de bienvenue.", "Voir les conditions"),
+    videoPrompts: item("Consignes vidéo", "Adaptez les exemples à votre sujet.", "Voir les consignes"),
+    videoPricingLimits: item("Tarifs et limites", "Voyez comment la durée et la qualité influent sur le coût.", "Voir les tarifs"),
+    videoGenerationTool: item("Générateur vidéo", "Choisissez un format et créez un premier essai.", "Ouvrir le générateur"),
+    promptGeneratorTool: item("Générateur de consignes", "Transformez une idée en indications de tournage.", "Rédiger"),
+    blog: item("Blog vidéo", "Découvrez les nouveautés et les essais créatifs.", "Lire les articles"),
+    guideHowTo: item("Votre première vidéo", "Suivez les étapes jusqu’à l’aperçu.", "Voir les étapes"),
+    guideBestPrompts: item("Rédiger des consignes", "Affinez le cadrage, le mouvement et la lumière.", "Lire les conseils"),
+    guideSettingsLimits: item("Réglages vidéo", "Choisissez la résolution et la durée du plan.", "Comparer les réglages"),
   },
-  videoTool: {
-    eyebrow: "Related pages",
-    title: "Supporting pages for the video tool",
-    description:
-      "Use these pages to move from direct generation into prompts, workflow selection, pricing details, and setup guides.",
+  de: {
+    videoGenerator: item("Videos mit Nano Banana", "Vergleiche die Möglichkeiten für Fotos und Texte.", "Modi vergleichen"),
+    imageToVideo: item("Vom Bild zum Video", "Ergänze dein Foto um eine Kamerafahrt.", "Beispiele ansehen"),
+    textToVideo: item("Vom Text zum Video", "Beschreibe die Szene und die gewünschte Bewegung.", "Mit Text starten"),
+    videoFree: item("Kostenlos testen", "Erfahre, wofür deine Startcredits reichen.", "Details ansehen"),
+    videoPrompts: item("Videoprompts", "Passe Beispiele an dein Motiv an.", "Prompts ansehen"),
+    videoPricingLimits: item("Preise und Grenzen", "Prüfe, wie Dauer und Qualität die Kosten beeinflussen.", "Preise prüfen"),
+    videoGenerationTool: item("Videogenerator", "Wähle das Format und erstelle einen Entwurf.", "Generator öffnen"),
+    promptGeneratorTool: item("Promptgenerator", "Formuliere aus einer Idee konkrete Regieanweisungen.", "Prompt schreiben"),
+    blog: item("Videoblog", "Entdecke neue Funktionen und kreative Experimente.", "Artikel lesen"),
+    guideHowTo: item("Dein erstes Video", "Folge den Schritten bis zur Vorschau.", "Schritte ansehen"),
+    guideBestPrompts: item("Bessere Prompts", "Verfeinere Bildausschnitt, Bewegung und Licht.", "Tipps lesen"),
+    guideSettingsLimits: item("Videoeinstellungen", "Wähle Auflösung und Dauer für deinen Clip.", "Optionen vergleichen"),
   },
-  blogList: {
-    eyebrow: "Recommended pages",
-    title: "Use the blog as a route into the workflow",
-    description:
-      "The blog should support discovery, but the supporting topic pages are what carry the core Nano Banana search intents.",
+  it: {
+    videoGenerator: item("Creare con Nano Banana", "Confronta le opzioni per foto e testo.", "Confronta modalità"),
+    imageToVideo: item("Da immagine a video", "Aggiungi un movimento di camera a una foto.", "Guarda esempi"),
+    textToVideo: item("Da testo a video", "Descrivi la scena e il movimento desiderato.", "Inizia dal testo"),
+    videoFree: item("Prova gratuita", "Scopri come usare i crediti di benvenuto.", "Vedi dettagli"),
+    videoPrompts: item("Prompt per video", "Adatta gli esempi al tuo soggetto.", "Sfoglia i prompt"),
+    videoPricingLimits: item("Prezzi e limiti", "Scopri come durata e qualità incidono sul costo.", "Vedi prezzi"),
+    videoGenerationTool: item("Generatore di video", "Scegli il formato e crea una bozza.", "Apri generatore"),
+    promptGeneratorTool: item("Generatore di prompt", "Trasforma un’idea in indicazioni di ripresa.", "Scrivi un prompt"),
+    blog: item("Blog sui video", "Scopri novità ed esperimenti creativi.", "Leggi gli articoli"),
+    guideHowTo: item("Il tuo primo video", "Segui i passaggi fino all’anteprima.", "Vedi i passaggi"),
+    guideBestPrompts: item("Scrivere prompt efficaci", "Affina inquadratura, movimento e luce.", "Leggi i consigli"),
+    guideSettingsLimits: item("Impostazioni video", "Scegli la risoluzione e la durata del video.", "Confronta opzioni"),
   },
-  blogDetailRelated: {
-    eyebrow: "Recommended pages",
-    title: "Related topic pages",
-    description:
-      "Use these supporting pages and guides to move from content consumption into the actual Nano Banana workflow.",
+  pt: {
+    videoGenerator: item("Criar com Nano Banana", "Compare opções para transformar fotos ou textos em vídeos.", "Comparar modos"),
+    imageToVideo: item("De imagem para vídeo", "Adicione um movimento de câmera a uma foto.", "Ver exemplos"),
+    textToVideo: item("De texto para vídeo", "Descreva a cena e a ação desejada.", "Começar com texto"),
+    videoFree: item("Teste grátis", "Veja como usar os créditos de boas-vindas.", "Ver detalhes"),
+    videoPrompts: item("Comandos para vídeos", "Adapte os exemplos ao seu tema.", "Ver comandos"),
+    videoPricingLimits: item("Preços e limites", "Entenda como duração e qualidade afetam o custo.", "Ver preços"),
+    videoGenerationTool: item("Gerador de vídeos", "Escolha o formato e crie o primeiro rascunho.", "Abrir gerador"),
+    promptGeneratorTool: item("Gerador de comandos", "Transforme uma ideia em instruções de filmagem.", "Escrever comando"),
+    blog: item("Blog de vídeos", "Conheça as novidades e os testes criativos.", "Ler artigos"),
+    guideHowTo: item("Seu primeiro vídeo", "Siga as etapas até a prévia.", "Ver etapas"),
+    guideBestPrompts: item("Como escrever comandos", "Ajuste o enquadramento, o movimento e a luz.", "Ler dicas"),
+    guideSettingsLimits: item("Configurações de vídeo", "Escolha a resolução e a duração da cena.", "Comparar opções"),
   },
-  blogDetailCta: {
-    title: "Continue with the product workflow",
-    description:
-      "Every blog article should point readers back to a topic page and to the real tool flow, not just to more articles.",
-    primaryLabel: "Open the prompt generator",
-    secondaryLabel: "Explore Nano Banana Video Generator",
+  ru: {
+    videoGenerator: item("Видео с Nano Banana", "Сравните способы создания роликов из фото и текста.", "Сравнить режимы"),
+    imageToVideo: item("Из фото в видео", "Добавьте движение камеры к фотографии.", "Смотреть примеры"),
+    textToVideo: item("Из текста в видео", "Опишите сцену и желаемое движение.", "Начать с текста"),
+    videoFree: item("Бесплатная проба", "Узнайте, на что хватит приветственных кредитов.", "Узнать условия"),
+    videoPrompts: item("Запросы для видео", "Адаптируйте примеры под свой сюжет.", "Примеры запросов"),
+    videoPricingLimits: item("Цены и ограничения", "Узнайте, как длина и качество влияют на расход кредитов.", "Узнать стоимость"),
+    videoGenerationTool: item("Генератор видео", "Выберите формат и создайте черновик.", "Открыть генератор"),
+    promptGeneratorTool: item("Генератор запросов", "Превратите идею в описание кадра.", "Написать запрос"),
+    blog: item("Блог о видео", "Читайте о новых функциях и экспериментах.", "Читать статьи"),
+    guideHowTo: item("Ваше первое видео", "Пройдите все шаги до предпросмотра.", "Смотреть шаги"),
+    guideBestPrompts: item("Как писать запросы", "Уточните композицию, движение и освещение.", "Читать советы"),
+    guideSettingsLimits: item("Настройки видео", "Выберите разрешение и длину ролика.", "Сравнить настройки"),
   },
-  landingTemplate: {
-    relatedEyebrow: "Related pages",
-    relatedTitle: "Keep exploring the Nano Banana workflow",
-    relatedDescription:
-      "These supporting pages handle adjacent search intents and route traffic back into the product tools.",
-    faqTitle: "FAQ",
-    faqDescription:
-      "Keep the page intent narrow, answer the core objections, and send users to the right next step.",
-    stepLabel: "Step",
+  nl: {
+    videoGenerator: item("Video maken met Nano Banana", "Vergelijk de opties voor foto’s en tekst.", "Vergelijk modi"),
+    imageToVideo: item("Van foto naar video", "Voeg een camerabeweging toe aan een foto.", "Bekijk voorbeelden"),
+    textToVideo: item("Van tekst naar video", "Beschrijf de scène en de gewenste actie.", "Begin met tekst"),
+    videoFree: item("Gratis proberen", "Ontdek wat je met je welkomstcredits kunt doen.", "Bekijk details"),
+    videoPrompts: item("Videoprompts", "Pas voorbeelden aan je onderwerp aan.", "Bekijk prompts"),
+    videoPricingLimits: item("Prijzen en limieten", "Bekijk hoe duur en kwaliteit de kosten bepalen.", "Bekijk prijzen"),
+    videoGenerationTool: item("Videogenerator", "Kies een formaat en maak een proefversie.", "Open de generator"),
+    promptGeneratorTool: item("Promptgenerator", "Maak van een idee concrete aanwijzingen voor de opname.", "Schrijf een prompt"),
+    blog: item("Videoblog", "Ontdek nieuwe functies en creatieve experimenten.", "Lees artikelen"),
+    guideHowTo: item("Je eerste video", "Volg de stappen tot aan het voorbeeld.", "Bekijk stappen"),
+    guideBestPrompts: item("Betere prompts schrijven", "Verfijn de compositie, beweging en belichting.", "Lees tips"),
+    guideSettingsLimits: item("Video-instellingen", "Kies de resolutie en duur van je video.", "Vergelijk opties"),
   },
-  guideTemplate: {
-    badge: "Guide",
-    notesTitle: "Practical notes",
-    relatedEyebrow: "Related pages",
-    relatedTitle: "Continue with the right next page",
-    relatedDescription:
-      "Guides should feed users back into the main workflow pages and the actual product tools.",
-    stepLabel: "Step",
+  pl: {
+    videoGenerator: item("Filmy z Nano Banana", "Porównaj tworzenie filmów ze zdjęć i tekstu.", "Porównaj tryby"),
+    imageToVideo: item("Ze zdjęcia do filmu", "Dodaj ruch kamery do zdjęcia.", "Zobacz przykłady"),
+    textToVideo: item("Z tekstu do filmu", "Opisz scenę i wybrany ruch.", "Zacznij od tekstu"),
+    videoFree: item("Darmowy okres próbny", "Sprawdź, na co wystarczą powitalne kredyty.", "Zobacz szczegóły"),
+    videoPrompts: item("Polecenia do filmów", "Dostosuj przykłady do swojego tematu.", "Zobacz polecenia"),
+    videoPricingLimits: item("Ceny i limity", "Sprawdź wpływ długości i jakości na koszt.", "Sprawdź ceny"),
+    videoGenerationTool: item("Generator wideo", "Wybierz format i utwórz wersję roboczą.", "Otwórz generator"),
+    promptGeneratorTool: item("Generator poleceń", "Zamień pomysł w opis ujęcia.", "Napisz polecenie"),
+    blog: item("Blog o filmach", "Poznaj nowości i eksperymenty twórców.", "Czytaj artykuły"),
+    guideHowTo: item("Twój pierwszy film", "Przejdź kolejne kroki aż do podglądu.", "Zobacz kroki"),
+    guideBestPrompts: item("Jak pisać polecenia", "Dopracuj kadr, ruch i światło.", "Czytaj porady"),
+    guideSettingsLimits: item("Ustawienia wideo", "Wybierz rozdzielczość i czas trwania filmu.", "Porównaj opcje"),
+  },
+  ko: {
+    videoGenerator: item("Nano Banana로 영상 만들기", "사진이나 글로 영상을 만드는 방법을 비교하세요.", "모드 비교"),
+    imageToVideo: item("사진을 동영상으로", "사진에 카메라 움직임을 추가하세요.", "예시 보기"),
+    textToVideo: item("글을 동영상으로", "장면과 원하는 동작을 설명하세요.", "글로 시작"),
+    videoFree: item("무료 체험", "가입 크레딧으로 할 수 있는 일을 확인하세요.", "조건 보기"),
+    videoPrompts: item("동영상 프롬프트", "예시를 내 주제에 맞게 바꿔 보세요.", "프롬프트 보기"),
+    videoPricingLimits: item("요금과 제한", "길이와 화질에 따라 비용이 어떻게 달라지는지 확인하세요.", "요금 확인"),
+    videoGenerationTool: item("동영상 생성기", "화면 비율을 선택하고 초안을 만드세요.", "생성기 열기"),
+    promptGeneratorTool: item("프롬프트 생성기", "아이디어를 구체적인 촬영 지시문으로 바꿔 보세요.", "프롬프트 작성"),
+    blog: item("동영상 블로그", "새로운 기능과 제작 실험을 살펴보세요.", "글 읽기"),
+    guideHowTo: item("첫 동영상 만들기", "미리 보기까지 단계별로 따라 해 보세요.", "단계 보기"),
+    guideBestPrompts: item("프롬프트 작성법", "구도와 동작, 조명을 조정하세요.", "팁 읽기"),
+    guideSettingsLimits: item("동영상 설정", "영상의 해상도와 길이를 선택하세요.", "설정 비교"),
   },
 };
 
-const uiOverrides: Record<
-  Exclude<SupportedSeoLocale, "en">,
-  Partial<InternalLinksUiCopy>
-> = {
+type NavigationCopy = Omit<
+  InternalLinksUiCopy,
+  "blogList" | "blogDetailRelated" | "landingTemplate" | "guideTemplate"
+> & {
+  related: HomeSectionCopy;
+  faqTitle: string;
+  faqDescription: string;
+  stepLabel: string;
+  badge: string;
+  notesTitle: string;
+};
+
+const uiCopy: Record<Locale, NavigationCopy> = {
+  en: {
+    navExplore: "Explore",
+    navGuides: "Guides",
+    homeExplore: section("Video modes", "What are you starting with?", "Choose a photo or a written scene, then check what you can try for free."),
+    homeGuides: section("Tutorials", "Plan your first shot", "Learn how to describe movement, frame the subject and choose settings for a draft."),
+    homeStart: section("Tools", "Ready to try your idea?", "Write a prompt, make a short clip or see how others approach a shot."),
+    promptTool: section("Prompt tips", "Make the action clear", "Compare examples for still images and scenes written from scratch."),
+    videoTool: section("Video tips", "Before you generate", "Check the duration, resolution and credit cost for your shot."),
+    related: section("More ideas", "Try a technique", "Pick a starting image or adapt a prompt for your next clip."),
+    blogDetailCta: {
+      title: "Put an idea into practice",
+      description: "Draft a prompt or compare ways to make a video.",
+      primaryLabel: "Write a prompt",
+      secondaryLabel: "Compare modes",
+    },
+    faqTitle: "Common questions",
+    faqDescription: "Check what you need before you start.",
+    stepLabel: "Step",
+    badge: "Guide",
+    notesTitle: "Practical tips",
+  },
   zh: {
     navExplore: "探索",
-    navGuides: "指南",
-    homeExplore: {
-      eyebrow: "更多页面",
-      title: "探索 Nano Banana Video 工作流",
-      description:
-        "从首页分发到更精确的承接页，覆盖图生视频、文生视频、提示词、免费试用和限制说明等不同搜索意图。",
-    },
-    homeGuides: {
-      eyebrow: "热门指南",
-      title: "先看清流程，再开始生成",
-      description:
-        "这些指南页负责回答工作流、提示词和参数问题，并把用户导回真实产品路径。",
-    },
-    homeStart: {
-      eyebrow: "开始使用",
-      title: "从调研进入产品",
-      description:
-        "当用户理解了流程，下一步通常就是打开提示词工具、开始生成视频，或者继续阅读博客。",
-    },
-    promptTool: {
-      eyebrow: "生成前先了解",
-      title: "适合提示词工作流的相关页面",
-      description:
-        "提示词工具页不应该成为死胡同，而应该把用户导向提示词、工作流和上手说明相关页面。",
-    },
-    videoTool: {
-      eyebrow: "相关页面",
-      title: "视频工具页的支撑页面",
-      description:
-        "通过这些页面，把直接进入生成器的用户导向提示词、工作流选择、价格限制和上手指南。",
-    },
-    blogList: {
-      eyebrow: "推荐页面",
-      title: "把博客作为进入工作流的入口",
-      description:
-        "博客负责发现与教育，真正承接核心搜索意图的仍然是这些专题页。",
-    },
-    blogDetailRelated: {
-      eyebrow: "推荐页面",
-      title: "相关专题页",
-      description:
-        "通过这些专题页和指南，把用户从内容阅读继续导向真实的 Nano Banana 工作流。",
-    },
+    navGuides: "教程",
+    homeExplore: section("生成方式", "你想从照片还是文字开始？", "选择适合手头素材的方式，看看可以免费试用哪些功能。"),
+    homeGuides: section("视频教程", "设计第一个镜头", "学习如何描述动作、安排构图并选择草稿参数。"),
+    homeStart: section("创作工具", "试试你的想法", "写提示词、生成短片，或看看其他镜头的做法。"),
+    promptTool: section("提示词技巧", "把动作说清楚", "对照图片和纯文字示例，看看怎么写出想要的画面。"),
+    videoTool: section("视频技巧", "生成前检查", "确认时长、清晰度和本次需要的积分。"),
+    related: section("更多灵感", "试试另一种拍法", "选一张起始图，或改写示例提示词。"),
     blogDetailCta: {
-      title: "继续进入产品工作流",
-      description:
-        "每篇博客都应该把读者导回专题页和真实工具路径，而不只是继续读更多文章。",
-      primaryLabel: "打开提示词生成器",
-      secondaryLabel: "查看 Nano Banana Video Generator",
+      title: "把想法拍出来",
+      description: "先写一段提示词，或比较不同的视频生成方式。",
+      primaryLabel: "写提示词",
+      secondaryLabel: "比较生成方式",
     },
-    landingTemplate: {
-      relatedEyebrow: "相关页面",
-      relatedTitle: "继续探索 Nano Banana 工作流",
-      relatedDescription:
-        "这些支撑页承接相邻搜索意图，并把流量重新导回产品工具。",
-      faqTitle: "常见问题",
-      faqDescription: "让页面意图保持单一，回答核心疑问，并给出清晰的下一步。",
-      stepLabel: "步骤",
-    },
-    guideTemplate: {
-      badge: "指南",
-      notesTitle: "实用提示",
-      relatedEyebrow: "相关页面",
-      relatedTitle: "继续进入正确的下一页",
-      relatedDescription:
-        "指南页应该把用户重新导回核心工作流页面和真实工具。",
-      stepLabel: "步骤",
-    },
+    faqTitle: "常见问题",
+    faqDescription: "开始前，先看看需要准备什么。",
+    stepLabel: "步骤",
+    badge: "操作指南",
+    notesTitle: "实用技巧",
   },
   ja: {
-    navExplore: "探索",
-    navGuides: "ガイド",
-    homeExplore: {
-      eyebrow: "関連ページ",
-      title: "Nano Banana Video のワークフローを探す",
-      description:
-        "トップページから、画像から動画、テキストから動画、プロンプト、無料トライアル、制限説明など、意図に合うページへ分配します。",
-    },
-    homeGuides: {
-      eyebrow: "人気ガイド",
-      title: "生成前に流れを理解する",
-      description:
-        "これらのガイドはワークフロー、プロンプト、設定に関する疑問を受け止め、実際の製品フローへ戻します。",
-    },
-    homeStart: {
-      eyebrow: "ここから開始",
-      title: "調査から製品利用へ進む",
-      description:
-        "流れを理解したあとは、プロンプトツールを開くか、動画生成を始めるか、補助的にブログを読むのが自然な次の行動です。",
-    },
-    promptTool: {
-      eyebrow: "生成前に学ぶ",
-      title: "プロンプト主導のワークフロー向け関連ページ",
-      description:
-        "プロンプトツールは行き止まりではなく、プロンプト、ワークフロー、導入説明のページへ送るべきです。",
-    },
-    videoTool: {
-      eyebrow: "関連ページ",
-      title: "動画ツールを支えるページ",
-      description:
-        "これらのページを通じて、直接生成に来たユーザーをプロンプト、フロー選択、料金・制限、導入ガイドへ回します。",
-    },
-    blogList: {
-      eyebrow: "おすすめページ",
-      title: "ブログをワークフローへの入口にする",
-      description:
-        "ブログは発見を支えますが、主要な検索意図を受け止めるのはこれらのトピックページです。",
-    },
-    blogDetailRelated: {
-      eyebrow: "おすすめページ",
-      title: "関連トピックページ",
-      description:
-        "これらの補助ページとガイドを使って、記事閲覧から Nano Banana の実際のワークフローへ進めます。",
-    },
+    navExplore: "機能",
+    navGuides: "使い方",
+    homeExplore: section("動画の作り方", "写真と文章、どちらから始めますか？", "お手持ちの素材に合った方法と無料で試せる機能を確認できます。"),
+    homeGuides: section("チュートリアル", "最初のカットを考える", "動きの伝え方、構図、試作の設定を学びましょう。"),
+    homeStart: section("ツール", "アイデアを形にする", "プロンプトを書いたり、短い動画を作ったり、作例を見たりできます。"),
+    promptTool: section("プロンプトのコツ", "動きを具体的に伝える", "写真を使う場合と文章だけの場合の例を比べましょう。"),
+    videoTool: section("動画のヒント", "生成前の確認", "長さ、解像度、必要なクレジットを確認しましょう。"),
+    related: section("アイデア", "別の表現を試す", "最初の画像を選ぶか、プロンプトの例を書き換えてみましょう。"),
     blogDetailCta: {
-      title: "製品ワークフローへ進む",
-      description:
-        "各ブログ記事は、読者を別の記事だけでなく、トピックページと実際のツールにも戻すべきです。",
-      primaryLabel: "プロンプトジェネレーターを開く",
-      secondaryLabel: "Nano Banana Video Generator を見る",
+      title: "実際に作ってみる",
+      description: "プロンプトを下書きするか、動画の作り方を比較しましょう。",
+      primaryLabel: "プロンプトを書く",
+      secondaryLabel: "作り方を比較",
     },
-    landingTemplate: {
-      relatedEyebrow: "関連ページ",
-      relatedTitle: "Nano Banana のワークフローをさらに確認する",
-      relatedDescription:
-        "これらの支援ページは隣接する検索意図を受け止め、製品ツールへ戻します。",
-      faqTitle: "FAQ",
-      faqDescription:
-        "ページ意図を絞り込み、主要な疑問に答え、次の行動を明確にします。",
-      stepLabel: "ステップ",
-    },
-    guideTemplate: {
-      badge: "ガイド",
-      notesTitle: "実践メモ",
-      relatedEyebrow: "関連ページ",
-      relatedTitle: "次に進むべきページへつなぐ",
-      relatedDescription:
-        "ガイドはユーザーを主要ワークフローページと実際のツールへ戻すべきです。",
-      stepLabel: "ステップ",
-    },
+    faqTitle: "よくある質問",
+    faqDescription: "始める前に必要なものを確認しましょう。",
+    stepLabel: "ステップ",
+    badge: "ガイド",
+    notesTitle: "撮影のヒント",
   },
   es: {
     navExplore: "Explorar",
-    navGuides: "Guias",
-    homeExplore: {
-      eyebrow: "Mas paginas",
-      title: "Explora los flujos de Nano Banana Video",
-      description:
-        "Desde la home, envia a cada usuario a la pagina que mejor coincide con su intencion: imagen a video, texto a video, prompts, acceso gratis o limites.",
-    },
-    homeGuides: {
-      eyebrow: "Guias populares",
-      title: "Entiende el flujo antes de generar",
-      description:
-        "Estas guias responden dudas sobre prompts, flujo y configuracion, y devuelven al usuario al camino real del producto.",
-    },
-    homeStart: {
-      eyebrow: "Empieza aqui",
-      title: "Pasa de investigar a usar el producto",
-      description:
-        "Cuando el usuario entiende el flujo, el siguiente paso natural es abrir la herramienta de prompts, generar un video o seguir leyendo en el blog.",
-    },
-    promptTool: {
-      eyebrow: "Aprende antes de generar",
-      title: "Paginas relacionadas para flujos guiados por prompts",
-      description:
-        "La herramienta de prompts no debe ser un callejon sin salida. Debe llevar a paginas de prompts, flujo y onboarding.",
-    },
-    videoTool: {
-      eyebrow: "Paginas relacionadas",
-      title: "Paginas de apoyo para la herramienta de video",
-      description:
-        "Usa estas paginas para mover a usuarios desde la generacion directa hacia prompts, eleccion de flujo, precios y guias de inicio.",
-    },
-    blogList: {
-      eyebrow: "Paginas recomendadas",
-      title: "Usa el blog como ruta hacia el flujo",
-      description:
-        "El blog ayuda al descubrimiento, pero las paginas tematicas son las que capturan la intencion principal de busqueda.",
-    },
-    blogDetailRelated: {
-      eyebrow: "Paginas recomendadas",
-      title: "Paginas tematicas relacionadas",
-      description:
-        "Usa estas paginas y guias para mover al lector desde el contenido hacia el flujo real de Nano Banana.",
-    },
+    navGuides: "Guías",
+    homeExplore: section("Modos de video", "¿Tienes una foto o una idea?", "Elige cómo empezar y descubre qué puedes probar gratis."),
+    homeGuides: section("Tutoriales", "Prepara tu primera toma", "Aprende a describir el movimiento, encuadrar la escena y configurar el borrador."),
+    homeStart: section("Herramientas", "Prueba tu idea", "Escribe una instrucción, crea un clip o consulta ejemplos."),
+    promptTool: section("Consejos de escritura", "Describe la acción con precisión", "Compara ejemplos con fotos y escenas creadas solo con texto."),
+    videoTool: section("Consejos de video", "Antes de generar", "Revisa la duración, la resolución y el costo en créditos."),
+    related: section("Más ideas", "Prueba otra técnica", "Elige una imagen inicial o adapta un ejemplo a tu próxima toma."),
     blogDetailCta: {
-      title: "Continua con el flujo del producto",
-      description:
-        "Cada articulo debe devolver al lector a una pagina tematica y a la ruta real de la herramienta, no solo a mas articulos.",
-      primaryLabel: "Abrir el generador de prompts",
-      secondaryLabel: "Ver Nano Banana Video Generator",
+      title: "Ponlo en práctica",
+      description: "Escribe una instrucción o compara las formas de crear un video.",
+      primaryLabel: "Redactar",
+      secondaryLabel: "Comparar modos",
     },
-    landingTemplate: {
-      relatedEyebrow: "Paginas relacionadas",
-      relatedTitle: "Sigue explorando el flujo de Nano Banana",
-      relatedDescription:
-        "Estas paginas de apoyo cubren intenciones cercanas y devuelven trafico a las herramientas del producto.",
-      faqTitle: "FAQ",
-      faqDescription:
-        "Mantén la intencion de la pagina enfocada, responde objeciones clave y muestra el siguiente paso.",
-      stepLabel: "Paso",
-    },
-    guideTemplate: {
-      badge: "Guia",
-      notesTitle: "Notas practicas",
-      relatedEyebrow: "Paginas relacionadas",
-      relatedTitle: "Continua hacia la pagina correcta",
-      relatedDescription:
-        "Las guias deben devolver al usuario a las paginas principales del flujo y a las herramientas reales.",
-      stepLabel: "Paso",
-    },
+    faqTitle: "Preguntas frecuentes",
+    faqDescription: "Consulta lo que necesitas para empezar.",
+    stepLabel: "Paso",
+    badge: "Guía",
+    notesTitle: "Consejos prácticos",
   },
-};
-
-const itemOverrides: Record<
-  Exclude<SupportedSeoLocale, "en">,
-  Partial<Record<InternalLinkId, Partial<InternalLinkItem>>>
-> = {
-  zh: {
-    videoGenerator: {
-      title: "Nano Banana Video Generator",
-      description: "承接 Nano Banana 视频总词和核心生成意图的主专题页。",
-      ctaLabel: "查看主生成页",
+  fr: {
+    navExplore: "Découvrir",
+    navGuides: "Tutoriels",
+    homeExplore: section("Modes vidéo", "Une photo ou une idée ?", "Choisissez votre point de départ et découvrez les options gratuites."),
+    homeGuides: section("Pas à pas", "Préparez votre premier plan", "Apprenez à décrire un mouvement, à cadrer le sujet et à régler le premier essai."),
+    homeStart: section("Outils", "Essayez votre idée", "Rédigez une consigne, créez une vidéo ou inspirez-vous des exemples."),
+    promptTool: section("Conseils de rédaction", "Précisez le mouvement", "Comparez les exemples avec photo et les scènes décrites uniquement par écrit."),
+    videoTool: section("Conseils vidéo", "Avant de lancer la création", "Vérifiez la durée, la résolution et le coût en crédits."),
+    related: section("Autres idées", "Essayez une technique", "Choisissez une image de départ ou adaptez une consigne pour votre prochain plan."),
+    blogDetailCta: {
+      title: "Passez à la pratique",
+      description: "Rédigez une consigne ou comparez les modes de création.",
+      primaryLabel: "Rédiger",
+      secondaryLabel: "Comparer les modes",
     },
-    imageToVideo: {
-      title: "Nano Banana 图生视频",
-      description: "围绕静态图、商品图和场景图转视频的专题页。",
-      ctaLabel: "查看图生视频",
-    },
-    textToVideo: {
-      title: "Nano Banana 文生视频",
-      description: "围绕提示词驱动的视频生成工作流和转化意图。",
-      ctaLabel: "查看文生视频",
-    },
-    videoFree: {
-      title: "Nano Banana 免费试用",
-      description: "说明免登录预览和注册后试用 credits 的入口页。",
-      ctaLabel: "查看免费入口",
-    },
-    videoPrompts: {
-      title: "Nano Banana 视频提示词",
-      description: "提供提示词结构、示例和改写方向的内容页。",
-      ctaLabel: "查看提示词示例",
-    },
-    videoPricingLimits: {
-      title: "Nano Banana 定价与限制",
-      description: "集中解释 credits、时长、质量和设置限制。",
-      ctaLabel: "查看价格与限制",
-    },
-    videoGenerationTool: {
-      title: "视频生成工具",
-      description: "进入真实视频生成流程，登录后使用 credits 提交生成。",
-      ctaLabel: "打开视频工具",
-    },
-    promptGeneratorTool: {
-      title: "提示词生成器",
-      description: "用来整理提示词结构、镜头语言和场景细节的工具。",
-      ctaLabel: "打开提示词工具",
-    },
-    blog: {
-      title: "Nano Banana 博客",
-      description: "承接资讯、实验、案例和补充内容的博客入口。",
-      ctaLabel: "阅读博客",
-    },
-    guideHowTo: {
-      title: "如何用 Nano Banana 做视频",
-      description: "从想法到第一条视频的步骤式入门指南。",
-      ctaLabel: "阅读指南",
-    },
-    guideBestPrompts: {
-      title: "最佳 Nano Banana 视频提示词",
-      description: "整理提示词公式、范例和优化方向的指南页。",
-      ctaLabel: "阅读提示词指南",
-    },
-    guideSettingsLimits: {
-      title: "Nano Banana 视频设置与限制",
-      description: "帮助理解时长、质量和参数取舍的说明页。",
-      ctaLabel: "阅读设置指南",
-    },
+    faqTitle: "Questions fréquentes",
+    faqDescription: "Vérifiez ce dont vous avez besoin pour commencer.",
+    stepLabel: "Étape",
+    badge: "Tutoriel",
+    notesTitle: "Conseils pratiques",
   },
-  ja: {
-    videoGenerator: {
-      title: "Nano Banana Video Generator",
-      description: "Nano Banana の動画生成全体を受け止める中心ページ。",
-      ctaLabel: "メインページを見る",
+  de: {
+    navExplore: "Entdecken",
+    navGuides: "Anleitungen",
+    homeExplore: section("Videomodi", "Hast du ein Foto oder eine Idee?", "Wähle deinen Ausgangspunkt und entdecke, was du kostenlos testen kannst."),
+    homeGuides: section("Anleitungen", "Plane deine erste Aufnahme", "Lerne, wie du Bewegungen beschreibst, das Motiv platzierst und den Entwurf einstellst."),
+    homeStart: section("Werkzeuge", "Probiere deine Idee aus", "Schreibe einen Prompt, erstelle einen Clip oder sieh dir Beispiele an."),
+    promptTool: section("Prompt-Tipps", "Beschreibe die Bewegung genau", "Vergleiche Beispiele mit Fotos und Szenen, die nur aus Text entstehen."),
+    videoTool: section("Videotipps", "Vor der Erstellung", "Prüfe Dauer, Auflösung und Creditbedarf."),
+    related: section("Weitere Ideen", "Teste eine neue Technik", "Wähle ein Startbild oder passe einen Beispielprompt an."),
+    blogDetailCta: {
+      title: "Setze deine Idee um",
+      description: "Entwirf einen Prompt oder vergleiche die Videomodi.",
+      primaryLabel: "Prompt schreiben",
+      secondaryLabel: "Modi vergleichen",
     },
-    imageToVideo: {
-      title: "Nano Banana 画像から動画",
-      description: "静止画像や商品画像から動画へ進む意図向けのページです。",
-      ctaLabel: "画像から動画を見る",
-    },
-    textToVideo: {
-      title: "Nano Banana テキストから動画",
-      description: "プロンプト主導で動画を作る検索意図を受け止めます。",
-      ctaLabel: "テキストから動画を見る",
-    },
-    videoFree: {
-      title: "Nano Banana 無料トライアル",
-      description: "ログイン前プレビューと登録後トライアルを説明するページです。",
-      ctaLabel: "無料導線を見る",
-    },
-    videoPrompts: {
-      title: "Nano Banana 動画プロンプト",
-      description: "プロンプト構造、例、改善の方向をまとめたページです。",
-      ctaLabel: "プロンプト例を見る",
-    },
-    videoPricingLimits: {
-      title: "Nano Banana 料金と制限",
-      description: "credits、尺、品質、設定制限をまとめて説明します。",
-      ctaLabel: "料金と制限を見る",
-    },
-    videoGenerationTool: {
-      title: "動画生成ツール",
-      description: "実際の動画生成フローを開き、ログイン後に生成できます。",
-      ctaLabel: "動画ツールを開く",
-    },
-    promptGeneratorTool: {
-      title: "プロンプトジェネレーター",
-      description: "プロンプト構造やカメラ指示を整理するためのツールです。",
-      ctaLabel: "プロンプトツールを開く",
-    },
-    blog: {
-      title: "Nano Banana ブログ",
-      description: "更新情報、検証、事例を読むためのブログ入口です。",
-      ctaLabel: "ブログを読む",
-    },
-    guideHowTo: {
-      title: "Nano Banana で動画を作る方法",
-      description: "アイデアから最初の動画までの実践ガイドです。",
-      ctaLabel: "ガイドを読む",
-    },
-    guideBestPrompts: {
-      title: "Nano Banana のおすすめ動画プロンプト",
-      description: "プロンプトの型、例、改善方法をまとめたガイドです。",
-      ctaLabel: "プロンプトガイドを読む",
-    },
-    guideSettingsLimits: {
-      title: "Nano Banana の設定と制限",
-      description: "長さ、品質、設定のトレードオフを理解するページです。",
-      ctaLabel: "設定ガイドを読む",
-    },
+    faqTitle: "Häufige Fragen",
+    faqDescription: "Hier erfährst du, was du zum Start brauchst.",
+    stepLabel: "Schritt",
+    badge: "Anleitung",
+    notesTitle: "Praktische Tipps",
   },
-  es: {
-    videoGenerator: {
-      title: "Nano Banana Video Generator",
-      description: "La pagina principal para la intencion general de video con Nano Banana.",
-      ctaLabel: "Ver pagina principal",
+  it: {
+    navExplore: "Esplora",
+    navGuides: "Guide",
+    homeExplore: section("Modalità video", "Hai una foto o un’idea?", "Scegli da dove partire e scopri cosa puoi provare gratis."),
+    homeGuides: section("Tutorial", "Prepara la prima ripresa", "Impara a descrivere i movimenti, inquadrare il soggetto e impostare la bozza."),
+    homeStart: section("Strumenti", "Prova la tua idea", "Scrivi un prompt, crea un breve video o guarda gli esempi."),
+    promptTool: section("Consigli di scrittura", "Descrivi bene l’azione", "Confronta esempi con foto e scene create solo con il testo."),
+    videoTool: section("Consigli video", "Prima di generare", "Controlla durata, risoluzione e costo in crediti."),
+    related: section("Altre idee", "Prova una tecnica", "Scegli un’immagine iniziale o adatta un prompt al prossimo video."),
+    blogDetailCta: {
+      title: "Metti in pratica un’idea",
+      description: "Scrivi un prompt o confronta i modi per creare un video.",
+      primaryLabel: "Scrivi un prompt",
+      secondaryLabel: "Confronta modalità",
     },
-    imageToVideo: {
-      title: "Nano Banana Imagen a Video",
-      description: "Pagina enfocada en convertir imagenes fijas y fotos de producto en video.",
-      ctaLabel: "Ver imagen a video",
+    faqTitle: "Domande frequenti",
+    faqDescription: "Controlla cosa ti serve per iniziare.",
+    stepLabel: "Passaggio",
+    badge: "Guida",
+    notesTitle: "Consigli pratici",
+  },
+  pt: {
+    navExplore: "Explorar",
+    navGuides: "Guias",
+    homeExplore: section("Modos de vídeo", "Você tem uma foto ou uma ideia?", "Escolha por onde começar e veja o que pode testar de graça."),
+    homeGuides: section("Tutoriais", "Planeje a primeira cena", "Aprenda a descrever o movimento, enquadrar a cena e configurar o rascunho."),
+    homeStart: section("Ferramentas", "Teste sua ideia", "Escreva um comando, crie um vídeo curto ou veja exemplos."),
+    promptTool: section("Dicas de escrita", "Descreva a ação com clareza", "Compare exemplos com fotos e cenas criadas só com texto."),
+    videoTool: section("Dicas de vídeo", "Antes de gerar", "Confira a duração, a resolução e o custo em créditos."),
+    related: section("Mais ideias", "Experimente outra técnica", "Escolha uma imagem inicial ou adapte um comando para a próxima cena."),
+    blogDetailCta: {
+      title: "Coloque a ideia em prática",
+      description: "Escreva um comando ou compare os modos de criação.",
+      primaryLabel: "Escrever comando",
+      secondaryLabel: "Comparar modos",
     },
-    textToVideo: {
-      title: "Nano Banana Texto a Video",
-      description: "Pagina enfocada en prompts como punto de partida para crear video.",
-      ctaLabel: "Ver texto a video",
+    faqTitle: "Perguntas frequentes",
+    faqDescription: "Confira o que você precisa para começar.",
+    stepLabel: "Etapa",
+    badge: "Guia",
+    notesTitle: "Dicas práticas",
+  },
+  ru: {
+    navExplore: "Возможности",
+    navGuides: "Руководства",
+    homeExplore: section("Режимы видео", "У вас есть фото или идея?", "Выберите, с чего начать, и узнайте, что можно попробовать бесплатно."),
+    homeGuides: section("Уроки", "Спланируйте первый кадр", "Узнайте, как описать движение, выстроить композицию и настроить черновик."),
+    homeStart: section("Инструменты", "Проверьте свою идею", "Напишите запрос, создайте ролик или посмотрите примеры."),
+    promptTool: section("Советы по запросам", "Опишите действие точнее", "Сравните примеры с фотографиями и сцены, созданные только по тексту."),
+    videoTool: section("Советы по видео", "Перед созданием ролика", "Проверьте длительность, разрешение и расход кредитов."),
+    related: section("Другие идеи", "Попробуйте новый приём", "Выберите начальное изображение или адаптируйте запрос для следующей сцены."),
+    blogDetailCta: {
+      title: "От идеи к ролику",
+      description: "Составьте запрос или сравните способы создания видео.",
+      primaryLabel: "Написать запрос",
+      secondaryLabel: "Сравнить режимы",
     },
-    videoFree: {
-      title: "Nano Banana Gratis",
-      description: "Explica la vista previa sin login y el acceso de prueba tras registrarse.",
-      ctaLabel: "Ver acceso gratis",
+    faqTitle: "Частые вопросы",
+    faqDescription: "Узнайте, что нужно для начала работы.",
+    stepLabel: "Шаг",
+    badge: "Руководство",
+    notesTitle: "Полезные советы",
+  },
+  nl: {
+    navExplore: "Ontdekken",
+    navGuides: "Handleidingen",
+    homeExplore: section("Videomodi", "Een foto of een idee?", "Kies je vertrekpunt en ontdek wat je gratis kunt proberen."),
+    homeGuides: section("Handleidingen", "Plan je eerste opname", "Leer beweging beschrijven, je onderwerp in beeld brengen en een proefversie instellen."),
+    homeStart: section("Gereedschap", "Probeer je idee uit", "Schrijf een prompt, maak een korte video of bekijk voorbeelden."),
+    promptTool: section("Schrijftips", "Beschrijf de actie precies", "Vergelijk voorbeelden met foto’s en scènes die alleen uit tekst ontstaan."),
+    videoTool: section("Videotips", "Voordat je begint", "Controleer de duur, resolutie en kosten in credits."),
+    related: section("Meer ideeën", "Probeer een techniek", "Kies een beginbeeld of pas een voorbeeld aan voor je volgende opname."),
+    blogDetailCta: {
+      title: "Ga zelf aan de slag",
+      description: "Schrijf een prompt of vergelijk de videomodi.",
+      primaryLabel: "Schrijf een prompt",
+      secondaryLabel: "Vergelijk modi",
     },
-    videoPrompts: {
-      title: "Prompts de Nano Banana Video",
-      description: "Pagina con estructuras, ejemplos y mejoras para prompts de video.",
-      ctaLabel: "Ver ejemplos de prompts",
+    faqTitle: "Veelgestelde vragen",
+    faqDescription: "Bekijk wat je nodig hebt om te beginnen.",
+    stepLabel: "Stap",
+    badge: "Handleiding",
+    notesTitle: "Praktische tips",
+  },
+  pl: {
+    navExplore: "Odkrywaj",
+    navGuides: "Poradniki",
+    homeExplore: section("Tryby wideo", "Masz zdjęcie czy pomysł?", "Wybierz, od czego zacząć, i sprawdź, co możesz wypróbować za darmo."),
+    homeGuides: section("Poradniki", "Zaplanuj pierwsze ujęcie", "Dowiedz się, jak opisać ruch, ustawić kadr i przygotować wersję roboczą."),
+    homeStart: section("Narzędzia", "Wypróbuj swój pomysł", "Napisz polecenie, stwórz krótki film lub zobacz przykłady."),
+    promptTool: section("Pisanie poleceń", "Opisz dokładnie akcję", "Porównaj przykłady ze zdjęciami i sceny tworzone wyłącznie z tekstu."),
+    videoTool: section("Wskazówki", "Przed utworzeniem filmu", "Sprawdź czas trwania, rozdzielczość i koszt w kredytach."),
+    related: section("Więcej pomysłów", "Wypróbuj nową technikę", "Wybierz pierwszy kadr lub dostosuj polecenie do kolejnego ujęcia."),
+    blogDetailCta: {
+      title: "Zrealizuj swój pomysł",
+      description: "Napisz polecenie lub porównaj sposoby tworzenia filmów.",
+      primaryLabel: "Napisz polecenie",
+      secondaryLabel: "Porównaj tryby",
     },
-    videoPricingLimits: {
-      title: "Precios y limites de Nano Banana",
-      description: "Explica credits, duracion, calidad y limites de configuracion.",
-      ctaLabel: "Ver precios y limites",
+    faqTitle: "Częste pytania",
+    faqDescription: "Sprawdź, czego potrzebujesz na początek.",
+    stepLabel: "Krok",
+    badge: "Poradnik",
+    notesTitle: "Praktyczne wskazówki",
+  },
+  ko: {
+    navExplore: "둘러보기",
+    navGuides: "사용법",
+    homeExplore: section("동영상 모드", "사진과 아이디어 중 무엇이 있나요?", "시작 방법을 선택하고 무료로 체험할 수 있는 기능을 확인하세요."),
+    homeGuides: section("튜토리얼", "첫 장면을 계획하세요", "움직임을 설명하고 구도를 잡고 초안을 설정하는 방법을 알아보세요."),
+    homeStart: section("제작 도구", "아이디어를 시험해 보세요", "프롬프트를 쓰거나 짧은 영상을 만들거나 예시를 살펴보세요."),
+    promptTool: section("작성 요령", "동작을 구체적으로 설명하세요", "사진을 사용한 예시와 글로만 만든 장면을 비교해 보세요."),
+    videoTool: section("영상 제작 팁", "생성하기 전에", "길이와 해상도, 필요한 크레딧을 확인하세요."),
+    related: section("더 많은 아이디어", "새로운 기법을 시도해 보세요", "첫 이미지를 선택하거나 예시를 다음 장면에 맞게 바꿔 보세요."),
+    blogDetailCta: {
+      title: "직접 만들어 보세요",
+      description: "프롬프트를 작성하거나 영상 제작 방식을 비교해 보세요.",
+      primaryLabel: "프롬프트 작성",
+      secondaryLabel: "모드 비교",
     },
-    videoGenerationTool: {
-      title: "Herramienta de video",
-      description: "Abre el flujo real de generacion y genera despues de iniciar sesion.",
-      ctaLabel: "Abrir herramienta de video",
-    },
-    promptGeneratorTool: {
-      title: "Generador de prompts",
-      description: "Herramienta para ordenar prompts, camara y direccion de escena.",
-      ctaLabel: "Abrir generador de prompts",
-    },
-    blog: {
-      title: "Blog de Nano Banana",
-      description: "Entrada al blog con novedades, pruebas y contenido de apoyo.",
-      ctaLabel: "Leer el blog",
-    },
-    guideHowTo: {
-      title: "Como hacer videos con Nano Banana",
-      description: "Guia paso a paso desde la idea hasta el primer video util.",
-      ctaLabel: "Leer guia",
-    },
-    guideBestPrompts: {
-      title: "Mejores prompts de Nano Banana",
-      description: "Guia con formulas, ejemplos y mejoras para prompts.",
-      ctaLabel: "Leer guia de prompts",
-    },
-    guideSettingsLimits: {
-      title: "Ajustes y limites de Nano Banana",
-      description: "Explica duracion, calidad y ajustes antes de gastar credits.",
-      ctaLabel: "Leer guia de ajustes",
-    },
+    faqTitle: "자주 묻는 질문",
+    faqDescription: "시작하기 전에 준비할 사항을 확인하세요.",
+    stepLabel: "단계",
+    badge: "안내서",
+    notesTitle: "실용 팁",
   },
 };
 
@@ -2461,43 +2409,33 @@ const localizedGuidePageContent: Record<
   es: {},
 };
 
-function mergeUiCopy(locale: SupportedSeoLocale): InternalLinksUiCopy {
-  if (locale === "en") return defaultUiCopy;
-  const override = uiOverrides[locale];
-  return {
-    ...defaultUiCopy,
-    ...override,
-    homeExplore: { ...defaultUiCopy.homeExplore, ...override.homeExplore },
-    homeGuides: { ...defaultUiCopy.homeGuides, ...override.homeGuides },
-    homeStart: { ...defaultUiCopy.homeStart, ...override.homeStart },
-    promptTool: { ...defaultUiCopy.promptTool, ...override.promptTool },
-    videoTool: { ...defaultUiCopy.videoTool, ...override.videoTool },
-    blogList: { ...defaultUiCopy.blogList, ...override.blogList },
-    blogDetailRelated: {
-      ...defaultUiCopy.blogDetailRelated,
-      ...override.blogDetailRelated,
-    },
-    blogDetailCta: { ...defaultUiCopy.blogDetailCta, ...override.blogDetailCta },
-    landingTemplate: {
-      ...defaultUiCopy.landingTemplate,
-      ...override.landingTemplate,
-    },
-    guideTemplate: {
-      ...defaultUiCopy.guideTemplate,
-      ...override.guideTemplate,
-    },
-  };
+function linkLocale(locale: string): Locale {
+  return LOCALES.find((code) => code === locale) ?? "en";
 }
 
-export function getInternalLinksUiCopy(locale: Locale | string) {
-  return mergeUiCopy(resolveLocale(locale));
+export function getInternalLinksUiCopy(locale: string): InternalLinksUiCopy {
+  const { related, faqTitle, faqDescription, stepLabel, badge, notesTitle, ...copy } =
+    uiCopy[linkLocale(locale)];
+  const template = {
+    relatedEyebrow: related.eyebrow,
+    relatedTitle: related.title,
+    relatedDescription: related.description,
+    stepLabel,
+  };
+  return {
+    ...copy,
+    blogList: related,
+    blogDetailRelated: related,
+    landingTemplate: { ...template, faqTitle, faqDescription },
+    guideTemplate: { ...template, badge, notesTitle },
+  };
 }
 
 export function getLocalizedInternalLinks(
   locale: Locale | string,
   ids: InternalLinkId[]
 ): InternalLinkItem[] {
-  const key = resolveLocale(locale);
+  const key = linkLocale(locale);
   const baseLinks = getInternalLinks(ids);
   if (key === "en") return baseLinks;
 
@@ -2511,7 +2449,7 @@ export function getLocalizedSeoLandingPage(
   locale: Locale | string,
   key: LandingPageKey
 ): SeoLandingPageConfig {
-  const localeKey = resolveLocale(locale);
+  const localeKey = resolveEditorialLocale(locale);
   const base = seoLandingPages[key];
   const zh = locale === "zh";
   if (key === "videoPricingLimits") {
@@ -2554,7 +2492,7 @@ export function getLocalizedGuidePage(
   locale: Locale | string,
   key: GuidePageKey
 ): GuidePageConfig {
-  const localeKey = resolveLocale(locale);
+  const localeKey = resolveEditorialLocale(locale);
   const base = guidePages[key];
   const baseContent = guidePageContent[key];
   if (localeKey === "en") {
