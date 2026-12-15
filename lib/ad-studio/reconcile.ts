@@ -157,6 +157,8 @@ export async function advance(id: string, provider: Provider) {
   try {
     state = j.result ?? (await provider.status(j));
     if (state === "pending") {
+      if (j.startedAt && Date.now() - j.startedAt.getTime() > 86400000)
+        return finish(j);
       await db
         .update(jobs)
         .set({ leaseUntil: sql`now()+interval '4 seconds'` })

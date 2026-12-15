@@ -79,7 +79,7 @@ export function Editor({
     warn("");
     try {
       let revision = p.revision;
-      if (dirty) {
+      if (dirty && action !== "delete") {
         const saved = await api(base, "PATCH", {
           shots: p.shots.map((s) => shotInput.parse(s)),
           timeline: p.timeline,
@@ -89,6 +89,7 @@ export function Editor({
           revision,
         });
         revision = saved.revision;
+        set({ ...p, ...saved });
         mark(false);
       }
       if (action === "delete") {

@@ -48,7 +48,7 @@
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
   min-width: 0;
   padding: 25px;
 }
@@ -86,7 +86,7 @@
   grid-column: 1/-1;
 }
 .page
-  :is(
+  :where(
     select,
     input:not([type="checkbox"], [type="range"], [type="file"]),
     textarea,
@@ -109,8 +109,14 @@
 .page label :is(input, select):not([type="checkbox"]) {
   margin-top: 4px;
 }
+.line .line {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  min-width: 115px;
+}
 .page input[type="number"] {
   max-width: 78px;
+  flex: none;
 }
 .page input[type="range"] {
   flex: 1;
@@ -218,14 +224,12 @@
 }
 .screen video {
   width: 100%;
-  aspect-ratio: 1.53;
+  aspect-ratio: 16/9;
   background: #0e1922;
   border-radius: 12px;
   object-fit: contain;
 }
-.screen video[poster] {
-  object-fit: cover;
-}
+
 .screen video:fullscreen {
   object-fit: contain;
 }

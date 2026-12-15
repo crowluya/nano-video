@@ -8,6 +8,7 @@ import { selected } from "@/lib/ad-studio/model";
 
 function Cut({ p }: { p: AdProject }) {
   const tracks: TimelineTrack[] = [];
+  const captions = [];
   let at = 0;
   for (const s of p.shots) {
     const url = selected(s)?.url;
@@ -31,17 +32,31 @@ function Cut({ p }: { p: AdProject }) {
         fit: "contain",
       });
     if (p.timeline.captions && s.subtitleText)
-      tracks.push({
-        ...base,
-        id: s.shotId + "caption",
-        type: "text",
-        layer: 1,
-        text: s.subtitleText,
-        fontSize: 34,
-        position: { x: 50, y: 72 },
-        backgroundColor: "#101519cc",
-        color: "white",
-      });
+      captions.push(
+        <Sequence
+          key={s.shotId}
+          from={at * 30}
+          durationInFrames={s.durationSeconds * 30}
+        >
+          <div
+            style={{
+              position: "absolute",
+              left: "8%",
+              width: "84%",
+              bottom: "24%",
+              fontSize: 34,
+              fontWeight: 650,
+              color: "white",
+              background: "#101519cc",
+              borderRadius: 12,
+              padding: "10px 14px",
+              textAlign: "center",
+            }}
+          >
+            {s.subtitleText}
+          </div>
+        </Sequence>,
+      );
     at += s.durationSeconds;
   }
   const vertical = p.aspectRatio === "9:16";
@@ -54,6 +69,7 @@ function Cut({ p }: { p: AdProject }) {
         }
         backgroundColor="#12202e"
       />
+      {captions}
       {p.timeline.music !== "off" && (
         <Audio src={"/ads/" + p.timeline.music + ".mp3"} loop />
       )}

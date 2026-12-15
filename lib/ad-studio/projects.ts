@@ -46,6 +46,12 @@ export function listProjects(userId: string) {
 }
 export async function details(userId: string, id: string) {
   const p = await projectFor(db, userId, id);
+  if (
+    p.status === "planning" &&
+    p.plannedAt &&
+    p.plannedAt.getTime() < Date.now() - 90000
+  )
+    p.status = "failed";
   const pending = await db
     .select({ id: jobs.id, status: jobs.status, targetKey: jobs.targetKey })
     .from(jobs)

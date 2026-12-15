@@ -1,0 +1,17 @@
+# Commercial studio
+
+The public page is at `/ai-commercial-generator`. Projects stay under `?project=<uuid>` with no indexing. Assets are accessible by URL, so treat media URLs as private. The gallery only references editorial samples.
+
+## Runtime
+
+- Use the existing Better Auth and PostgreSQL configuration. Apply `lib/db/migrations/0017_ad_studio.sql` once on top of the current schema before enabling the routes. Like 0015 and 0016 this is standalone SQL. The Drizzle journal ends at 0014. Do not apply both SQL and schema push to the same database.
+- Set `OPENROUTER_API_KEY` for structured Omni planning or `GOOGLE_GENERATIVE_AI_API_KEY` for the Google adapter. `AD_PLANNER_MODEL` accepts the Google model slug without the provider prefix. A project permits one plan and each account has a 30-second cooldown. Confirm generated claims before spending credits.
+- Configure `KIE_API_KEY`, `FAL_KEY`, the R2 variables documented in `docs/kie-omni.md`, and a public HTTPS `NEXT_PUBLIC_SITE_URL`. The R2 CORS policy needs PUT, GET and HEAD. Set the existing Upstash variables for presign throttling. Use an isolated R2 bucket in staging. Do not expire clips referenced by variants. Deletion hides the project while retaining the job ledger and shared assets.
+- Run on Node with writable temporary storage, Sharp, fonts for all subtitle languages, and FFmpeg on PATH or set `FFMPEG_PATH`. Include libx264, MP3 encoding and the six original loops in `public/ads`. Allow enough CPU, disk and request time for up to 120 seconds of source material. Fal compose accepts one visual track. The Node process prepares silent H.264 clips with captions and a separate end card, then submits one video timeline plus an optional music track. Run exports on a host with a sufficient execution window. Short-lived functions can time out before Fal submission.
+- Set a high-entropy `CRON_SECRET`. Use a separate `AD_CALLBACK_SECRET` to sign per-job callback URLs or the cron secret is used. Do not log query strings at the proxy. Callbacks only trigger authenticated provider lookups and never supply authoritative state.
+- Schedule a POST to `/api/cron/reconcile-ads` every two minutes from any scheduler with the header `Authorization: Bearer $CRON_SECRET`. GET is a public health check. Monitor outstanding jobs, failed persistence and queue age. A pass inspects up to 20 jobs, with at most three active jobs per account. The client also advances jobs while the project is open.
+- A lost submission without an ID is refunded after lease expiry. A returned task ID is polled and never resubmitted. If the provider remains unresolved or media cannot be stored for 24 hours, the job fails and refunds its original credit split. Review provider charges manually in these cases. The ten-minute submission lease bounds crash recovery.
+
+## Local verification
+
+Use a fresh localhost database named `test_*` or `omni_*` and set `DATABASE_URL` and `VIDEO_TEST_DATABASE_URL` to the same URL. Run `pnpm exec drizzle-kit push`, `pnpm test:ads`, `pnpm test:video`, `pnpm test:credits`, `pnpm exec tsc --noEmit`, `pnpm lint` and `pnpm build`. The media fixture requires ffprobe as well as FFmpeg. Set `NEXT_PUBLIC_SITE_URL` to the loopback origin for both build and local server. With the build running, execute `node tests/ads-ssr.mjs`. See the plan for the browser matrix and single permitted external smoke. Automated tests do not spend provider credits.

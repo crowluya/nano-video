@@ -39,13 +39,11 @@ test(
       await db.delete(user).where(sql`${user.id} in (${uid},${other})`);
       await db.$client.end();
     });
-    await db
-      .insert(usage)
-      .values({
-        userId: uid,
-        subscriptionCreditsBalance: 11,
-        oneTimeCreditsBalance: 39,
-      });
+    await db.insert(usage).values({
+      userId: uid,
+      subscriptionCreditsBalance: 11,
+      oneTimeCreditsBalance: 39,
+    });
     const [p] = await db
       .insert(adProjects)
       .values({
@@ -136,6 +134,40 @@ test(
       ])
         await assert.rejects(call, { status: 404 });
     });
+    await t.test(
+      "TC-11 routes deny other owners including job status and mutations",
+      async () => {
+        require.cache[require.resolve("../lib/auth/server")] = {
+          loaded: true,
+          exports: { getSession: async () => ({ user: { id: other } }) },
+        } as NodeModule;
+        const { GET: handle } = await import(
+          "../app/api/ad-studio/[...path]/route"
+        );
+        const base = "projects/" + p.id;
+        for (const [method, path] of [
+          ["GET", base],
+          ["PATCH", base],
+          ["DELETE", base],
+          ["POST", base + "/plan"],
+          ["POST", base + "/generate-batch"],
+          ["POST", base + "/export"],
+          ["POST", base + "/shots/" + shot + "/generate"],
+          ["GET", "jobs/" + id],
+        ]) {
+          const res = await handle(
+            new Request("http://localhost/api/ad-studio/" + path, {
+              method,
+              headers: { "Idempotency-Key": crypto.randomUUID() },
+              body:
+                method === "GET" ? undefined : JSON.stringify({ revision: 0 }),
+            }),
+            { params: Promise.resolve({ path: path.split("/") }) },
+          );
+          assert.equal(res.status, 404, method + " " + path);
+        }
+      },
+    );
     await t.test("TC-12 cron auth and settle", async () => {
       process.env.CRON_SECRET = crypto.randomUUID();
       assert.deepEqual(await health().json(), { ok: true, status: "healthy" });
@@ -184,6 +216,21 @@ test(
         const batch = await enqueue(uid, p2.id, "batch", "multi", 0);
         calls = 0;
         await Promise.all(batch.ids.map((id) => advance(id, provider)));
+        assert.equal(calls, 3);
+        const queued = (
+          await db.select().from(adJobs).where(eq(adJobs.projectId, p2.id))
+        ).filter((job) => job.status === "queued");
+        assert.equal(queued.length, 2);
+        await db
+          .update(adJobs)
+          .set({ status: "submitting", leaseUntil: new Date(0) })
+          .where(eq(adJobs.id, queued[0].id));
+        await advance(queued[0].id, provider);
+        const [recovered] = await db
+          .select()
+          .from(adJobs)
+          .where(eq(adJobs.id, queued[0].id));
+        assert.equal(recovered.refunded, true);
         assert.equal(calls, 3);
       },
     );

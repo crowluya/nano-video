@@ -151,3 +151,58 @@ test("callback capability is scoped to job", () => {
   assert.equal(verifyCallback("two", tag), false);
   assert.equal(verifyCallback("one", ""), false);
 });
+
+test("Planner requests structured Omni text and parses proposed lengths", async (t) => {
+  process.env.OPENROUTER_API_KEY = "mock";
+  const { planCommercial } = await import("../lib/ad-studio/planner");
+  let planned = false;
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (url: string | URL, init?: RequestInit) => {
+      if (String(url).includes("example.org"))
+        return new Response(new Uint8Array([255, 216, 255]), {
+          headers: { "content-type": "image/jpeg" },
+        });
+      const req = JSON.parse(String(init?.body));
+      assert.equal(req.model, "google/gemini-omni-1.2-flash");
+      assert.equal(
+        req.messages
+          .at(-1)
+          .content.filter((v: { type: string }) => v.type === "image_url")
+          .length,
+        2,
+      );
+      planned = true;
+      return Response.json({
+        id: "test",
+        model: req.model,
+        created: 1234,
+        choices: [
+          {
+            index: 0,
+            message: {
+              role: "assistant",
+              content: JSON.stringify({
+                appearance: "White lamp",
+                shots: [5, 9].map((durationSeconds) => ({
+                  prompt: "Slide left",
+                  durationSeconds,
+                  subtitleText: "Soft light",
+                })),
+              }),
+            },
+            finish_reason: "stop",
+          },
+        ],
+        usage: { prompt_tokens: 4, completion_tokens: 4, total_tokens: 8 },
+      });
+    },
+  );
+  const script = await planCommercial(input);
+  assert.ok(planned);
+  assert.deepEqual(
+    script.shots.map((s) => s.durationSeconds),
+    [5, 9],
+  );
+});
