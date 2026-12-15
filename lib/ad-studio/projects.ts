@@ -141,19 +141,31 @@ export function modify(
       return { deleted: true };
     }
     if (!p.shots.length) throw new AdError(409, "Plan first");
-    if (action === "variant") {
-      const { opening, price, cta } = z
-        .object({
-          opening: z.boolean(),
-          price: brief.shape.product.shape.price,
-          cta: brief.shape.product.shape.cta,
-        })
-        .parse(body);
-      const copy = variant(p, opening, price, cta);
-      const [created] = await tx.insert(projects).values(copy).returning();
-      return created;
-    }
-    const data = changes.parse(body);
+    // Rebuild the draft from the locked original. A variant applies edits
+    // to the inserted row only, including unsaved shot and timeline edits.
+    const isCopy = action === "variant";
+    const copy = isCopy
+      ? z
+          .object({
+            opening: z.boolean(),
+            price: brief.shape.product.shape.price,
+            cta: brief.shape.product.shape.cta,
+            shots: z.array(z.unknown()).optional(),
+          })
+          .parse(body)
+      : null;
+    const data = changes.parse(
+      copy && !copy.shots
+        ? {
+            ...copy,
+            shots: p.shots,
+            timeline: p.timeline,
+            endCardSeconds: p.endCardSeconds,
+            revision: p.revision,
+          }
+        : body,
+    );
+
     if (data.revision !== p.revision)
       throw new AdError(409, "Storyboard changed. Refresh and retry.");
     if (new Set(data.shots.map((s) => s.shotId)).size !== data.shots.length)
@@ -167,14 +179,24 @@ export function modify(
     const targetDurationSeconds = target.parse(
       shots.reduce((sum, s) => sum + s.durationSeconds, data.endCardSeconds),
     );
+    const draft = {
+      shots,
+      targetDurationSeconds,
+      endCardSeconds: data.endCardSeconds,
+      timeline: data.timeline,
+      product: { ...p.product, price: data.price, cta: data.cta },
+    };
+    if (copy) {
+      const [created] = await tx
+        .insert(projects)
+        .values(variant({ ...p, ...draft }, copy.opening))
+        .returning();
+      return created;
+    }
     const [updated] = await tx
       .update(projects)
       .set({
-        shots,
-        targetDurationSeconds,
-        endCardSeconds: data.endCardSeconds,
-        timeline: data.timeline,
-        product: { ...p.product, price: data.price, cta: data.cta },
+        ...draft,
         latestExportUrl: null,
         status: shots.every(selected) ? "ready" : "draft",
         revision: p.revision + 1,
@@ -184,12 +206,7 @@ export function modify(
     return updated;
   });
 }
-export function variant(
-  p: AdProject,
-  opening: boolean,
-  price: string,
-  cta: string,
-) {
+export function variant(p: AdProject, opening: boolean) {
   const shots = structuredClone(p.shots);
   if (opening) {
     const first = shots[0];
@@ -204,7 +221,7 @@ export function variant(
   }
   return {
     ...brief.parse(p),
-    product: { ...p.product, price, cta },
+    product: p.product,
     parentProjectId: p.id,
     userId: p.userId,
     shots,

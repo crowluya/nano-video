@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { estimateAdCredits } from "@/lib/ad-studio/duration";
 import {
   selected,
+  subtitles,
   editShot,
   shotInput,
   type Shot,
@@ -54,6 +55,7 @@ export function Editor({
     return (
       <p role="status">{error || t("Opening storyboard…", "正在打开分镜…")}</p>
     );
+  const srt = p.timeline.captions ? subtitles(p.shots) : "";
   const ready = p.shots.length > 0 && p.shots.every(selected);
   const missing = p.shots.filter((s) => !selected(s));
   const cost = estimateAdCredits(
@@ -78,33 +80,35 @@ export function Editor({
     work(true);
     warn("");
     try {
-      let revision = p.revision;
-      if (dirty && action !== "delete") {
-        const saved = await api(base, "PATCH", {
-          shots: p.shots.map((s) => shotInput.parse(s)),
-          timeline: p.timeline,
-          endCardSeconds: p.endCardSeconds,
-          price: p.product.price,
-          cta: p.product.cta,
-          revision,
-        });
-        revision = saved.revision;
-        set({ ...p, ...saved });
-        mark(false);
-      }
       if (action === "delete") {
         await api(base, "DELETE");
         open();
         return;
-      } else if (action === "opening" || action === "price") {
+      }
+      const draft = () => ({
+        shots: p.shots.map((s) => shotInput.parse(s)),
+        timeline: p.timeline,
+        endCardSeconds: p.endCardSeconds,
+        price: p.product.price,
+        cta: p.product.cta,
+        revision: p.revision,
+      });
+      if (action === "opening" || action === "price") {
         const next = await api(base + "/variant", "POST", {
+          ...draft(),
           opening: action === "opening",
-          price: p.product.price,
-          cta: p.product.cta,
         });
         open(next.id);
         return;
-      } else if (action) {
+      }
+      let revision = p.revision;
+      if (dirty) {
+        const saved = await api(base, "PATCH", draft());
+        revision = saved.revision;
+        set({ ...p, ...saved });
+        mark(false);
+      }
+      if (action) {
         const result = await api(
           base + "/" + action,
           "POST",
@@ -170,6 +174,9 @@ export function Editor({
           ) : (
             <>
               {p.shots.map((s, i) => {
+                const start = p.shots
+                  .slice(0, i)
+                  .reduce((sum, item) => sum + item.durationSeconds, 0);
                 const change = (patch: Partial<Shot>) =>
                   update({
                     shots: p.shots.map((item) =>
@@ -227,7 +234,15 @@ export function Editor({
                       </button>
                     </div>
                     <small>
-                      {s.beats.join(" / ")}{" "}
+                      <span>
+                        {start}–{start + s.durationSeconds}s
+                      </span>
+                      {s.beats.length > 1 && (
+                        <span>
+                          {" "}
+                          · {t("Beats", "镜内节拍")} {s.beats.join(" / ")}
+                        </span>
+                      )}{" "}
                       {s.stale && t("· Regenerate this shot", "· 需重做")}
                     </small>
                     <textarea
@@ -392,6 +407,25 @@ export function Editor({
                   </label>
                 ))}
               </div>
+              {srt && (
+                <div>
+                  <small>
+                    {t(
+                      "Cloud exports use a separate subtitle file. Local exports include captions in the video.",
+                      "云端导出请另存字幕，本地转码会把字幕嵌入视频。",
+                    )}
+                  </small>{" "}
+                  <a
+                    download="captions.srt"
+                    href={
+                      "data:application/x-subrip;charset=utf-8," +
+                      encodeURIComponent(srt)
+                    }
+                  >
+                    {t("Download SRT", "下载 SRT 字幕")}
+                  </a>
+                </div>
+              )}
               <button
                 className={css.primary}
                 disabled={!valid}

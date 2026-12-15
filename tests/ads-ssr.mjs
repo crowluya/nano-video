@@ -45,6 +45,10 @@ for (const lang of [
   assert.equal(source.match(/<h1\b/g)?.length, 1);
   assert.match(source, /<h1>AI Commercial Generator<\/h1>/);
   assert.match(source, /<form\b/);
+  assert.match(source, /<div[^>]*data-ad-guide/);
+  assert.doesNotMatch(source, /<details[^>]*data-ad-guide/);
+  assert.equal(source.match(/<section\b/g)?.length, 7);
+  assert.doesNotMatch(source, /Examples and production guide|示例与制作指南/);
   assert.equal(source.match(/<table\b/g)?.length, 2);
   const title = source.match(/<title>(.*?)<\/title>/)?.[1];
   assert.ok(title?.includes("AI Commercial Generator") && title.length <= 60);
@@ -65,7 +69,12 @@ for (const lang of [
   );
   for (const type of ["HowTo", "WebApplication", "FAQPage"])
     assert.ok(schema.some((s) => s["@type"] === type));
-  assert.equal(schema.filter((s) => s["@type"] === "VideoObject").length, 6);
+  const videos = schema.filter((s) => s["@type"] === "VideoObject");
+  assert.equal(videos.length, 6);
+  for (const video of videos) {
+    assert.match(video.uploadDate, /T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
+    assert.ok(Number.isFinite(Date.parse(video.uploadDate)));
+  }
   for (const href of [
     "/nano-banana-video-generator",
     "/video-generation",

@@ -135,7 +135,7 @@ export function CommercialLandingSections({
       "@type": "VideoObject",
       name,
       description: name,
-      uploadDate: "2026-01-24",
+      uploadDate: "2026-01-24T00:00:00Z",
       duration: "PT8S",
       thumbnailUrl: siteConfig.url + "/ads/" + id + ".jpg",
       contentUrl: sample(id),
@@ -196,6 +196,7 @@ export function CommercialLandingSections({
           "Revision terms vary",
         ],
       ];
+  const Guide = logged ? "details" : "div";
   return (
     <>
       {schemas.map((schema, i) => (
@@ -210,10 +211,12 @@ export function CommercialLandingSections({
           }}
         />
       ))}
-      <details open={!logged} className={css.guide}>
-        <summary>
-          {t("Examples and production guide", "示例与制作指南")}
-        </summary>
+      <Guide className={css.guide} data-ad-guide>
+        {logged && (
+          <summary>
+            {t("Examples and production guide", "示例与制作指南")}
+          </summary>
+        )}
         <section>
           <h2>{t("Product shots from our gallery", "精选商品分镜")}</h2>
           <div className={css.gallery}>
@@ -328,7 +331,7 @@ export function CommercialLandingSections({
             </Link>
           </nav>
         </section>
-      </details>
+      </Guide>
     </>
   );
 }

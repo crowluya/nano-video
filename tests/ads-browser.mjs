@@ -94,13 +94,21 @@ async function main() {
       bottom: Array.from(document.querySelectorAll("main form button"))
         .at(-1)
         .getBoundingClientRect().bottom,
-      open: document.querySelector("main details").open,
+      visibleSections: Array.from(
+        document.querySelectorAll("main [data-ad-guide] > section"),
+      ).filter(
+        (el) => !el.closest("details") && el.getBoundingClientRect().height > 0,
+      ).length,
     }));
     console.log("TC-19", width, view);
     await page.screenshot({
       path: screenshots + "/commercial-" + width + ".png",
     });
-    assert.ok(view.width <= width && view.bottom <= height && view.open);
+    assert.ok(
+      view.width <= width &&
+        view.bottom <= height &&
+        view.visibleSections === 7,
+    );
     const bar = await page.locator("input[type=range]").boundingBox();
     await page.mouse.move(bar.x + bar.width * 0.21, bar.y + bar.height * 0.5);
     await page.mouse.down();
@@ -153,11 +161,17 @@ async function main() {
   await page.getByText("Shot 1", { exact: true }).waitFor({ timeout: 13000 });
   assert.equal(
     await page
-      .locator("main details")
+      .locator("main details[data-ad-guide]")
       .first()
       .evaluate((el) => el.open),
     false,
   );
+  await page.getByText("0–8s", { exact: true }).waitFor();
+  await page.getByText("8–16s", { exact: true }).waitFor();
+  const srt = await page
+    .getByRole("link", { name: "Download SRT" })
+    .getAttribute("href");
+  assert.match(decodeURIComponent(srt), /00:00:08,000 --> 00:00:16,000/);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: screenshots + "/commercial-editor.png" });
   await page.getByText("Add shot", { exact: false }).click();
@@ -179,6 +193,43 @@ async function main() {
   );
   assert.equal(new URL(page.url()).pathname, "/ai-commercial-generator");
   console.log("TC-20 signed-in editor saved and reloaded, same URL");
+  await db`update ad_projects set latest_export_url='https://cdn.example.test/original.mp4' where id=${id}`;
+  const readOriginal = async () =>
+    (
+      await db`select revision,latest_export_url,product_profile_json,storyboard_json from ad_projects where id=${id}`
+    )[0];
+  const original = await readOriginal();
+  for (const name of ["Copy for new price", "New opening"]) {
+    await page.goto(url + "?project=" + id, { waitUntil: "domcontentloaded" });
+    await page.getByLabel("Price", { exact: true }).fill("$29");
+    await page
+      .getByLabel("Call to action", { exact: true })
+      .fill("See details");
+    await page.getByLabel("Shot duration").first().selectOption("12");
+    await page.getByText("12–20s", { exact: true }).waitFor();
+    await page.getByText(/Beats 0–4s/).waitFor();
+    const copied = page.waitForResponse((r) =>
+      r.url().endsWith("/projects/" + id + "/variant"),
+    );
+    await page.getByRole("button", { name, exact: true }).click();
+    const res = await copied;
+    assert.equal(res.status(), 200);
+    const child = await res.json();
+    assert.equal(child.parentProjectId, id);
+    assert.equal(child.product.price, "$29");
+    assert.equal(child.product.cta, "See details");
+    assert.equal(child.targetDurationSeconds, 22);
+    assert.equal(child.latestExportUrl, null);
+    assert.equal(
+      child.shots[0].shotId === shots[1].shotId,
+      name === "Copy for new price",
+    );
+    assert.deepEqual(await readOriginal(), original);
+    await page.waitForURL(url + "?project=" + child.id);
+  }
+  console.log(
+    "Both variants preserve original export, timeline, price, CTA and revision",
+  );
 }
 main()
   .catch((e) => {

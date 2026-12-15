@@ -93,3 +93,33 @@ export class AdError extends Error {
     super(message);
   }
 }
+
+export function subtitles(
+  shots: Pick<Shot, "durationSeconds" | "subtitleText">[],
+) {
+  const timestamp = (seconds: number) =>
+    new Date(seconds * 1000).toISOString().slice(11, 19) + ",000";
+  let seconds = 0;
+  const cues: string[] = [];
+  for (const shot of shots) {
+    const start = seconds;
+    seconds += shot.durationSeconds;
+    const text = shot.subtitleText.trim().replace(/[\r\n]+/g, " ");
+    if (text)
+      cues.push(
+        [
+          cues.length + 1,
+          timestamp(start) + " --> " + timestamp(seconds),
+          text,
+        ].join("\r\n"),
+      );
+  }
+  return cues.join("\r\n\r\n");
+}
+
+export interface ExportProgress {
+  mode: "local" | "cloud";
+  clips: string[];
+  score?: string;
+  ready: boolean;
+}
