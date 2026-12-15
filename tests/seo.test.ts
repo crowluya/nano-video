@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { editorialPaths } from "../lib/seo/locales";
@@ -20,8 +21,16 @@ test("sitemap, canonical, hreflang and fallback indexing", async () => {
   const { default: sitemap } = await import("../app/sitemap");
   const { buildSeoMetadata } = await import("../lib/seo/metadata");
   const { constructMetadata } = await import("../lib/metadata");
+  const { default: robots } = await import("../app/robots");
+  const rules = robots().rules;
+  assert.ok(!Array.isArray(rules));
+  assert.ok(Array.isArray(rules.disallow));
+  assert.ok(!rules.disallow.includes("/_next/"));
+  assert.ok(rules.disallow.includes("/api/"));
   const urls = (await sitemap()).map((entry) => entry.url);
-  assert.equal(urls.length, 90);
+  assert.equal(urls.length, 78);
+  assert.ok(urls.every((url) => !url.includes("/nanabananvideo")));
+  const { homepageSchemas } = await import("../lib/seo/homepage");
   assert.equal(editorialPaths.length, 9);
   for (const locale of LOCALES) {
     const root = host + (locale === "en" ? "" : "/" + locale);
@@ -31,11 +40,32 @@ test("sitemap, canonical, hreflang and fallback indexing", async () => {
       "/blog",
       "/video-generation",
       "/prompt-generator",
-      "/nanabananvideo",
     ])
       assert.ok(urls.includes(root + path));
+    const schemas = homepageSchemas(locale, "Description", [
+      { question: "Question", answer: "Answer" },
+    ]);
+    assert.deepEqual(schemas.map((s) => s["@type"]), [
+      "WebSite", "SoftwareApplication", "FAQPage",
+    ]);
+    assert.ok(schemas.every((s) => s.url === root && s.inLanguage === locale));
+    assert.doesNotMatch(JSON.stringify(schemas), /aggregateRating|VideoObject/);
+    assert.equal(schemas[2].mainEntity[0].acceptedAnswer.text, "Answer");
     const home = await constructMetadata({ path: "/", locale });
     assert.equal(home.alternates?.canonical, root);
+    const image = locale === "zh" || locale === "ja" ? "/og_" + locale + ".png" : "/og.png";
+    assert.deepEqual(home.openGraph?.images, [
+      { url: host + image, width: 1200, height: 630, alt: "" },
+    ]);
+    assert.deepEqual(home.twitter?.images, home.openGraph?.images);
+    assert.deepEqual(home.icons, {
+      icon: "/favicon.ico",
+      shortcut: "/logo.png",
+      apple: "/apple-touch-icon.png",
+    });
+    for (const path of [image, ...Object.values(home.icons)]) {
+      assert.ok(existsSync("public" + path), path);
+    }
     assert.deepEqual(
       home.robots && typeof home.robots === "object" && home.robots.index,
       true,

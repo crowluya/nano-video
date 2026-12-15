@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Link as I18nLink } from "@/i18n/routing";
 import { Locale } from "@/i18n/routing";
 import { getLocalizedInternalLinks, getInternalLinksUiCopy } from "@/lib/seo/internal-links-localized";
-import { GuidePageConfig } from "@/lib/seo/internal-links";
+import { useTranslations } from "next-intl";
+import { GuidePageConfig, guidePages } from "@/lib/seo/internal-links";
 import { ArrowRight } from "lucide-react";
 
 interface GuidePageProps {
@@ -13,6 +14,7 @@ interface GuidePageProps {
 }
 
 export function GuidePage({ page, locale }: GuidePageProps) {
+  const t = useTranslations("NanoBananaVideo.VideoDemo");
   const copy = getInternalLinksUiCopy(locale);
 
   return (
@@ -24,7 +26,15 @@ export function GuidePage({ page, locale }: GuidePageProps) {
             {page.title}
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">
-            {page.description}
+            {page.description}{" "}
+            {page.href === guidePages.guideHowTo.href &&
+              t.rich("guideAction", {
+                home: (label) => (
+                  <I18nLink href="/" className="underline underline-offset-4">
+                    {label}
+                  </I18nLink>
+                ),
+              })}
           </p>
           <p className="mt-4 max-w-3xl text-base leading-7 text-foreground/90">
             {page.intro}

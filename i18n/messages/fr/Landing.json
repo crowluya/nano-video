@@ -3,14 +3,14 @@
     "badge": {
       "label": "NOUVEAU",
       "text": "Gemini Omni 1.1 Flash pour image vers video et controle par premiere et derniere image",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "Transformez une image en video ou guidez la fin avec la premiere et la derniere image",
     "description": "Generez des videos Gemini Omni 1.1 Flash a partir d'une seule image de reference ou verrouillez le debut et la fin du plan pour plus de continuite dans les publicites, reveals et contenus sociaux.",
     "getStarted": "Essayer Gemini Omni 1.1 Flash",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "Voir la Documentation",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {

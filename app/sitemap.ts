@@ -16,7 +16,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     '/about',
     '/blog',
-    '/nanabananvideo',
     '/prompt-generator',
     '/video-generation',
     ...editorialPaths,

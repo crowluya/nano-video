@@ -11,6 +11,13 @@ const nextConfig = {
       }
     : {}),
   redirects: async () => [
+    { source: "/nanabananvideo", destination: "/", permanent: true },
+    { source: "/en/nanabananvideo", destination: "/", permanent: true },
+    {
+      source: "/:locale(zh|ja|es|fr|ko|pt|de|it|nl|ru|pl)/nanabananvideo",
+      destination: "/:locale",
+      permanent: true,
+    },
     {
       source: "/dashboard",
       destination: "/dashboard/settings",

@@ -137,9 +137,10 @@ function WorkflowCard({
                     <Image
                       src={frame.src}
                       alt={frame.alt}
-                      fill
+                      width={800}
+                      height={500}
                       sizes="(max-width: 768px) 100vw, 40vw"
-                      className="object-cover"
+                      className="h-full w-full object-cover"
                     />
                   </div>
                 </div>

@@ -3,14 +3,14 @@
     "badge": {
       "label": "NEW",
       "text": "Gemini Omni 1.1 Flash の画像から動画と開始・終了フレーム制御",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "1 枚の画像から動画を作るか、開始フレームと終了フレームで着地を導けます",
     "description": "Gemini Omni 1.1 Flash を使って 1 枚の参照画像から動画を生成したり、開始フレームと終了フレームを固定して広告、演出、SNS 動画の連続性を高められます。",
     "getStarted": "Gemini Omni 1.1 Flash を試す",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "ドキュメントを見る",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {

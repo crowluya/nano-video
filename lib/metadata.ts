@@ -64,6 +64,7 @@ export async function constructMetadata({
   alternateLanguages['x-default'] = `${siteConfig.url}${defaultPath}`
 
   // Open Graph
+  const ogImage = locale === 'zh' || locale === 'ja' ? `og_${locale}.png` : 'og.png'
   const imageUrls = images.length > 0
     ? images.map(img => ({
       url: img.startsWith('http') ? img : `${siteConfig.url}/${img}`,
@@ -71,7 +72,9 @@ export async function constructMetadata({
     }))
     :
     useDefaultOgImage ? [{
-      url: `${siteConfig.url}/og${locale === DEFAULT_LOCALE ? '' : '_' + locale}.png`,
+      url: `${siteConfig.url}/${ogImage}`,
+      width: 1200,
+      height: 630,
       alt: pageTitle,
     }] : undefined
   const pageURL = `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}${path}`
@@ -81,6 +84,7 @@ export async function constructMetadata({
     description: pageDescription,
     keywords: [],
     authors: siteConfig.authors,
+    icons: siteConfig.icons,
     creator: siteConfig.creator,
     metadataBase: new URL(siteConfig.url),
     alternates: {

@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         '/api/',
         '/auth/',
         '/dashboard/',
-        '/_next/',
         '/assets/',
         '/error',
         '/redirect-error',

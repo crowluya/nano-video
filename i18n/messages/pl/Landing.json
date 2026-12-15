@@ -3,14 +3,14 @@
     "badge": {
       "label": "NOWOŚĆ",
       "text": "Gemini Omni 1.1 Flash do obrazu na wideo i sterowania pierwsza oraz ostatnia klatka",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "Zmien jedno zdjecie w wideo albo steruj finalem pierwsza i ostatnia klatka",
     "description": "Generuj wideo Gemini Omni 1.1 Flash z jednego obrazu referencyjnego albo zablokuj poczatek i koniec ujecia, aby uzyskac wieksza spojnosci w reklamach, revealach i tresciach social.",
     "getStarted": "Wyprobuj Gemini Omni 1.1 Flash",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "Zobacz Dokumentację",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {

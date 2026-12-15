@@ -3,14 +3,14 @@
     "badge": {
       "label": "NEW",
       "text": "Gemini Omni 1.1 Flash 单图生视频与首尾帧控制",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "把一张图生成视频，或用首尾帧精确控制镜头落点",
     "description": "使用 Gemini Omni 1.1 Flash，你可以从单张参考图生成视频，也可以同时锁定开场帧和结束帧，让广告、转场和社交内容拥有更稳定的连续性。",
     "getStarted": "体验 Gemini Omni 1.1 Flash",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "查看文档",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {

@@ -4,7 +4,7 @@
       "label": "新着",
       "text": "登録で {welcomeCredits, number} クレジット"
     },
-    "title": "Nano Banana to Video - AIビデオジェネレーター",
+    "title": "Nano Banana Video - AIビデオジェネレーター",
     "description": "商品写真、ポートレート、Nano Banana で作った画像を Gemini Omni 1.1 Flash で動画にできます。",
     "getStarted": "作成開始",
     "viewGallery": "ギャラリーを見る",
@@ -275,7 +275,11 @@
     }
   },
   "VideoDemo": {
-    "title": "nano banana ビデオジェネレーター",
+    "guideAction": "<home>Nano Banana 動画生成ツール</home>を開いて一緒に試しましょう。",
+    "fromPhoto": "構図が決まっている場合は、Nano Banana Video に写真をアップロードして動きを一つ指定します。例えば、湯気の立つコーヒーカップにカメラがゆっくり近づく場面です。",
+    "fromFrames": "最後の場面も決まっていれば、開始と終了の画像を選んで変化を説明します。箱のふたが開いて商品が見える様子を指定してみましょう。",
+    "fromText": "文章から作る場合は、被写体、動き、光、カメラの動きを書きます。縦横比、長さ、解像度を選び、必要なクレジットを確認してから生成します。試作を見て一つずつ調整しましょう。",
+    "title": "Nano Banana 動画生成ツール",
     "loginPrompt": "サインインして動画を保存し、より多くの機能にアクセスしましょう",
     "loginButton": "サインイン"
   },
@@ -293,7 +297,7 @@
     "defaultError": "応答の生成に失敗しました"
   },
   "VideoGeneration": {
-    "title": "nano banana ビデオジェネレーター",
+    "title": "Nano Banana 動画生成ツール",
     "subtitle": "Gemini Omni 1.1 Flash · 360p · 4s",
     "costPerGeneration": "生成あたりのコスト",
     "selectModel": "モデルを選択",

@@ -3,14 +3,14 @@
     "badge": {
       "label": "NEW",
       "text": "Gemini Omni 1.1 Flash para imagem em video e controle com primeiro e ultimo frame",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "Transforme uma imagem em video ou guie o final com o primeiro e o ultimo frame",
     "description": "Gere videos Gemini Omni 1.1 Flash a partir de uma unica imagem de referencia ou fixe o inicio e o fim da cena para ter mais continuidade em anuncios, reveals e conteudo social.",
     "getStarted": "Testar Gemini Omni 1.1 Flash",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "Ver Documentação",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {

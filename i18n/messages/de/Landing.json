@@ -3,14 +3,14 @@
     "badge": {
       "label": "NEU",
       "text": "Gemini Omni 1.1 Flash Bild-zu-Video und Steuerung mit erstem und letztem Frame",
-      "href": "/nanabananvideo"
+      "href": "/"
     },
     "title": "Verwandeln Sie ein Bild in Video oder steuern Sie das Ende mit erstem und letztem Frame",
     "description": "Erzeugen Sie mit Gemini Omni 1.1 Flash Videos aus einem einzelnen Referenzbild oder fixieren Sie Anfang und Ende des Shots fuer mehr Kontinuitaet in Ads, Reveals und Social Content.",
     "getStarted": "Gemini Omni 1.1 Flash testen",
-    "getStartedLink": "/nanabananvideo",
+    "getStartedLink": "/",
     "viewDocs": "Dokumentation anzeigen",
-    "viewDocsLink": "https://nanobananavideo.net/nanabananvideo"
+    "viewDocsLink": "/"
   },
   "Features": {
     "badge": {
