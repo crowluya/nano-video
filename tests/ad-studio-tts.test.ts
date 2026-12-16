@@ -353,3 +353,114 @@ test("Cloud end cards use the first clip's video clock, including tail metadata"
     /Unknown clip/,
   );
 });
+
+test("Music-only cloud exports have one full-volume WAV ending at the exact cut", async () => {
+  const p = fixture();
+  p.timeline.voice = "off";
+  const { pcm, rate } = await decodeMp3(await sample());
+  assert.equal(rate, 24000);
+  assert.equal(pcm.length, 10 * rate);
+  const samples = 15 * rate;
+  const uploads: string[] = [];
+  const progress = await prepareSequence(
+    p,
+    async (name, data, type) => {
+      uploads.push(name);
+      assert.equal(type, "audio/wav");
+      assert.equal(data.toString("ascii", 0, 4), "RIFF");
+      assert.equal(data.readUInt32LE(24), rate);
+      assert.equal(data.readUInt32LE(40), samples * 2);
+      assert.equal(data.length, 44 + samples * 2);
+      // Compare all 15 seconds with the original 10 second loop, including
+      // its partial second repetition and a linear fade from 14 to 15 s.
+      let peak = 0,
+        error = 0;
+      for (let n = 0; n < samples; n++) {
+        const expected =
+          pcm[n % pcm.length] * 32767 * Math.min(1, (samples - n) / rate);
+        const actual = data.readInt16LE(44 + n * 2);
+        error = Math.max(error, Math.abs(expected - actual));
+        peak = Math.max(peak, Math.abs(actual));
+      }
+      assert.ok(peak > 1000);
+      assert.ok(error <= 1, "maximum sample error " + error);
+      assert.ok(Math.abs(data.readInt16LE(data.length - 2)) <= 1);
+      return name;
+    },
+    { mode: "cloud", ready: false, clips: [] },
+    async () => assert.fail("Unexpected voice download"),
+  );
+  assert.equal(progress.ready, true);
+  assert.deepEqual(uploads, ["score.wav"]);
+  assert.deepEqual(preparedInput(p, progress).tracks[1].keyframes, [
+    { timestamp: 0, duration: 15000, url: "score.wav" },
+  ]);
+});
+
+test("A cloud card alone completes immediately, and narration resumes from the card checkpoint", async () => {
+  const p = fixture();
+  p.timeline.music = "off";
+  p.endCardSeconds = 2;
+  p.targetDurationSeconds = 17;
+  const start: ExportProgress = { mode: "cloud", ready: false, clips: [] };
+  const uploads: string[] = [];
+  const upload = async (name: string) => {
+    uploads.push(name);
+    return name;
+  };
+  let reads = 0;
+  const clock = async () => {
+    reads++;
+    return 15360;
+  };
+  const noDownload = async () => assert.fail("Premature download");
+  const only = await prepareSequence(
+    { ...p, timeline: { ...p.timeline, voice: "off" } },
+    upload,
+    start,
+    noDownload,
+    clock,
+  );
+  assert.equal(only.ready, true);
+  assert.equal(
+    preparedInput({ ...p, timeline: { ...p.timeline, voice: "off" } }, only)
+      .tracks.length,
+    1,
+  );
+  const pending = await prepareSequence(p, upload, start, noDownload, clock);
+  assert.equal(pending.ready, false);
+  assert.equal(pending.clips.at(-1), "card.mp4");
+  assert.deepEqual(uploads, ["card.mp4", "card.mp4"]);
+  const result = await prepareSequence(
+    p,
+    upload,
+    structuredClone(pending),
+    download,
+    clock,
+  );
+  assert.equal(reads, 2);
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.clips, pending.clips);
+  assert.deepEqual(uploads, ["card.mp4", "card.mp4", "score.wav"]);
+  assert.equal(preparedInput(p, result).tracks[1].keyframes[0].duration, 17000);
+});
+
+test("MP4 zero-size boxes consume the remaining file without a spurious range read", async () => {
+  const { readClock } = await import("../lib/ad-studio/providers/mp4-clock");
+  const { cardVideo } = await import("../lib/ad-studio/providers/fal-compose");
+  const bytes = await cardVideo("Demo", 360, 640, 1, 15360);
+  const start = bytes.indexOf("moov") - 4;
+  assert.ok(start > 0);
+  const moov = bytes.subarray(start, start + bytes.readUInt32BE(start));
+  moov.writeUInt32BE(0, 0);
+  assert.equal(await readClock(async () => moov), 15360);
+  let calls = 0;
+  await assert.rejects(
+    readClock(async () => {
+      calls++;
+      return Buffer.concat([Buffer.alloc(4), Buffer.from("mdat"), moov]);
+    }),
+    /Missing MP4 metadata/,
+  );
+  assert.equal(calls, 1);
+});

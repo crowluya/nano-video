@@ -43,8 +43,9 @@ export async function cloudScore(
   if (music) {
     const { pcm, rate } = await decodeMp3(await readFile(music));
     if (rate !== RATE) throw new Error("Invalid music rate");
+    const gain = lines.length ? 0.18 : 1;
     for (let i = 0; i < samples.length; i++)
-      samples[i] = pcm[i % pcm.length] * 0.18;
+      samples[i] = pcm[i % pcm.length] * gain;
   }
   await eachCue(lines, download, async (data, i) => {
     const { pcm, rate } = await decodeMp3(data);

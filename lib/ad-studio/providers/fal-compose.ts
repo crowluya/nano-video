@@ -71,7 +71,7 @@ export function wrapCaption(text: string, width: number) {
   }
   return lines;
 }
-function overlay(text: string, card: boolean, w: number, h: number) {
+export function overlay(text: string, card: boolean, w: number, h: number) {
   const lines = wrapCaption(text, w < h ? 19 : 32);
   const size = Math.round(Math.min(w, h) * 0.066);
   const y = (card ? 0.48 : 0.73) * h - (lines.length - 1) * size * 0.64;
@@ -145,6 +145,42 @@ function dimensions(p: AdProject) {
 function musicPath(p: AdProject) {
   return join(process.cwd(), "public", "ads", p.timeline.music + ".mp3");
 }
+// The opaque card is static. Convert RGB to limited-range BT.601 once,
+// averaging each 2x2 block for the planar U and V samples (I420).
+function cardYuv(rgb: Buffer, width: number, height: number) {
+  if (width % 2 || height % 2 || rgb.length !== width * height * 3)
+    throw new Error("Invalid end card dimensions");
+  const area = width * height;
+  const yuv = new Uint8Array(area + area / 2);
+  let u = area,
+    v = area + area / 4;
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      let red = 0,
+        green = 0,
+        blue = 0;
+      for (let dy = 0; dy < 2; dy++) {
+        const row = (y + dy) * width + x;
+        for (let i = row; i < row + 2; i++) {
+          const r = rgb[3 * i],
+            g = rgb[3 * i + 1],
+            b = rgb[3 * i + 2];
+          red += r;
+          green += g;
+          blue += b;
+          yuv[i] = 16 + Math.round(0.256788 * r + 0.504129 * g + 0.097906 * b);
+        }
+      }
+      yuv[u++] =
+        128 +
+        Math.round((-0.148223 * red - 0.290993 * green + 0.439216 * blue) / 4);
+      yuv[v++] =
+        128 +
+        Math.round((0.439216 * red - 0.367788 * green - 0.071427 * blue) / 4);
+    }
+  }
+  return yuv;
+}
 // Fal treats a PNG as a single frame even when duration is supplied.
 export async function cardVideo(
   text: string,
@@ -155,9 +191,11 @@ export async function cardVideo(
 ) {
   const fps = [30, 24, 25, 20, 15, 12, 10, 5, 1].find((n) => scale % n === 0)!;
   const pixels = await sharp(await overlay(text, true, w, h))
-    .ensureAlpha()
+    .removeAlpha()
     .raw()
     .toBuffer();
+  const yuv = cardYuv(pixels, w, h);
+  const frames = seconds * fps;
   const mod = await import("h264-mp4-encoder");
   const encoderModule = mod.default ?? mod;
   const encoder = await encoderModule.createH264MP4Encoder();
@@ -169,8 +207,9 @@ export async function cardVideo(
     encoder.frameRate = fps;
     encoder.speed = 10;
     encoder.quantizationParameter = 20;
+    encoder.groupOfPictures = frames;
     encoder.initialize();
-    for (let i = 0; i < seconds * fps; i++) encoder.addFrameRgba(pixels);
+    for (let i = 0; i < frames; i++) encoder.addFrameYuv(yuv);
     encoder.finalize();
     return matchClock(
       Buffer.from(encoder.FS.readFile(name)),
@@ -189,72 +228,46 @@ async function cloudSequence(
   upload: Upload,
   download: typeof mediaResponse,
   clock: typeof clipClock,
+  previous?: ExportProgress,
 ): Promise<ExportProgress> {
-  const [w, h] = dimensions(p);
-  const clips = [];
-  for (const item of sequence(p)) {
-    clips.push(
-      item.card
-        ? await upload(
-            "card.mp4",
-            await cardVideo(
-              item.text,
-              w,
-              h,
-              item.seconds,
-              await clock(selected(p.shots[0])!.url),
-            ),
-            "video/mp4",
-          )
-        : item.url,
-    );
-  }
   const lines = cues(p);
   const music = p.timeline.music === "off" ? undefined : musicPath(p);
-  const score = lines.length
+  const needsScore = !!(lines.length || music);
+  const items = sequence(p);
+  const clips = previous?.clips.length
+    ? previous.clips
+    : items.filter((item) => !item.card).map((item) => item.url);
+  if (p.endCardSeconds && clips.length === p.shots.length) {
+    const [w, h] = dimensions(p);
+    const card = items[items.length - 1];
+    const video = await cardVideo(
+      card.text,
+      w,
+      h,
+      card.seconds,
+      await clock(clips[0]),
+    );
+    const url = await upload("card.mp4", video, "video/mp4");
+    // Commit the card URL before any audio downloads or mixing.
+    return { mode: "cloud", clips: [...clips, url], ready: !needsScore };
+  }
+  if (clips.length !== items.length)
+    throw new Error("Incomplete cloud clip checkpoint");
+  const score = needsScore
     ? await upload(
         "score.wav",
         await cloudScore(p, lines, music, download),
         "audio/wav",
       )
-    : music
-      ? await upload("score.mp3", await readFile(music), "audio/mpeg")
-      : undefined;
+    : undefined;
   return { mode: "cloud", ready: true, clips, score };
 }
 export function preparedInput(p: AdProject, progress: ExportProgress) {
   if (!progress.ready) throw new Error("Export preparation incomplete");
-  const payload = composeInput(p, progress.clips, progress.score);
-  if (
-    progress.mode === "cloud" &&
-    progress.score &&
-    !cues(p).length &&
-    p.timeline.music !== "off"
-  ) {
-    // Original loop lengths in milliseconds, before MP3 encoder padding.
-    const loop = {
-      pulse: 8000,
-      dawn: 10000,
-      drift: 12000,
-      bloom: 8800,
-      glass: 7200,
-      tide: 11200,
-    }[p.timeline.music];
-    const total = p.targetDurationSeconds * 1000;
-    const url = progress.score;
-    payload.tracks[1].keyframes = Array.from(
-      { length: Math.ceil(total / loop) },
-      (_, i) => ({
-        timestamp: i * loop,
-        duration: Math.min(loop, total - i * loop),
-        url,
-      }),
-    );
-  }
-  return payload;
+  return composeInput(p, progress.clips, progress.score);
 }
 
-// One deterministic R2 object per local step. A lost worker can safely
+// One deterministic R2 object per step. A lost worker can safely
 // overwrite that object before the irreversible queue submission.
 export async function prepareSequence(
   p: AdProject,
@@ -264,7 +277,8 @@ export async function prepareSequence(
   clock = clipClock,
 ): Promise<ExportProgress> {
   const mode = previous?.mode ?? (await exportMode());
-  if (mode === "cloud") return cloudSequence(p, upload, download, clock);
+  if (mode === "cloud")
+    return cloudSequence(p, upload, download, clock, previous);
   const dir = await mkdtemp(join(tmpdir(), "nano-ads-"));
   const ffmpeg = (...args: string[]) =>
     exec(

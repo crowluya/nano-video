@@ -16,6 +16,7 @@ import {
 import { videoRequest } from "../lib/ad-studio/providers/kie-video";
 import {
   sequence,
+  overlay,
   composeInput,
   prepareSequence,
   preparedInput,
@@ -282,7 +283,7 @@ test("P0-3 camera numbers survive; only confirmed commercial claims are allowed"
   }
 });
 
-test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", async (t) => {
+test("P0-1 missing FFmpeg checkpoints original clips and the card before mixing a single score", async (t) => {
   for (const key of ["FFMPEG_PATH", "AD_EXPORT_MODE"]) {
     const old = process.env[key];
     t.after(() => {
@@ -324,17 +325,58 @@ test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", 
         ],
         { input: data },
       );
-      const info = await (await import("sharp")).default(frame).metadata();
+      const sharp = (await import("sharp")).default;
+      const info = await sharp(frame).metadata();
+      const source = await overlay(
+        sequence(project).at(-1)!.text,
+        true,
+        360,
+        640,
+      );
+      const rgb = (bytes: Buffer) =>
+        sharp(bytes).removeAlpha().raw().toBuffer();
+      const [png, decoded] = await Promise.all([rgb(source), rgb(frame)]);
+      assert.equal(decoded.length, png.length);
+      // H.264 4:2:0 is lossy at glyph edges. Check each palette color in
+      // solid regions as well as the mean error across the entire image.
+      const palette = [
+        [18, 32, 46],
+        [250, 220, 105],
+        [255, 255, 255],
+      ];
+      for (const color of palette) {
+        let solid = 0,
+          delta = 0;
+        for (let i = 0; i < png.length; i += 3) {
+          if (!color.every((c, k) => png[i + k] === c)) continue;
+          solid++;
+          for (let k = 0; k < 3; k++)
+            delta += Math.abs(png[i + k] - decoded[i + k]);
+        }
+        assert.ok(solid > 30);
+        assert.ok(
+          delta / (solid * 3) < 12,
+          JSON.stringify({ color, solid, delta }),
+        );
+      }
+      const error = png.reduce(
+        (sum, value, i) => sum + Math.abs(value - decoded[i]),
+        0,
+      );
+      assert.ok(error / png.length < 3);
       assert.deepEqual(
         [type, info.format, info.width, info.height],
         ["video/mp4", "png", 360, 640],
       );
-    } else assert.equal(type, "audio/mpeg");
+    } else {
+      assert.equal(type, "audio/wav");
+      assert.equal(data.readUInt32LE(40), 16 * 24000 * 2);
+    }
     return "https://cdn.example/" + name;
   };
   const noDownload = async (): Promise<never> =>
     assert.fail("Cloud export tried to download a clip");
-  const progress = await prepareSequence(
+  const checkpoint = await prepareSequence(
     project,
     upload,
     undefined,
@@ -344,8 +386,20 @@ test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", 
       return 15360;
     },
   );
+  assert.equal(checkpoint.mode, "cloud");
+  assert.equal(checkpoint.ready, false);
+  assert.deepEqual(uploads, ["card.mp4"]);
+  assert.throws(() => preparedInput(project, checkpoint), /incomplete/);
+  const progress = await prepareSequence(
+    project,
+    upload,
+    structuredClone(checkpoint),
+    noDownload,
+    async () => assert.fail("Reread clip clock"),
+  );
   assert.equal(progress.mode, "cloud");
-  assert.deepEqual(uploads, ["card.mp4", "score.mp3"]);
+  assert.equal(progress.ready, true);
+  assert.deepEqual(uploads, ["card.mp4", "score.wav"]);
   const { tracks } = preparedInput(project, progress);
   assert.deepEqual(
     tracks[0].keyframes.map((f) => [f.url, f.timestamp, f.duration]),
@@ -355,13 +409,9 @@ test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", 
       ["https://cdn.example/card.mp4", 14000, 2000],
     ],
   );
-  assert.deepEqual(
-    tracks[1].keyframes.map((f) => [f.timestamp, f.duration]),
-    [
-      [0, 10000],
-      [10000, 6000],
-    ],
-  );
+  assert.deepEqual(tracks[1].keyframes, [
+    { timestamp: 0, duration: 16000, url: "https://cdn.example/score.wav" },
+  ]);
   process.env.AD_EXPORT_MODE = "cloud";
   const silent: AdProject = {
     ...project,

@@ -306,6 +306,135 @@ test(
       },
     );
     await t.test(
+      "Worker checkpoints one cloud export per pass without starving shot jobs behind a full batch",
+      async (t) => {
+        const { prepareSequence, preparedInput } = await import(
+          "../lib/ad-studio/providers/fal-compose"
+        );
+        const { BATCH_SIZE } = await import("../lib/ad-studio/reconcile");
+        const owner = crypto.randomUUID();
+        await db
+          .insert(user)
+          .values({ id: owner, email: owner + "@example.test" });
+        t.after(async () => {
+          await db.delete(user).where(eq(user.id, owner));
+        });
+        const complete = shots.map((s) => ({
+          ...s,
+          selectedAssetId: s.shotId,
+          versions: [
+            {
+              id: s.shotId,
+              url: "https://cdn.example/clip.mp4",
+              fingerprint: s.fingerprint,
+            },
+          ],
+        }));
+        const projects = await db
+          .insert(adProjects)
+          .values(
+            Array.from({ length: BATCH_SIZE + 2 }, () => ({
+              ...p,
+              id: crypto.randomUUID(),
+              userId: owner,
+              shots: complete,
+              endCardSeconds: 2,
+              targetDurationSeconds: 22,
+            })),
+          )
+          .returning();
+        const draft = projects.pop()!;
+        const base = {
+          userId: owner,
+          input: { sub: 0, oneTime: 0, revision: 0 },
+          provider: "fal",
+          providerModel: "test",
+        };
+        const exports = await db
+          .insert(adJobs)
+          .values(
+            projects.map((project, i) => ({
+              ...base,
+              projectId: project.id,
+              kind: "export_compose" as const,
+              targetKey: "export",
+              idempotencyKey: crypto.randomUUID(),
+              updatedAt: new Date(1000 + i),
+            })),
+          )
+          .returning();
+        await db.insert(adJobs).values([
+          {
+            ...base,
+            projectId: draft.id,
+            kind: "shot_tts",
+            targetKey: "tts:" + shot,
+            idempotencyKey: crypto.randomUUID(),
+          },
+          {
+            ...base,
+            projectId: draft.id,
+            kind: "shot_video",
+            targetKey: "shot:" + shot,
+            idempotencyKey: crypto.randomUUID(),
+            provider: "kie",
+          },
+        ]);
+        const uploads: string[] = [],
+          submits: string[] = [];
+        let preparations = 0;
+        const worker: Provider = {
+          prepare: async (j, project) => {
+            preparations++;
+            return prepareSequence(
+              project,
+              async (name) => {
+                uploads.push(name);
+                return name;
+              },
+              j.input.preparation ?? { mode: "cloud", clips: [], ready: false },
+              async () => assert.fail("unexpected download"),
+              async () => 15360,
+            );
+          },
+          submit: async (j, project) => {
+            if (j.kind === "export_compose") {
+              const payload = preparedInput(project, j.input.preparation!);
+              assert.equal(payload.tracks[1].keyframes[0].url, "score.wav");
+            }
+            submits.push(j.kind);
+            return crypto.randomUUID();
+          },
+          status: async () => "pending",
+          persist: async () => assert.fail("premature persistence"),
+        };
+        const readFirst = async () =>
+          (
+            await db.select().from(adJobs).where(eq(adJobs.id, exports[0].id))
+          )[0];
+        assert.equal(await reconcile(worker), 3);
+        assert.equal(preparations, 1);
+        assert.deepEqual(uploads, ["card.mp4"]);
+        assert.deepEqual(submits.sort(), ["shot_tts", "shot_video"]);
+        const saved = await readFirst();
+        assert.equal(saved.status, "preparing");
+        assert.equal(saved.input.preparation?.clips.at(-1), "card.mp4");
+        assert.equal(saved.input.preparation?.ready, false);
+        assert.equal(saved.leaseUntil, null);
+        assert.equal(saved.providerTaskId, null);
+        await reconcile(worker, projects[0].id);
+        assert.equal(preparations, 1);
+        await reconcile(worker);
+        assert.equal(preparations, 2);
+        assert.deepEqual(uploads, ["card.mp4", "score.wav"]);
+        assert.equal(submits.filter((v) => v === "export_compose").length, 1);
+        const sent = await readFirst();
+        assert.equal(sent.status, "running");
+        assert.equal(sent.input.preparation?.ready, true);
+        assert.equal(sent.providerTaskId?.length, 36);
+      },
+    );
+    await t.test(
       "cap across queued tasks and refund unknown submission",
       async () => {
         await db

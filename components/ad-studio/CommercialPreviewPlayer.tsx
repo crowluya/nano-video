@@ -17,7 +17,7 @@ function Cut({ p }: { p: AdProject }) {
     if (line)
       narration.push(
         <Sequence
-          key={line.id}
+          key={s.shotId + ":" + line.id}
           from={at * 30}
           durationInFrames={s.durationSeconds * 30}
         >

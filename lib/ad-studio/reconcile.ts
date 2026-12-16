@@ -1,4 +1,15 @@
-import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  not,
+  or,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   adJobs as jobs,
@@ -305,29 +316,57 @@ export async function reconcile(provider: Provider, projectId?: string) {
     isNotNull(jobs.completedAt),
     sql`${jobs.leaseUntil} <= now()`,
   );
-  const list = await db.transaction((tx) =>
-    tx
-      .select({ id: jobs.id, completed: jobs.completedAt })
-      .from(jobs)
-      .where(
-        projectId
-          ? and(due, eq(jobs.projectId, projectId), pollable)
-          : or(due, cleanupDue),
-      )
-      .orderBy(asc(jobs.updatedAt))
-      .limit(BATCH_SIZE)
-      .for("update", { skipLocked: true }),
-  );
-  let checked = 0;
-  for (let i = 0; i < list.length; i += 3) {
-    if (worker && Date.now() - started >= 20000) break;
-    const group = list.slice(i, i + 3);
-    await Promise.all(
-      group.map((j) =>
-        j.completed ? clean(j.id, provider) : advance(j.id, provider, worker),
-      ),
+  const list = await db.transaction(async (tx) => {
+    const take = (
+      where: ReturnType<typeof and>,
+      count: number,
+      resumeFirst = false,
+    ) =>
+      tx
+        .select({ id: jobs.id, completed: jobs.completedAt })
+        .from(jobs)
+        .where(where)
+        .orderBy(
+          ...(resumeFirst ? [desc(eq(jobs.status, "preparing"))] : []),
+          asc(jobs.updatedAt),
+          asc(jobs.id),
+        )
+        .limit(count)
+        .for("update", { skipLocked: true });
+    if (projectId)
+      return take(
+        and(due, eq(jobs.projectId, projectId), pollable),
+        BATCH_SIZE,
+      );
+
+    // Reserve just one preparation slot per worker pass. Filter before LIMIT
+    // so a backlog of encodes cannot hide shot jobs or completed exports.
+    const preparing = and(
+      eq(jobs.kind, "export_compose"),
+      inArray(jobs.status, ["queued", "preparing"]),
+    )!;
+    const heavy = await take(and(due, preparing), 1, true);
+    const light = await take(
+      or(and(due, not(preparing)), cleanupDue),
+      BATCH_SIZE - heavy.length,
     );
-    checked += group.length;
+    return [...heavy, ...light];
+  });
+  let checked = 0;
+  // Each lane pulls its next job independently while the card or score
+  // upload is in flight. Claim still enforces the per-account limit.
+  async function runLane() {
+    while (checked < list.length) {
+      if (worker && Date.now() - started >= 20000) break;
+      const j = list[checked++];
+      if (j.completed) await clean(j.id, provider);
+      else await advance(j.id, provider, worker);
+    }
   }
+  const lanes = await Promise.allSettled(
+    Array.from({ length: Math.min(3, list.length) }, runLane),
+  );
+  const error = lanes.find((l) => l.status === "rejected");
+  if (error) throw error.reason;
   return checked;
 }

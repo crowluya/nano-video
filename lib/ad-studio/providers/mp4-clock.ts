@@ -7,11 +7,20 @@ function* boxes(buf: Buffer) {
   for (let offset = 0; offset + 8 <= buf.length; ) {
     const size = buf.readUInt32BE(offset);
     const header = size === 1 ? 16 : 8;
-    const length = size === 1 ? Number(buf.readBigUInt64BE(offset + 8)) : size;
+    // Zero size consumes the rest of the file. Do not interpret bytes from
+    // a subsequent range as sibling boxes after a terminal mdat.
+    const type = buf.toString("ascii", offset + 4, offset + 8);
+    if (offset + header > buf.length || buf.readUInt32BE(offset + 4) === 0)
+      throw new Error("Invalid MP4 box");
+    const length =
+      size === 1
+        ? Number(buf.readBigUInt64BE(offset + 8))
+        : size || buf.length - offset;
     if (!Number.isSafeInteger(length) || length < header)
       throw new Error("Invalid MP4 box");
     yield {
-      type: buf.toString("ascii", offset + 4, offset + 8),
+      type,
+      toEnd: size === 0,
       data: buf.subarray(offset + header, offset + length),
       offset,
       length,
@@ -51,6 +60,7 @@ export async function readClock(read: RangeRead) {
         if (rate < 1 || rate > 10000000) throw new Error("Invalid video clock");
         return rate;
       }
+      if (box.toEnd) throw new Error("Missing MP4 metadata");
       next = box.offset + box.length;
     }
     if (!next || offset + next > 512 * 1024 * 1024) break;
