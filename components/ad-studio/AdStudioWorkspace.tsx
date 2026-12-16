@@ -64,6 +64,7 @@ export default function AdStudioWorkspace({
   const [style, choose] = useState<TemplateId>("hero_showcase");
   const [link, setLinkMode] = useState(false);
   const [url, setUrl] = useState("");
+  const [invalidUrl, setInvalidUrl] = useState(false);
   const [candidates, setCandidates] = useState<
     { src: string; preview: string }[]
   >([]);
@@ -110,12 +111,8 @@ export default function AdStudioWorkspace({
       !URL.canParse(source) ||
       source.length > 4096
     ) {
-      setError(
-        t(
-          "Enter a valid product link starting with https://",
-          "请输入以 https:// 开头的有效商品链接。",
-        ),
-      );
+      setError("");
+      setInvalidUrl(true);
       return;
     }
     if (!logged) {
@@ -308,6 +305,7 @@ export default function AdStudioWorkspace({
                   disabled={busy}
                   onClick={() => {
                     setLinkMode(false);
+                    setInvalidUrl(false);
                     setError("");
                   }}
                 >
@@ -330,6 +328,10 @@ export default function AdStudioWorkspace({
                   <div className={css.line}>
                     <input
                       aria-label={t("Product URL", "商品网址")}
+                      aria-invalid={invalidUrl}
+                      aria-describedby={
+                        invalidUrl ? "product-url-error" : undefined
+                      }
                       type="url"
                       required
                       placeholder="https://…"
@@ -337,6 +339,7 @@ export default function AdStudioWorkspace({
                       value={url}
                       onChange={(e) => {
                         setUrl(e.target.value);
+                        setInvalidUrl(false);
                         setError("");
                         pick([]);
                         setCandidates([]);
@@ -356,6 +359,14 @@ export default function AdStudioWorkspace({
                       {t("Import", "导入")}
                     </button>
                   </div>
+                  {invalidUrl && (
+                    <p role="alert" id="product-url-error">
+                      {t(
+                        "Enter a valid product link starting with https://",
+                        "请输入以 https:// 开头的有效商品链接。",
+                      )}
+                    </p>
+                  )}
                   {!!candidates.length && (
                     <>
                       <small>

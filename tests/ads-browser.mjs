@@ -547,13 +547,29 @@ async function main() {
   await page.getByRole("button", { name: "商品链接", exact: true }).click();
   await page.getByLabel("商品网址").fill("store.example/lamp");
   await page.getByLabel("商品网址").press("Enter");
-  await page
-    .getByText("请输入以 https:// 开头的有效商品链接。", { exact: true })
-    .waitFor();
+  const hint = page.getByText("请输入以 https:// 开头的有效商品链接。", {
+    exact: true,
+  });
+  await hint.waitFor();
+  assert.equal(
+    await page.getByLabel("商品网址").getAttribute("aria-invalid"),
+    "true",
+  );
+  await hint.click({ trial: true });
+  const dismiss = page.getByRole("button", {
+    name: "Dismiss language suggestion",
+  });
+  if (await dismiss.isVisible()) {
+    await dismiss.click();
+    await dismiss.waitFor({ state: "hidden" });
+  }
   assert.ok(
     (await page.evaluate(() => document.documentElement.scrollWidth)) <= 390,
   );
   await page.screenshot({ path: screenshots + "/link-validation-zh.png" });
+  await page.getByLabel("商品网址").fill("https://store.example/lamp");
+  await hint.waitFor({ state: "hidden" });
+  await ctx.close();
   console.log("HTTPS validation in English and Chinese, click and Enter");
 }
 main()
