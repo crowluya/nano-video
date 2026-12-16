@@ -12,6 +12,8 @@ import {
 import { AdError } from "./model";
 import { languages } from "./templates";
 
+const maxCandidates = 18;
+const maxImages = 6;
 const pageLimit = 2 * 1024 * 1024;
 const failure = () =>
   new AdError(
@@ -22,7 +24,7 @@ const address = z.string().url().max(4096);
 export const pageInput = z.object({ url: address });
 export const imageInput = z.object({
   projectId: z.string().uuid(),
-  images: z.array(address).min(1).max(6),
+  images: z.array(address).min(1).max(maxImages),
 });
 
 export async function readExternal(
@@ -103,6 +105,29 @@ function plain(text: string) {
   }).end(text);
   return result.replace(/\s+/g, " ").trim().slice(0, 500);
 }
+function addCandidate(pool: Set<string>, base: URL, raw: unknown) {
+  if (pool.size >= maxCandidates) return;
+  const image = record(raw);
+  const src = value(image.url, image.contentUrl, image.src, raw);
+  if (!src || src.length > 4096) return;
+  try {
+    const url = new URL(src, base);
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.port ||
+      url.href.length > 4096 ||
+      /\.(?:svgz?|ico|gif)$/i.test(url.pathname)
+    )
+      return;
+    url.hash = "";
+    pool.add(url.href);
+  } catch {
+    // Ignore malformed image references without discarding the product.
+  }
+}
+
 export function parseProduct(
   html: string,
   base: URL,
@@ -110,7 +135,10 @@ export function parseProduct(
   fallback: RecordValue = {},
 ) {
   const meta = new Map<string, string>();
-  const images: string[] = [];
+  const images = new Set<string>();
+  const mainImages = new Set<string>();
+  const socialImages = new Set<string>();
+  let inMain = false;
   let format = "",
     content = "",
     title = "",
@@ -118,6 +146,7 @@ export function parseProduct(
     ld: RecordValue | undefined;
   new Parser({
     onopentag(tag, attrs) {
+      if (tag === "main") inMain = true;
       if (tag === "html") lang = attrs.lang || "";
       if (tag === "title") format = "title";
       if (tag === "script" && attrs.type?.toLowerCase().includes("ld+json")) {
@@ -128,16 +157,22 @@ export function parseProduct(
         const name = (attrs.property || attrs.name || "").toLowerCase();
         if (!meta.has(name)) meta.set(name, attrs.content);
         if (name === "og:image" || name === "twitter:image")
-          images.push(attrs.content);
+          addCandidate(socialImages, base, attrs.content);
       }
-      if (tag === "img" && images.length < 24)
-        images.push(attrs["data-src"] || attrs.src || "");
+      if (tag === "img" || tag === "source") {
+        const pool = inMain ? mainImages : images;
+        const srcset = value(attrs["data-srcset"], attrs.srcset);
+        if (srcset) addCandidate(pool, base, srcset.split(/[\s,]/, 1)[0]);
+        if (tag === "img")
+          addCandidate(pool, base, value(attrs["data-src"], attrs.src));
+      }
     },
     ontext(str) {
       if (format === "json") content += str;
       else if (format === "title") title += str;
     },
     onclosetag(tag) {
+      if (tag === "main") inMain = false;
       if (tag === "script" && format === "json" && !ld) {
         try {
           ld = productJson(JSON.parse(content));
@@ -162,33 +197,18 @@ export function parseProduct(
     meta.get("product:price:currency"),
   );
   const candidates = new Set<string>();
-  for (const raw of [
-    ...list(product.image),
-    ...list(shop.images),
-    ...images,
-    ...list(fallback.screenshots),
+  for (const group of [
+    list(product.image),
+    list(shop.images),
+    socialImages,
+    mainImages,
+    images,
+    list(fallback.screenshots),
   ]) {
-    const src = value(
-      record(raw).url,
-      record(raw).contentUrl,
-      record(raw).src,
-      raw,
-    );
-    if (!src || src.length > 4096) continue;
-    try {
-      const url = new URL(src, base);
-      if (
-        url.protocol === "https:" &&
-        !url.username &&
-        !url.password &&
-        !url.port &&
-        url.href.length <= 4096
-      )
-        candidates.add(url.href);
-    } catch {
-      continue;
+    for (const raw of group) {
+      if (candidates.size === maxCandidates) break;
+      addCandidate(candidates, base, raw);
     }
-    if (candidates.size === 6) break;
   }
   const code = value(lang, meta.get("og:locale"))
     .toLowerCase()
@@ -216,6 +236,9 @@ export function parseProduct(
         meta.get("og:description"),
         meta.get("description"),
         fallback.description,
+        list(fallback.features)
+          .filter((item) => typeof item === "string")
+          .join(" · "),
       ),
     ),
     price: amount
@@ -267,28 +290,38 @@ async function extract(source: string, signal: AbortSignal) {
   return info;
 }
 
+export async function previewCandidates(
+  sources: string[],
+  signal: AbortSignal,
+  read = readExternal,
+) {
+  const candidates: { src: string; preview: string }[] = [];
+  for (const src of sources) {
+    try {
+      const { data } = await read(src, MAX_VIDEO_IMAGE_BYTES, signal);
+      const preview = await rasterImage(data)
+        .resize(144, 144, { fit: "contain", background: "white" })
+        .webp()
+        .toBuffer();
+      candidates.push({
+        src,
+        preview: "data:image/webp;base64," + preview.toString("base64"),
+      });
+      if (candidates.length === maxImages) break;
+    } catch {
+      if (signal.aborted) break;
+    }
+  }
+  return candidates;
+}
+
 // Serve thumbnails from sanitized bytes. The browser never loads an arbitrary
 // URL from imported markup, even if it points at a private network.
 export async function importProduct(source: string) {
   try {
     const signal = AbortSignal.timeout(12000);
     const info = await extract(source, signal);
-    const candidates: { src: string; preview: string }[] = [];
-    for (const src of info.candidateImages) {
-      try {
-        const { data } = await readExternal(src, MAX_VIDEO_IMAGE_BYTES, signal);
-        const preview = await rasterImage(data)
-          .resize(144, 144, { fit: "contain", background: "white" })
-          .webp()
-          .toBuffer();
-        candidates.push({
-          src,
-          preview: "data:image/webp;base64," + preview.toString("base64"),
-        });
-      } catch {
-        if (signal.aborted) break;
-      }
-    }
+    const candidates = await previewCandidates(info.candidateImages, signal);
     if (!candidates.length) throw failure();
     return {
       ...info,

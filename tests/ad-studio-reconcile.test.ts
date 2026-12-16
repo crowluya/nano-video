@@ -174,6 +174,38 @@ test(
         }
       },
     );
+    await t.test(
+      "V2 image import and uploads report unconfigured storage before fetching",
+      async (t) => {
+        const { POST } = await import("../app/api/ad-studio/[...path]/route");
+        const old = process.env.R2_PUBLIC_URL;
+        t.after(() => {
+          if (old === undefined) delete process.env.R2_PUBLIC_URL;
+          else process.env.R2_PUBLIC_URL = old;
+        });
+        for (const value of ["", "http://cdn.example", "https://"]) {
+          process.env.R2_PUBLIC_URL = value;
+          for (const resource of ["import-images", "upload-url"]) {
+            const response = await POST(
+              new Request("http://localhost/api/ad-studio/" + resource, {
+                method: "POST",
+                body: JSON.stringify({
+                  projectId: crypto.randomUUID(),
+                  images: ["https://127.0.0.1/no.jpg"],
+                  contentType: "image/jpeg",
+                  size: 100,
+                }),
+              }),
+              { params: Promise.resolve({ path: [resource] }) },
+            );
+            assert.equal(response.status, 503);
+            assert.deepEqual(await response.json(), {
+              error: "Storage not configured",
+            });
+          }
+        }
+      },
+    );
     await t.test("TC-12 cron auth and settle", async () => {
       process.env.CRON_SECRET = crypto.randomUUID();
       assert.deepEqual(await health().json(), { ok: true, status: "healthy" });

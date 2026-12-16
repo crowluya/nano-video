@@ -9,6 +9,7 @@ import {
   languages,
   type TemplateId,
 } from "@/lib/ad-studio/templates";
+import type { VariantMode } from "@/lib/ad-studio/variants";
 import { KEYFRAME_CREDITS } from "@/lib/ad-studio/model";
 import { Steps } from "./Steps";
 import { DurationSlider } from "./DurationSlider";
@@ -28,7 +29,31 @@ export default function AdStudioWorkspace({
 }) {
   const t = (en: string, cn: string) => (zh ? cn : en);
   const [id, setId] = useState(logged ? project : undefined);
-  const [projects, setProjects] = useState<{ id: string; title: string }[]>([]);
+  const [projects, setProjects] = useState<
+    {
+      id: string;
+      title: string;
+      language: string;
+      targetDurationSeconds: number;
+      variantMode: VariantMode | null;
+    }[]
+  >([]);
+  const variantLabels: Record<VariantMode, string> = {
+    hook: t("New opening", "换开场"),
+    scene: t("New scene", "换场景"),
+    localize: t("Translation", "翻译"),
+    price: t("Price / CTA", "改价或文案"),
+  };
+  const projectLabels = projects.map((p) =>
+    [
+      p.title,
+      p.language,
+      p.targetDurationSeconds + "s",
+      p.variantMode && variantLabels[p.variantMode],
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
   const [seconds, setSeconds] = useState(12);
   const [end, setEnd] = useState(2);
   const [resolution, setResolution] = useState<Resolution>("720p");
@@ -79,6 +104,20 @@ export default function AdStudioWorkspace({
   }
   async function loadProduct() {
     if (busy) return;
+    const source = url.trim();
+    if (
+      !/^https:\/\//i.test(source) ||
+      !URL.canParse(source) ||
+      source.length > 4096
+    ) {
+      setError(
+        t(
+          "Enter a valid product link starting with https://",
+          "请输入以 https:// 开头的有效商品链接。",
+        ),
+      );
+      return;
+    }
     if (!logged) {
       setLogin(true);
       return;
@@ -88,7 +127,7 @@ export default function AdStudioWorkspace({
     pick([]);
     setCandidates([]);
     try {
-      const data = await api("import-url", "POST", { url });
+      const data = await api("import-url", "POST", { url: source });
       fill({
         title: data.title,
         brand: data.brand,
@@ -233,9 +272,12 @@ export default function AdStudioWorkspace({
             onChange={(e) => open(e.target.value || undefined)}
           >
             <option value="">{t("My projects", "我的项目")}</option>
-            {projects.map((p) => (
+            {projects.map((p, i) => (
               <option key={p.id} value={p.id}>
-                {p.title}
+                {projectLabels[i]}
+                {projectLabels.indexOf(projectLabels[i]) !==
+                  projectLabels.lastIndexOf(projectLabels[i]) &&
+                  " · " + p.id.slice(0, 6)}
               </option>
             ))}
           </select>
@@ -295,6 +337,7 @@ export default function AdStudioWorkspace({
                       value={url}
                       onChange={(e) => {
                         setUrl(e.target.value);
+                        setError("");
                         pick([]);
                         setCandidates([]);
                       }}

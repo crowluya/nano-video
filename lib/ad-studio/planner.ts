@@ -27,16 +27,37 @@ const output = z.object({
     .min(1)
     .max(40),
 });
-// Compare whole claims so "$9" is not authorized by "$99". Numbers in
-// camera direction, lens sizes and shot timings are not commercial claims.
+// Match a complete amount before checking its offer context. A camera
+// direction like "turn off the light" contains no monetary or percentage claim.
+const amountPattern =
+  /(?:[$€£¥₹]|\b(?:usd|eur|gbp|cny|rmb|jpy))\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:%|折|元|(?:usd|eur|gbp|cny|rmb|jpy|percent|dollars?)\b)/;
+const discountPattern = /\b(?:discounts?|discounted)\b|折扣|优惠/;
+const certificationPattern =
+  /\b(?:certified|approved|guaranteed|fda|iso(?:[ -]?\d+)?|ce)\b|认证|保证/;
+const claimTokens = new RegExp(
+  String.raw`(?:(${discountPattern.source})\s*)?(${amountPattern.source})` +
+    String.raw`(?:\s*(${discountPattern.source}|off\b))?` +
+    `|${discountPattern.source}|${certificationPattern.source}`,
+  "g",
+);
 function commercialClaims(text: string) {
-  const claims =
-    text
-      .normalize("NFKC")
-      .match(
-        /(?:[$€£¥₹]|\b(?:USD|EUR|GBP|CNY|RMB|JPY))\s*\d+(?:[.,]\d+)*|\d+(?:[.,]\d+)*\s*(?:%|折|元|(?:USD|EUR|GBP|CNY|RMB|JPY|percent|dollars?)\b)|\b(?:discounts?|discounted|off|certified|approved|guaranteed|FDA|ISO(?:[ -]?\d+)?|CE)\b|认证|保证|折扣|优惠/gi,
-      ) ?? [];
-  return claims.map((c) => c.replace(/\s/g, "").toLowerCase());
+  const normalized = text.normalize("NFKC").toLowerCase();
+  const claims: string[] = [];
+  for (const [token, prefix, amount, suffix] of normalized.matchAll(
+    claimTokens,
+  )) {
+    if (amount) {
+      const value = amount.replace(/\s/g, "").replace(/percent$/, "%");
+      claims.push(value);
+      // "off" has commercial meaning only next to an amount. A list
+      // price does not authorize a discount of that same amount.
+      if (prefix || suffix) claims.push("discount:" + value);
+    } else if (discountPattern.test(token)) claims.push("discount");
+    else if (token === "认证") claims.push("certified");
+    else if (token === "保证") claims.push("guaranteed");
+    else claims.push(token.replace(/\s/g, ""));
+  }
+  return claims;
 }
 
 export function normalizePlan(p: Brief, raw: z.input<typeof output>) {

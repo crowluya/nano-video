@@ -23,6 +23,7 @@ import { templates } from "../lib/ad-studio/templates";
 import { planVariant } from "../lib/ad-studio/variants";
 import {
   importImages,
+  previewCandidates,
   parseProduct,
   readExternal,
 } from "../lib/ad-studio/url-import";
@@ -489,4 +490,124 @@ test("V2 worker submits one 2K job and verifies the upstream task ID before acce
     /Keyframe changed/,
   );
   assert.equal(submissions, 1);
+});
+
+const visualRow = {
+  sceneSummary: "Show the lamp",
+  subtitleText: "Soft light",
+  voiceoverText: "Look closer",
+  prompt: "Move toward the window",
+  keyframePrompt: "Lamp on the sill",
+};
+
+test("V2 translates confirmed discounts and certifications both ways without granting new claims", async () => {
+  const english = "20% discount, FDA certified, guaranteed";
+  const chinese = "20% 折扣 · FDA 认证 · 保证";
+  for (const [language, target, facts, translation] of [
+    ["English", "中文", english, chinese],
+    ["中文", "English", chinese, english],
+    ["English", "中文", "20% discount", "优惠 20%"],
+    ["English", "中文", "20% off", "20% 折扣"],
+    ["中文", "English", "优惠 20%", "20% off"],
+    ["English", "中文", "Discounted", "折扣"],
+  ]) {
+    const p = fixture();
+    p.language = language;
+    p.product = { ...p.product, features: facts + ", $49" };
+    const translate = (text: string) =>
+      planVariant(p, { mode: "localize", language: target }, async () => ({
+        cta: "Shop now",
+        shots: p.shots.map(() => ({ ...visualRow, subtitleText: text })),
+      }));
+    assert.equal(
+      (await translate(translation)).shots[0].subtitleText,
+      translation,
+    );
+    for (const invented of [
+      "$4",
+      "50% 折扣",
+      "ISO 9001 certified",
+      "FDA approved",
+      "$49 off",
+    ]) {
+      await assert.rejects(translate(invented), { status: 502 }, invented);
+    }
+  }
+});
+
+test("V2 accepts everyday off but keeps amount-specific offers separate from list prices", async () => {
+  const p = fixture();
+  const row = {
+    ...visualRow,
+    prompt: "Warm light reflects off the lamp shade",
+    sceneSummary: "Show off the lamp",
+    voiceoverText: "Turn off harsh glare",
+  };
+  const hook = (subtitleText: string) =>
+    planVariant(p, { mode: "hook" }, async () => ({
+      cta: "",
+      shots: [{ ...row, subtitleText }],
+    }));
+  assert.equal((await hook("Turn off the light")).shots[0].prompt, row.prompt);
+  for (const text of ["$49 off", "20% off", "5元优惠", "FDA 认证", "保证"])
+    await assert.rejects(hook(text), { status: 502 }, text);
+});
+
+test("V2 hook and scene preserve the original CTA and ignore unused model CTA", async () => {
+  const p = fixture();
+  for (const mode of ["hook", "scene"] as const) {
+    const result = await planVariant(p, { mode }, async () => ({
+      cta: "90% off",
+      shots: mode === "hook" ? [visualRow] : [visualRow, visualRow],
+    }));
+    assert.equal(result.product.cta, p.product.cta);
+  }
+});
+
+test("V2 skips header icons and reads product srcset and fallback features", () => {
+  const base = new URL("https://shop.example/products/lamp");
+  const header = Array.from(
+    { length: 30 },
+    (_, i) => `<img src="/icon-${i}.SVG?width=48">`,
+  ).join("");
+  const info = parseProduct(
+    header +
+      '<img src="/a.ico"><img src="/loading.gif"><main><img src="/hero-product.jpg"><img srcset="/detail.jpg 400w, /large.jpg 900w"></main>',
+    base,
+    {},
+    { description: "", features: ["Soft light", "Brass"] },
+  );
+  assert.deepEqual(info.candidateImages, [
+    "https://shop.example/hero-product.jpg",
+    "https://shop.example/detail.jpg",
+  ]);
+  assert.match(info.features, /Soft light.*Brass/);
+});
+
+test("V2 caps the candidate pool and stops only after six decodable thumbnails", async () => {
+  const base = new URL("https://shop.example/");
+  const html = Array.from(
+    { length: 24 },
+    (_, i) => `<img src="/photo-${i}.jpg">`,
+  ).join("");
+  const info = parseProduct(html, base);
+  assert.equal(info.candidateImages.length, 18);
+  const valid = await sharp("public/ads/3d-1.jpg").jpeg().toBuffer();
+  let requests = 0;
+  const selected = await previewCandidates(
+    info.candidateImages,
+    AbortSignal.timeout(12000),
+    async (source) => {
+      const data = requests++ < 6 ? Buffer.from("<svg/>") : Buffer.from(valid);
+      return { url: new URL(source), data };
+    },
+  );
+  assert.equal(requests, 12);
+  assert.deepEqual(
+    selected.map((c) => c.src),
+    info.candidateImages.slice(6, 12),
+  );
+  assert.ok(
+    selected.every((c) => c.preview.startsWith("data:image/webp;base64,")),
+  );
 });

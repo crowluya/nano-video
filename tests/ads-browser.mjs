@@ -93,6 +93,13 @@ async function main() {
     );
     await page.getByRole("button", { name: "Product link" }).click();
     await page.getByLabel("Product URL").waitFor();
+    await page.getByLabel("Product URL").fill("store.example/product");
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+    await page
+      .getByText("Enter a valid product link starting with https://", {
+        exact: true,
+      })
+      .waitFor();
     await page.getByRole("button", { name: "Upload photos" }).click();
     await page.getByRole("button", { name: /Before & after/ }).click();
     assert.equal(await page.locator("#duration").inputValue(), "10");
@@ -370,7 +377,7 @@ async function main() {
             shots: [{ ...row, durationSeconds: 4 }],
           }
         : {
-            cta: "See details",
+            ...(responseMode === "localize" ? { cta: "See details" } : {}),
             shots: responseMode === "hook" ? [row] : [row, row],
           };
     return Response.json({
@@ -417,6 +424,7 @@ async function main() {
     assert.equal(res.status(), 200);
     const child = await res.json();
     assert.equal(child.parentProjectId, id);
+    assert.equal(child.product.variantMode, mode);
     assert.equal(child.product.price, "$29");
     assert.equal(child.product.cta, "See details");
     assert.equal(child.targetDurationSeconds, 22);
@@ -477,6 +485,23 @@ async function main() {
     .locator("option")
     .nth(1)
     .waitFor({ state: "attached" });
+  const projectOptions = page.getByLabel("My projects").locator("option");
+  await projectOptions.nth(5).waitFor({ state: "attached" });
+  const names = (await projectOptions.allTextContents()).slice(1);
+  assert.equal(new Set(names).size, 5);
+  for (const suffix of [
+    "English · 18s",
+    "English · 22s · New opening",
+    "English · 22s · New scene",
+    "English · 22s · Price / CTA",
+    "中文 · 22s · Translation",
+  ]) {
+    assert.ok(
+      names.includes("Studio headphones · " + suffix),
+      names.join(", "),
+    );
+  }
+  console.log("Project menu distinguishes parent and all four variants");
   await page.getByRole("button", { name: "Product link", exact: true }).click();
   await page.getByLabel("Product URL").fill("https://store.example/lamp");
   await page.getByRole("button", { name: "Import", exact: true }).click();
@@ -510,6 +535,26 @@ async function main() {
     "Link fixture → real project + plan routes → six-second draft with 25-credit trial",
   );
   globalThis.fetch = originalFetch;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + "/zh/ai-commercial-generator", {
+    waitUntil: "domcontentloaded",
+  });
+  await page
+    .getByLabel("我的项目")
+    .locator("option")
+    .nth(1)
+    .waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "商品链接", exact: true }).click();
+  await page.getByLabel("商品网址").fill("store.example/lamp");
+  await page.getByLabel("商品网址").press("Enter");
+  await page
+    .getByText("请输入以 https:// 开头的有效商品链接。", { exact: true })
+    .waitFor();
+  assert.ok(
+    (await page.evaluate(() => document.documentElement.scrollWidth)) <= 390,
+  );
+  await page.screenshot({ path: screenshots + "/link-validation-zh.png" });
+  console.log("HTTPS validation in English and Chinese, click and Enter");
 }
 main()
   .catch((e) => {

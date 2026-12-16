@@ -18,7 +18,7 @@ import {
   needsVoiceover,
   AdError,
 } from "./model";
-import { planVariant, variantOptions } from "./variants";
+import { planVariant, variantOptions, type VariantMode } from "./variants";
 import { limitStudio } from "./rate-limit";
 import { target } from "./duration";
 import { validImage } from "@/lib/kie/omni";
@@ -65,7 +65,14 @@ export async function createProject(userId: string, body: unknown) {
 }
 export function listProjects(userId: string) {
   return db
-    .select({ id: projects.id, title: projects.title, status: projects.status })
+    .select({
+      id: projects.id,
+      title: projects.title,
+      status: projects.status,
+      language: projects.language,
+      targetDurationSeconds: projects.targetDurationSeconds,
+      variantMode: sql<VariantMode | null>`${projects.product}->>'variantMode'`,
+    })
     .from(projects)
     .where(and(eq(projects.userId, userId), isNull(projects.deletedAt)))
     .orderBy(desc(projects.updatedAt))
@@ -287,12 +294,16 @@ export async function modify(
     await idle(tx, id);
     const [created] = await tx
       .insert(projects)
-      .values(variant(changed, false))
+      .values(variant(changed, false, result.options.mode))
       .returning();
     return created;
   });
 }
-export function variant(p: AdProject, opening: boolean) {
+export function variant(
+  p: AdProject,
+  opening: boolean,
+  mode: VariantMode = opening ? "hook" : "price",
+) {
   const shots = structuredClone(p.shots);
   if (opening) {
     const first = shots[0];
@@ -308,7 +319,7 @@ export function variant(p: AdProject, opening: boolean) {
   }
   return {
     ...brief.parse(p),
-    product: p.product,
+    product: { ...p.product, variantMode: mode },
     parentProjectId: p.id,
     userId: p.userId,
     shots,

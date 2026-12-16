@@ -39,6 +39,13 @@ const upload = z.object({
   size: z.number().int().positive().max(MAX_VIDEO_IMAGE_BYTES),
   contentType: z.enum(VIDEO_IMAGE_TYPES),
 });
+function requireStorage() {
+  if (
+    !process.env.R2_PUBLIC_URL?.startsWith("https://") ||
+    !URL.canParse(process.env.R2_PUBLIC_URL)
+  )
+    throw new AdError(503, "Storage not configured");
+}
 const missing = () => new AdError(404, "Not found");
 async function handle(req: Request, path: string[]) {
   const [resource, id, op, shot, generate] = path;
@@ -63,14 +70,14 @@ async function handle(req: Request, path: string[]) {
     await limitStudio(uid, "ad-import");
     if (resource === "import-url")
       return importProduct(pageInput.parse(await body()).url);
+    requireStorage();
     return importImages(uid, imageInput.parse(await body()));
   }
   if (resource === "upload-url" && post && path.length === 1) {
     const { projectId, contentType, size } = upload.parse(await body());
     if (limit && !(await limit.limit(uid)).success)
       throw new AdError(429, "Upload limit reached");
-    if (!process.env.R2_PUBLIC_URL?.startsWith("https://"))
-      throw new AdError(503, "Storage not configured");
+    requireStorage();
     const key = `ad-studio/${uid}/${projectId}/${crypto.randomUUID()}.${contentType.split("/")[1]}`;
     return createPresignedUploadUrl({
       key,
