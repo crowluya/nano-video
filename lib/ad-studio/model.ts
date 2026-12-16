@@ -16,12 +16,30 @@ export const brief = z.object({
     cta: z.string().max(48),
   }),
 });
+export const TTS_SHOT_CREDITS = 2;
+export const VOICE_PRESETS = [
+  "off",
+  "en_female_warm",
+  "en_male_trust",
+  "en_female_bright",
+  "zh_female_promo",
+  "zh_male_steady",
+  "zh_female_soft",
+] as const;
+export type Voice = (typeof VOICE_PRESETS)[number];
+export function defaultVoice(language: string): Voice {
+  if (/^(zh\b|Chinese|中文|汉语)/i.test(language)) return "zh_female_promo";
+  if (/^(en\b|English|英语)/i.test(language)) return "en_female_warm";
+  return "off";
+}
 export const timeline = z.object({
+  voice: z.enum(VOICE_PRESETS).default("off"),
   music: z.enum(["pulse", "dawn", "drift", "bloom", "glass", "tide", "off"]),
   captions: z.boolean(),
   safe: z.boolean(),
 });
 export const defaults: z.infer<typeof timeline> = {
+  voice: "off",
   music: "dawn",
   captions: true,
   safe: true,
@@ -31,6 +49,8 @@ export const shotInput = z.object({
   durationSeconds: z.number().int().min(3).max(15),
   prompt: z.string().trim().min(1).max(2000),
   subtitleText: z.string().max(80),
+  voiceoverText: z.string().max(300).optional(),
+  selectedVoiceoverId: z.string().uuid().nullable().optional(),
   selectedAssetId: z.string().uuid().nullable().optional(),
 });
 export const changes = z.object({
@@ -48,11 +68,33 @@ export interface Asset {
   url: string;
   fingerprint: string;
 }
+export interface AudioAsset extends Asset {
+  durationMs: number;
+}
 export interface Shot extends ShotInput {
+  voiceoverVersions?: AudioAsset[];
   versions: Asset[];
   stale: boolean;
   fingerprint: string;
   beats: string[];
+}
+// Derive validity on read, including after a project-wide voice change.
+export function voiceFingerprint(s: ShotInput, voice: Voice) {
+  const text = s.voiceoverText?.trim();
+  return voice && voice !== "off" && text
+    ? JSON.stringify([voice, text])
+    : undefined;
+}
+export function selectedVoiceover(s: Shot, voice: Voice) {
+  const fp = voiceFingerprint(s, voice);
+  return fp
+    ? s.voiceoverVersions?.find(
+        (v) => v.id === s.selectedVoiceoverId && v.fingerprint === fp,
+      )
+    : undefined;
+}
+export function needsVoiceover(s: Shot, voice: Voice) {
+  return !!voiceFingerprint(s, voice) && !selectedVoiceover(s, voice);
 }
 export function selected(s: Shot) {
   return s.versions.find(
@@ -72,8 +114,21 @@ export function editShot(input: ShotInput, prior?: Shot): Shot {
       : input.selectedAssetId;
   if (selectedAssetId && !versions.some((a) => a.id === selectedAssetId))
     throw new AdError(400, "Unknown asset");
+  const voiceoverVersions = prior?.voiceoverVersions ?? [];
+  const selectedVoiceoverId =
+    input.selectedVoiceoverId === undefined
+      ? prior?.selectedVoiceoverId
+      : input.selectedVoiceoverId;
+  if (
+    selectedVoiceoverId &&
+    !voiceoverVersions.some((a) => a.id === selectedVoiceoverId)
+  )
+    throw new AdError(400, "Unknown voiceover");
   return {
     ...input,
+    voiceoverText: input.voiceoverText ?? prior?.voiceoverText ?? "",
+    voiceoverVersions,
+    selectedVoiceoverId,
     selectedAssetId,
     versions,
     fingerprint,

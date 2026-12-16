@@ -6,7 +6,16 @@ import {
   type AdProject,
 } from "@/lib/db/schema";
 import { projectFor, idle, active } from "./credits";
-import { brief, changes, defaults, editShot, selected, AdError } from "./model";
+import {
+  brief,
+  changes,
+  defaultVoice,
+  defaults,
+  editShot,
+  selected,
+  needsVoiceover,
+  AdError,
+} from "./model";
 import { target } from "./duration";
 import { validImage } from "@/lib/kie/omni";
 import { planCommercial } from "./planner";
@@ -30,7 +39,12 @@ export async function createProject(userId: string, body: unknown) {
     throw new AdError(400, "Use uploaded product images");
   const [p] = await db
     .insert(projects)
-    .values({ ...input, id, userId, timeline: defaults })
+    .values({
+      ...input,
+      id,
+      userId,
+      timeline: { ...defaults, voice: defaultVoice(input.language) },
+    })
     .onConflictDoNothing()
     .returning();
   if (!p) throw new AdError(409, "Duplicate project");
@@ -132,7 +146,17 @@ export function modify(
 ) {
   return db.transaction(async (tx) => {
     const p = await projectFor(tx, userId, id, true);
-    await idle(tx, id);
+    // Allow script corrections in flight, but never detach a paid job from its shot.
+    const running =
+      action === "edit"
+        ? await tx
+            .select({ kind: jobs.kind, target: jobs.targetKey })
+            .from(jobs)
+            .where(active(id))
+        : [];
+    if (action !== "edit") await idle(tx, id);
+    if (running.some((j) => j.kind !== "shot_tts"))
+      throw new AdError(409, "Wait for current jobs to finish");
     if (action === "delete") {
       await tx
         .update(projects)
@@ -176,6 +200,8 @@ export function modify(
         p.shots.find((old) => old.shotId === s.shotId),
       ),
     );
+    if (running.some((j) => !shots.some((s) => "tts:" + s.shotId === j.target)))
+      throw new AdError(409, "Wait for voiceover before removing this shot");
     const targetDurationSeconds = target.parse(
       shots.reduce((sum, s) => sum + s.durationSeconds, data.endCardSeconds),
     );
@@ -198,7 +224,13 @@ export function modify(
       .set({
         ...draft,
         latestExportUrl: null,
-        status: shots.every(selected) ? "ready" : "draft",
+        status: running.length
+          ? "generating"
+          : shots.every(
+                (s) => selected(s) && !needsVoiceover(s, data.timeline.voice),
+              )
+            ? "ready"
+            : "draft",
         revision: p.revision + 1,
       })
       .where(eq(projects.id, id))
@@ -214,6 +246,7 @@ export function variant(p: AdProject, opening: boolean) {
       shotId: crypto.randomUUID(),
       durationSeconds: first.durationSeconds,
       subtitleText: first.subtitleText,
+      voiceoverText: first.voiceoverText,
       prompt:
         "Open on a macro detail, then pull back to reveal the product. " +
         first.prompt.slice(0, 1850),
@@ -226,6 +259,10 @@ export function variant(p: AdProject, opening: boolean) {
     userId: p.userId,
     shots,
     timeline: p.timeline,
-    status: shots.every(selected) ? "ready" : "draft",
+    status: shots.every(
+      (s) => selected(s) && !needsVoiceover(s, p.timeline.voice),
+    )
+      ? "ready"
+      : "draft",
   };
 }

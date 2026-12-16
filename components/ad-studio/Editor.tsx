@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { estimateAdCredits } from "@/lib/ad-studio/duration";
 import {
   selected,
+  needsVoiceover,
   subtitles,
   editShot,
   shotInput,
@@ -11,6 +12,7 @@ import {
 } from "@/lib/ad-studio/model";
 import type { AdProject } from "@/lib/db/schema";
 import { api, pricing, type Copy } from "./shared";
+import { ShotVoiceover, VoiceSettings } from "./Voiceover";
 import css from "./studio.module.css";
 const Preview = dynamic(() => import("./CommercialPreviewPlayer"), {
   ssr: false,
@@ -57,6 +59,8 @@ export function Editor({
     );
   const srt = p.timeline.captions ? subtitles(p.shots) : "";
   const ready = p.shots.length > 0 && p.shots.every(selected);
+  const voice = p.timeline.voice;
+  const missingLines = p.shots.filter((s) => needsVoiceover(s, voice)).length;
   const missing = p.shots.filter((s) => !selected(s));
   const cost = estimateAdCredits(
     missing.map((s) => s.durationSeconds),
@@ -296,6 +300,16 @@ export function Editor({
                         {t("credits", "积分")}
                       </button>
                     </div>
+                    {voice !== "off" && (
+                      <ShotVoiceover
+                        shot={s}
+                        voice={voice}
+                        change={change}
+                        valid={valid}
+                        generate={() => run("shots/" + s.shotId + "/voiceover")}
+                        t={t}
+                      />
+                    )}
                   </article>
                 );
               })}
@@ -332,6 +346,16 @@ export function Editor({
                   )}
                 </small>
               )}
+              <VoiceSettings
+                t={t}
+                voice={voice}
+                count={missingLines}
+                setVoice={(value) =>
+                  update({ timeline: { ...p.timeline, voice: value } })
+                }
+                valid={valid}
+                generate={() => run("generate-voiceover-batch")}
+              />
               <div className={css.grid}>
                 <label>
                   {t("End card", "片尾")}
@@ -428,7 +452,7 @@ export function Editor({
               )}
               <button
                 className={css.primary}
-                disabled={!valid}
+                disabled={!valid || (ready && missingLines > 0)}
                 onClick={() => run(ready ? "export" : "generate-batch")}
               >
                 {ready

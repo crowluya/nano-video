@@ -93,13 +93,17 @@ async function handle(req: Request, path: string[]) {
     return modify(uid, id, op, await body());
   if (path.length === 3 && op === "plan") return plan(uid, id);
   const action =
-    path.length === 5 && op === "shots" && generate === "generate"
-      ? uuid.parse(shot)
-      : path.length === 3 && op === "export"
-        ? "export"
-        : path.length === 3 && op === "generate-batch"
-          ? "batch"
-          : null;
+    path.length === 5 && op === "shots" && generate === "voiceover"
+      ? "tts:" + uuid.parse(shot)
+      : path.length === 3 && op === "generate-voiceover-batch"
+        ? "tts-batch"
+        : path.length === 5 && op === "shots" && generate === "generate"
+          ? uuid.parse(shot)
+          : path.length === 3 && op === "export"
+            ? "export"
+            : path.length === 3 && op === "generate-batch"
+              ? "batch"
+              : null;
   if (!action) throw missing();
   const key = uuid.parse(req.headers.get("Idempotency-Key"));
   const { revision } = z

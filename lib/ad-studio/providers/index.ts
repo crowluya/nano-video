@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { serverUploadFile } from "@/lib/cloudflare/r2";
 import { getKieClient } from "@/lib/kie/client";
+import { submitSpeech, speechStatus } from "./fal-tts";
 import { videoRequest, kieStatus } from "./kie-video";
 import {
   prepareSequence,
@@ -51,7 +52,8 @@ export const provider: Provider = {
       token && site?.startsWith("https://")
         ? site + "/api/ad-studio/jobs/" + j.id + "/callback?token=" + token
         : undefined;
-    if (j.provider === "kie") {
+    if (j.kind === "shot_tts") return submitSpeech(j, p, callback);
+    if (j.kind === "shot_video") {
       const s = p.shots.find((s) => "shot:" + s.shotId === j.targetKey);
       if (!s || s.fingerprint !== j.input.fingerprint)
         throw new Error("Shot changed");
@@ -65,8 +67,10 @@ export const provider: Provider = {
     return submitFal(payload, callback);
   },
   status: (j) =>
-    j.provider === "kie"
-      ? kieStatus(j.providerTaskId!)
-      : falStatus(j.providerTaskId!),
+    j.kind === "shot_tts"
+      ? speechStatus(j.providerTaskId!)
+      : j.kind === "shot_video"
+        ? kieStatus(j.providerTaskId!)
+        : falStatus(j.providerTaskId!),
   persist,
 };

@@ -1,3 +1,5 @@
+import { clipClock, matchClock } from "./mp4-clock";
+import { submit, poll } from "./fal-queue";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
@@ -6,6 +8,7 @@ import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
 import sharp from "sharp";
 import type { AdProject } from "@/lib/db/schema";
 import { selected, type ExportProgress } from "../model";
+import { cloudScore, localScoreArgs, cues } from "./score";
 import { mediaResponse } from "./r2-persist";
 
 const exec = promisify(execFile);
@@ -142,9 +145,50 @@ function dimensions(p: AdProject) {
 function musicPath(p: AdProject) {
   return join(process.cwd(), "public", "ads", p.timeline.music + ".mp3");
 }
+// Fal treats a PNG as a single frame even when duration is supplied.
+export async function cardVideo(
+  text: string,
+  w: number,
+  h: number,
+  seconds: number,
+  scale: number,
+) {
+  const fps = [30, 24, 25, 20, 15, 12, 10, 5, 1].find((n) => scale % n === 0)!;
+  const pixels = await sharp(await overlay(text, true, w, h))
+    .ensureAlpha()
+    .raw()
+    .toBuffer();
+  const mod = await import("h264-mp4-encoder");
+  const encoderModule = mod.default ?? mod;
+  const encoder = await encoderModule.createH264MP4Encoder();
+  const name = crypto.randomUUID() + ".mp4";
+  try {
+    encoder.outputFilename = name;
+    encoder.width = w;
+    encoder.height = h;
+    encoder.frameRate = fps;
+    encoder.speed = 10;
+    encoder.quantizationParameter = 20;
+    encoder.initialize();
+    for (let i = 0; i < seconds * fps; i++) encoder.addFrameRgba(pixels);
+    encoder.finalize();
+    return matchClock(
+      Buffer.from(encoder.FS.readFile(name)),
+      scale,
+      seconds,
+      fps,
+    );
+  } finally {
+    const fs = encoder.FS;
+    encoder.delete();
+    if (fs.readdir("/").includes(name)) fs.unlink(name);
+  }
+}
 async function cloudSequence(
   p: AdProject,
   upload: Upload,
+  download: typeof mediaResponse,
+  clock: typeof clipClock,
 ): Promise<ExportProgress> {
   const [w, h] = dimensions(p);
   const clips = [];
@@ -152,17 +196,30 @@ async function cloudSequence(
     clips.push(
       item.card
         ? await upload(
-            "card.png",
-            await overlay(item.text, true, w, h),
-            "image/png",
+            "card.mp4",
+            await cardVideo(
+              item.text,
+              w,
+              h,
+              item.seconds,
+              await clock(selected(p.shots[0])!.url),
+            ),
+            "video/mp4",
           )
         : item.url,
     );
   }
-  const score =
-    p.timeline.music === "off"
-      ? undefined
-      : await upload("score.mp3", await readFile(musicPath(p)), "audio/mpeg");
+  const lines = cues(p);
+  const music = p.timeline.music === "off" ? undefined : musicPath(p);
+  const score = lines.length
+    ? await upload(
+        "score.wav",
+        await cloudScore(p, lines, music, download),
+        "audio/wav",
+      )
+    : music
+      ? await upload("score.mp3", await readFile(music), "audio/mpeg")
+      : undefined;
   return { mode: "cloud", ready: true, clips, score };
 }
 export function preparedInput(p: AdProject, progress: ExportProgress) {
@@ -171,6 +228,7 @@ export function preparedInput(p: AdProject, progress: ExportProgress) {
   if (
     progress.mode === "cloud" &&
     progress.score &&
+    !cues(p).length &&
     p.timeline.music !== "off"
   ) {
     // Original loop lengths in milliseconds, before MP3 encoder padding.
@@ -203,9 +261,10 @@ export async function prepareSequence(
   upload: Upload,
   previous?: ExportProgress,
   download = mediaResponse,
+  clock = clipClock,
 ): Promise<ExportProgress> {
   const mode = previous?.mode ?? (await exportMode());
-  if (mode === "cloud") return cloudSequence(p, upload);
+  if (mode === "cloud") return cloudSequence(p, upload, download, clock);
   const dir = await mkdtemp(join(tmpdir(), "nano-ads-"));
   const ffmpeg = (...args: string[]) =>
     exec(
@@ -270,26 +329,24 @@ export async function prepareSequence(
       return {
         mode,
         clips,
-        ready: clips.length === items.length && p.timeline.music === "off",
+        ready:
+          clips.length === items.length &&
+          p.timeline.music === "off" &&
+          !cues(p).length,
       };
     }
     let score: string | undefined;
-    if (p.timeline.music !== "off") {
-      const file = musicPath(p);
+    const lines = cues(p);
+    const music = p.timeline.music === "off" ? undefined : musicPath(p);
+    if (music || lines.length) {
       await ffmpeg(
-        "-stream_loop",
-        "-1",
-        "-i",
-        file,
-        "-t",
-        String(p.targetDurationSeconds),
-        "-af",
-        "afade=t=out:st=" + (p.targetDurationSeconds - 1) + ":d=1",
-        "-ar",
-        "44100",
-        "-ac",
-        "2",
-        "score.mp3",
+        ...(await localScoreArgs(
+          dir,
+          p.targetDurationSeconds,
+          lines,
+          music,
+          download,
+        )),
       );
       score = await upload(
         "score.mp3",
@@ -303,44 +360,16 @@ export async function prepareSequence(
   }
 }
 
-const queue = "https://queue.fal.run/fal-ai/ffmpeg-api";
-async function fal(path: string, body?: unknown) {
-  const res = await fetch(queue + path, {
-    method: body ? "POST" : "GET",
-    headers: {
-      Authorization: "Key " + process.env.FAL_KEY,
-      "Content-Type": "application/json",
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(30000),
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    if (!body && [400, 422].includes(res.status)) return { error: true };
-    throw new Error("Fal HTTP " + res.status);
-  }
-  return res.json();
-}
-export async function submitFal(
+export function submitFal(
   payload: ReturnType<typeof composeInput>,
   callback?: string,
-): Promise<string> {
-  const data = await fal(
-    "/compose" +
-      (callback ? "?fal_webhook=" + encodeURIComponent(callback) : ""),
-    payload,
-  );
-  if (typeof data.request_id !== "string") throw new Error("Missing Fal task");
-  return data.request_id;
+) {
+  return submit("ffmpeg-api/compose", payload, callback);
 }
 export async function falStatus(task: string) {
-  const path = "/requests/" + encodeURIComponent(task);
-  const state = await fal(path + "/status");
-  if (state.error || state.status === "FAILED") return "failed" as const;
-  if (state.status !== "COMPLETED") return "pending" as const;
-  const result = await fal(path);
-  if (result.error) return "failed" as const;
+  const result = await poll("ffmpeg-api", task);
+  if (typeof result === "string") return result;
   if (typeof result.video_url !== "string")
     throw new Error("Missing composition");
-  return { url: result.video_url as string };
+  return { url: result.video_url };
 }

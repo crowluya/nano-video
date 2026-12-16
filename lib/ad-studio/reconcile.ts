@@ -7,8 +7,9 @@ import {
   type AdProject,
 } from "@/lib/db/schema";
 import { active, projectFor, refund } from "./credits";
-import { selected } from "./model";
+import { selected, voiceFingerprint, needsVoiceover } from "./model";
 
+type Result = NonNullable<AdJob["result"]>;
 export interface Provider {
   prepare?: (
     j: AdJob,
@@ -16,8 +17,12 @@ export interface Provider {
   ) => Promise<NonNullable<AdJob["input"]["preparation"]>>;
   cleanup?: (id: string) => Promise<void>;
   submit: (j: AdJob, p: AdProject) => Promise<string>;
-  status: (j: AdJob) => Promise<"pending" | "failed" | { url: string }>;
-  persist: (j: AdJob, url: string) => Promise<string>;
+  status: (j: AdJob) => Promise<"pending" | "failed" | Result>;
+  persist: (
+    j: AdJob,
+    url: string,
+    durationMs?: number,
+  ) => Promise<string | Result>;
 }
 const due = and(
   isNull(jobs.completedAt),
@@ -35,7 +40,7 @@ const current = (j: AdJob) =>
 // Only the scheduled worker may start export work. Polling and callbacks
 // can still settle submitted jobs without running encoders.
 const pollable = or(
-  eq(jobs.kind, "shot_video"),
+  inArray(jobs.kind, ["shot_video", "shot_tts"]),
   isNotNull(jobs.providerTaskId),
 );
 async function claim(id: string, worker: boolean) {
@@ -121,7 +126,8 @@ async function clean(id: string, provider: Provider) {
     .set({ leaseUntil: null })
     .where(and(eq(jobs.id, id), isNotNull(jobs.completedAt)));
 }
-async function finish(j: AdJob, provider: Provider, url?: string) {
+async function finish(j: AdJob, provider: Provider, result?: Result) {
+  const url = result?.url;
   const cleanup = await db.transaction(async (tx) => {
     const p = await projectFor(tx, j.userId, j.projectId, true);
     const [locked] = await tx
@@ -138,7 +144,7 @@ async function finish(j: AdJob, provider: Provider, url?: string) {
         completedAt: new Date(),
         status: failed ? "failed" : "succeeded",
         refunded,
-        result: url ? { url } : null,
+        result: result ?? null,
         leaseUntil: j.kind === "export_compose" ? new Date() : null,
         lastError: failed ? "Generation failed" : null,
       })
@@ -159,7 +165,31 @@ async function finish(j: AdJob, provider: Provider, url?: string) {
         patch.shots = p.shots;
         patch.revision = p.revision + 1;
       }
-    } else if (url && p.revision === j.input.revision) {
+    } else if (url && j.kind === "shot_tts") {
+      const shot = p.shots.find((s) => "tts:" + s.shotId === j.targetKey);
+      const fingerprint = j.input.fingerprint;
+      if (!shot || !fingerprint || !result.durationMs)
+        throw new Error("Invalid voiceover settlement");
+      (shot.voiceoverVersions ??= []).push({
+        id: j.id,
+        url,
+        fingerprint,
+        durationMs: result.durationMs,
+      });
+      if (
+        voiceFingerprint(shot, p.timeline.voice) === fingerprint &&
+        (shot.selectedVoiceoverId ?? null) === (j.input.selection ?? null)
+      ) {
+        shot.selectedVoiceoverId = j.id;
+        patch.latestExportUrl = null;
+      }
+      patch.shots = p.shots;
+      patch.revision = p.revision + 1;
+    } else if (
+      url &&
+      j.kind === "export_compose" &&
+      p.revision === j.input.revision
+    ) {
       patch.latestExportUrl = url;
       patch.exportCount = p.exportCount + 1;
     }
@@ -174,7 +204,9 @@ async function finish(j: AdJob, provider: Provider, url?: string) {
         ? "failed"
         : j.kind === "export_compose"
           ? "completed"
-          : p.shots.every(selected)
+          : p.shots.every(
+                (s) => selected(s) && !needsVoiceover(s, p.timeline.voice),
+              )
             ? "ready"
             : "draft";
     await tx.update(projects).set(patch).where(eq(projects.id, p.id));
@@ -239,8 +271,12 @@ export async function advance(id: string, provider: Provider, worker = true) {
         .update(jobs)
         .set({ status: "persisting", result: state })
         .where(current(j));
-      const url = await provider.persist(j, state.url);
-      return finish(j, provider, url);
+      const stored = await provider.persist(j, state.url, state.durationMs);
+      const result =
+        typeof stored === "string" ? { ...state, url: stored } : stored;
+      if (j.kind === "shot_tts" && !result.durationMs)
+        throw new Error("Missing voiceover duration");
+      return finish(j, provider, result);
     }
   } catch {
     if (j.startedAt && Date.now() - j.startedAt.getTime() > 86400000)

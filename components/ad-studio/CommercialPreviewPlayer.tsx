@@ -4,14 +4,26 @@ import { AbsoluteFill, Audio, Sequence } from "remotion";
 import { VideoComposition } from "@/components/remotion/VideoComposition";
 import type { TimelineTrack } from "@/lib/remotion/types";
 import type { AdProject } from "@/lib/db/schema";
-import { selected } from "@/lib/ad-studio/model";
+import { selected, selectedVoiceover } from "@/lib/ad-studio/model";
 
 function Cut({ p }: { p: AdProject }) {
   const tracks: TimelineTrack[] = [];
   const captions = [];
+  const narration = [];
   let at = 0;
   for (const s of p.shots) {
     const url = selected(s)?.url;
+    const line = selectedVoiceover(s, p.timeline.voice);
+    if (line)
+      narration.push(
+        <Sequence
+          key={line.id}
+          from={at * 30}
+          durationInFrames={s.durationSeconds * 30}
+        >
+          <Audio src={line.url} />
+        </Sequence>,
+      );
     const base = { startTime: at, duration: s.durationSeconds };
     if (url)
       tracks.push({
@@ -70,8 +82,13 @@ function Cut({ p }: { p: AdProject }) {
         backgroundColor="#12202e"
       />
       {captions}
+      {narration}
       {p.timeline.music !== "off" && (
-        <Audio src={"/ads/" + p.timeline.music + ".mp3"} loop />
+        <Audio
+          volume={narration.length ? 0.18 : 1}
+          src={"/ads/" + p.timeline.music + ".mp3"}
+          loop
+        />
       )}
       {!!p.endCardSeconds && (
         <Sequence from={at * 30} durationInFrames={p.endCardSeconds * 30}>

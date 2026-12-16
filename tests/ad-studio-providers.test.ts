@@ -295,11 +295,39 @@ test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", 
   const uploads: string[] = [];
   const upload: Upload = async (name, data, type) => {
     uploads.push(name);
-    if (name === "card.png") {
-      const info = await (await import("sharp")).default(data).metadata();
+    if (name === "card.mp4") {
+      const stream = JSON.parse(
+        execFileSync(
+          "ffprobe",
+          ["-v", "error", "-show_streams", "-of", "json", "-"],
+          { input: data },
+        ).toString(),
+      ).streams[0];
+      assert.equal(stream.codec_name, "h264");
+      assert.equal(Number(stream.duration), 2);
+      assert.equal(Number(stream.nb_frames), 60);
+      assert.equal(stream.time_base, "1/15360");
+      const frame = execFileSync(
+        "ffmpeg",
+        [
+          "-v",
+          "error",
+          "-i",
+          "-",
+          "-frames:v",
+          "1",
+          "-f",
+          "image2pipe",
+          "-vcodec",
+          "png",
+          "-",
+        ],
+        { input: data },
+      );
+      const info = await (await import("sharp")).default(frame).metadata();
       assert.deepEqual(
         [type, info.format, info.width, info.height],
-        ["image/png", "png", 360, 640],
+        ["video/mp4", "png", 360, 640],
       );
     } else assert.equal(type, "audio/mpeg");
     return "https://cdn.example/" + name;
@@ -311,16 +339,20 @@ test("P0-1 missing FFmpeg submits original clips, Sharp card and looped audio", 
     upload,
     undefined,
     noDownload,
+    async (url) => {
+      assert.equal(url, shots[0].versions[0].url);
+      return 15360;
+    },
   );
   assert.equal(progress.mode, "cloud");
-  assert.deepEqual(uploads, ["card.png", "score.mp3"]);
+  assert.deepEqual(uploads, ["card.mp4", "score.mp3"]);
   const { tracks } = preparedInput(project, progress);
   assert.deepEqual(
     tracks[0].keyframes.map((f) => [f.url, f.timestamp, f.duration]),
     [
       ["https://example.org/0.mp4", 0, 6000],
       ["https://example.org/1.mp4", 6000, 8000],
-      ["https://cdn.example/card.png", 14000, 2000],
+      ["https://cdn.example/card.mp4", 14000, 2000],
     ],
   );
   assert.deepEqual(

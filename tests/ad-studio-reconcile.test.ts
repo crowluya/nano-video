@@ -152,6 +152,8 @@ test(
           ["DELETE", base],
           ["POST", base + "/plan"],
           ["POST", base + "/generate-batch"],
+          ["POST", base + "/generate-voiceover-batch"],
+          ["POST", base + "/shots/" + shot + "/voiceover"],
           ["POST", base + "/export"],
           ["POST", base + "/shots/" + shot + "/generate"],
           ["GET", "jobs/" + id],
@@ -335,6 +337,201 @@ test(
           .where(eq(adJobs.id, queued[0].id));
         assert.equal(recovered.refunded, true);
         assert.equal(calls, 3);
+      },
+    );
+    const voice = "en_male_trust";
+    const spoken = shots
+      .slice(0, 4)
+      .map((s) => ({
+        ...s,
+        selectedAssetId: s.shotId,
+        versions: [
+          {
+            id: s.shotId,
+            fingerprint: s.fingerprint,
+            url: "https://example.org/clip.mp4",
+          },
+        ],
+        voiceoverText: "A fresh cup.",
+      }));
+    const [ad] = await db
+      .insert(adProjects)
+      .values({
+        ...p,
+        id: crypto.randomUUID(),
+        userId: other,
+        shots: spoken,
+        targetDurationSeconds: 16,
+        timeline: { ...defaults, voice },
+      })
+      .returning();
+    await db
+      .insert(usage)
+      .values({
+        userId: other,
+        subscriptionCreditsBalance: 1,
+        oneTimeCreditsBalance: 4,
+      });
+    const read = () => projectFor(db, other, ad.id);
+    const balance = async () => {
+      const [u] = await db.select().from(usage).where(eq(usage.userId, other));
+      return [u.subscriptionCreditsBalance, u.oneTimeCreditsBalance];
+    };
+    const history = () =>
+      db.select().from(creditLogs).where(eq(creditLogs.userId, other));
+    const attempt = (key: string, action = "tts:" + shot, rev = 0) =>
+      enqueue(other, ad.id, action, key, rev);
+    const tts: Provider = {
+      submit: async () => crypto.randomUUID(),
+      status: async () => "failed",
+      persist: async () => "https://r2.example/voice.mp3",
+    };
+    let task = "";
+    await t.test(
+      "TC-TTS-06 concurrent voice charges and active target deduplication",
+      async () => {
+        const responses = await Promise.all(
+          Array.from({ length: 10 }, (_, i) =>
+            attempt(i % 2 ? "same" : "other"),
+          ),
+        );
+        task = responses[0].ids[0];
+        assert.ok(responses.every((r) => r.ids[0] === task));
+        const rows = await db
+          .select()
+          .from(adJobs)
+          .where(eq(adJobs.projectId, ad.id));
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].kind, "shot_tts");
+        assert.equal(rows[0].creditsCharged, 2);
+        assert.deepEqual(await balance(), [0, 3]);
+        assert.match(
+          (await history())[0].notes!,
+          /\[audio\].*minimax.*sub=1,oneTime=1/,
+        );
+        await reconcile(tts, ad.id);
+        const [running] = await db
+          .select()
+          .from(adJobs)
+          .where(eq(adJobs.id, task));
+        assert.equal(running.status, "running");
+      },
+    );
+    await t.test(
+      "TC-TTS-07 repeated failures refund each bucket once",
+      async () => {
+        await Promise.all(
+          Array.from({ length: 5 }, () => advance(task, tts, false)),
+        );
+        await advance(task, tts);
+        assert.deepEqual(await balance(), [1, 4]);
+        assert.deepEqual(
+          (await history()).map((r) => r.amount).sort(),
+          [-2, 2],
+        );
+        const [row] = await db.select().from(adJobs).where(eq(adJobs.id, task));
+        const key = row.idempotencyKey.split(":")[4];
+        assert.deepEqual((await attempt(key)).ids, [task]);
+        assert.equal((await history()).length, 2);
+      },
+    );
+    await t.test(
+      "TC-TTS-08 partial batch stops at two of four with five credits",
+      async () => {
+        const batch = await attempt("partial", "tts-batch");
+        assert.equal(batch.ids.length, 2);
+        assert.deepEqual(
+          batch.insufficient,
+          spoken.slice(2).map((s) => "tts:" + s.shotId),
+        );
+        assert.deepEqual(await balance(), [0, 1]);
+        await reconcile(tts, ad.id);
+        await reconcile(tts, ad.id);
+        assert.deepEqual(await balance(), [1, 4]);
+      },
+    );
+    await t.test(
+      "TC-TTS-09 missing and active audio block export, completed speech does not use quota",
+      async () => {
+        await assert.rejects(attempt("no", "export"), {
+          status: 409,
+          message: /missing voiceovers/,
+        });
+        for (let n = 0; n < 8; n++) {
+          const r = await attempt("retry" + n);
+          await advance(r.ids[0], tts);
+          await advance(r.ids[0], tts);
+        }
+        const { modify } = await import("../lib/ad-studio/projects");
+        const save = (voice: "off" | "en_male_trust", revision: number) =>
+          modify(other, ad.id, "edit", {
+            revision,
+            shots: spoken,
+            price: "",
+            cta: "",
+            timeline: { ...defaults, voice },
+            endCardSeconds: 0,
+          });
+        const r = await attempt("running");
+        await advance(r.ids[0], tts);
+        await save("off", 0);
+        await assert.rejects(attempt("busy", "export", 1), {
+          status: 409,
+          message: /busy/,
+        });
+        await advance(r.ids[0], tts);
+        const exportJob = await attempt("yes", "export", 1);
+        assert.equal(exportJob.ids.length, 1);
+        await advance(exportJob.ids[0], tts);
+        await save(voice, 1);
+      },
+    );
+    await t.test(
+      "TC-TTS-10 late audio enters history without changing selection or video",
+      async () => {
+        const { modify } = await import("../lib/ad-studio/projects");
+        const success: Provider = {
+          ...tts,
+          status: async () => ({
+            url: "https://provider.example/a",
+            durationMs: 1728,
+          }),
+        };
+        const [id] = (await attempt("first", "tts:" + shot, 2)).ids;
+        await advance(id, success, false);
+        await advance(id, success, false);
+        const before = await read();
+        assert.equal(before.shots[0].selectedVoiceoverId, id);
+        assert.equal(before.shots[0].voiceoverVersions?.[0].durationMs, 1728);
+        const redo = (await attempt("redo", "tts:" + shot, before.revision))
+          .ids[0];
+        await advance(redo, success, false);
+        const draft = {
+          revision: before.revision,
+          shots: before.shots,
+          price: "",
+          cta: "",
+          timeline: before.timeline,
+          endCardSeconds: 0,
+        };
+        await assert.rejects(
+          modify(other, ad.id, "edit", {
+            ...draft,
+            shots: before.shots.slice(1),
+          }),
+          { status: 409 },
+        );
+        draft.shots[0].voiceoverText = "Changed";
+        await modify(other, ad.id, "edit", draft);
+        await advance(redo, success, false);
+        await advance(redo, success, false);
+        const after = await read();
+        assert.equal(after.shots[0].selectedVoiceoverId, id);
+        assert.equal(after.shots[0].selectedAssetId, shot);
+        assert.equal(after.shots[0].voiceoverVersions?.length, 2);
+        assert.equal(after.shots[0].voiceoverText, "Changed");
+        assert.equal(after.latestExportUrl, null);
+        assert.deepEqual(await balance(), [0, 1]);
       },
     );
   },

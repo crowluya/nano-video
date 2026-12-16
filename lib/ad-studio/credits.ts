@@ -8,9 +8,17 @@ import {
   type AdJob,
 } from "@/lib/db/schema";
 import { GEMINI_OMNI_MODEL_ID } from "@/config/models";
-import { AdError, selected } from "./model";
+import {
+  AdError,
+  timeline,
+  selected,
+  TTS_SHOT_CREDITS,
+  voiceFingerprint,
+  needsVoiceover,
+} from "./model";
 import { estimateAdCredits } from "./duration";
 
+export const TTS_MODEL = "fal-ai/minimax/speech-02-turbo";
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export async function projectFor(
   tx: Tx | typeof db,
@@ -30,6 +38,7 @@ export async function projectFor(
     );
   const [p] = await (lock ? query.for("update") : query);
   if (!p) throw new AdError(404, "Project not found");
+  p.timeline = timeline.parse(p.timeline);
   return p;
 }
 export const active = (project: string) =>
@@ -49,6 +58,7 @@ async function ledger(
   sub: number,
   oneTime: number,
   refund: boolean,
+  model: string,
 ) {
   const sign = refund ? 1 : -1;
   const [balance] = await tx
@@ -67,7 +77,7 @@ async function ledger(
       subscriptionBalanceAfter: balance.subscriptionCreditsBalance,
       oneTimeBalanceAfter: balance.oneTimeCreditsBalance,
       type: refund ? "refund_failed_generation" : "feature_usage",
-      notes: `[video] [ad:${jobId}] [model:${GEMINI_OMNI_MODEL_ID}] [bucket:sub=${sub},oneTime=${oneTime}]`,
+      notes: `[${model === TTS_MODEL ? "audio" : "video"}] [ad:${jobId}] [model:${model}] [bucket:sub=${sub},oneTime=${oneTime}]`,
     })
     .returning({ id: creditLogs.id });
   return log.id;
@@ -78,7 +88,7 @@ export async function refund(tx: Tx, job: AdJob) {
   const { sub, oneTime } = job.input;
   if (sub + oneTime !== job.creditsCharged)
     throw new Error("Invalid ad debit split");
-  await ledger(tx, job.userId, job.id, sub, oneTime, true);
+  await ledger(tx, job.userId, job.id, sub, oneTime, true, job.providerModel);
   return true;
 }
 
@@ -92,7 +102,13 @@ export async function enqueue(
   return db.transaction(async (tx) => {
     const p = await projectFor(tx, userId, projectId, true);
     const exporting = action === "export";
-    const batch = action === "batch";
+    const tts = action === "tts-batch" || action.startsWith("tts:");
+    const batch = action === "batch" || action === "tts-batch";
+    const model = exporting
+      ? "fal-ai/ffmpeg-api/compose"
+      : tts
+        ? TTS_MODEL
+        : GEMINI_OMNI_MODEL_ID;
     const prefix = [userId, projectId, action, key].join(":") + ":";
     const replay = await tx
       .select({ id: jobs.id })
@@ -103,14 +119,23 @@ export async function enqueue(
     if (p.revision !== revision || !p.shots.length)
       throw new AdError(409, "Refresh the storyboard");
     const pending = await tx.select().from(jobs).where(active(projectId));
-    if (exporting || pending.some((j) => j.provider === "fal")) {
+    if (exporting || pending.some((j) => j.kind === "export_compose")) {
       if (pending.length) throw new AdError(409, "Project is busy");
       if (!p.shots.every(selected))
         throw new AdError(409, "Generate every shot first");
+      if (p.shots.some((s) => needsVoiceover(s, p.timeline.voice)))
+        throw new AdError(409, "Generate missing voiceovers or turn voice off");
     }
     const targets = exporting
       ? [null]
-      : p.shots.filter((s) => (batch ? !selected(s) : s.shotId === action));
+      : p.shots.filter((s) => {
+          if (tts)
+            return batch
+              ? needsVoiceover(s, p.timeline.voice)
+              : "tts:" + s.shotId === action &&
+                  !!voiceFingerprint(s, p.timeline.voice);
+          return batch ? !selected(s) : s.shotId === action;
+        });
     if (!targets.length) throw new AdError(409, "No matching shots");
     const [balance] = await tx
       .select()
@@ -128,22 +153,33 @@ export async function enqueue(
         .where(
           and(
             eq(jobs.userId, userId),
-            eq(jobs.provider, "fal"),
+            eq(jobs.kind, "export_compose"),
             sql`${jobs.createdAt} > now() - interval '1 hour'`,
           ),
         );
       if (limit.count >= 10) throw new AdError(429, "Export limit reached");
     }
     for (const shot of targets) {
-      const targetKey = shot ? "shot:" + shot.shotId : "export";
+      const targetKey = shot
+        ? (tts ? "tts:" : "shot:") + shot.shotId
+        : "export";
       const existing = pending.find((j) => j.targetKey === targetKey);
       if (existing) {
+        if (
+          tts &&
+          shot &&
+          existing.input.fingerprint !==
+            voiceFingerprint(shot, p.timeline.voice)
+        )
+          throw new AdError(409, "Wait for the previous voiceover to finish");
         ids.push(existing.id);
         continue;
       }
-      const cost = shot
-        ? estimateAdCredits([shot.durationSeconds], p.resolution)
-        : 0;
+      const cost = tts
+        ? TTS_SHOT_CREDITS
+        : shot
+          ? estimateAdCredits([shot.durationSeconds], p.resolution)
+          : 0;
       if (insufficient.length || subLeft + otherLeft < cost) {
         insufficient.push(targetKey);
         continue;
@@ -154,31 +190,30 @@ export async function enqueue(
       otherLeft -= oneTime;
       const id = crypto.randomUUID();
       const creditLogId = cost
-        ? await ledger(tx, userId, id, sub, oneTime, false)
+        ? await ledger(tx, userId, id, sub, oneTime, false, model)
         : null;
-      await tx
-        .insert(jobs)
-        .values({
-          id,
-          userId,
-          projectId,
-          targetKey,
-          idempotencyKey: prefix + targetKey,
-          kind: shot ? "shot_video" : "export_compose",
-          provider: shot ? "kie" : "fal",
-          providerModel: shot
-            ? GEMINI_OMNI_MODEL_ID
-            : "fal-ai/ffmpeg-api/compose",
-          creditsCharged: cost,
-          creditLogId,
-          input: {
-            sub,
-            oneTime,
-            revision,
-            fingerprint: shot?.fingerprint,
-            selection: shot?.selectedAssetId,
-          },
-        });
+      await tx.insert(jobs).values({
+        id,
+        userId,
+        projectId,
+        targetKey,
+        idempotencyKey: prefix + targetKey,
+        kind: exporting ? "export_compose" : tts ? "shot_tts" : "shot_video",
+        provider: tts || exporting ? "fal" : "kie",
+        providerModel: model,
+        creditsCharged: cost,
+        creditLogId,
+        input: {
+          sub,
+          oneTime,
+          revision,
+          fingerprint:
+            tts && shot
+              ? voiceFingerprint(shot, p.timeline.voice)
+              : shot?.fingerprint,
+          selection: tts ? shot?.selectedVoiceoverId : shot?.selectedAssetId,
+        },
+      });
       ids.push(id);
     }
     if (ids.length)

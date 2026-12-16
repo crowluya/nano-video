@@ -12,7 +12,7 @@ export function videoRequest(p: Brief, s: Shot) {
     prompt:
       s.prompt +
       (s.beats.length > 1 ? "\nCamera beats: " + s.beats.join(" / ") : "") +
-      " Preserve reference product shape, color and material. No captions, titles or added graphics.",
+      " Preserve reference product shape, color and material. No captions, titles or added graphics. Silent footage, no spoken dialogue.",
   });
   return {
     generationType,

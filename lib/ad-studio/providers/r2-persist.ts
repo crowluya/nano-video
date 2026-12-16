@@ -14,6 +14,7 @@ import { mkdtemp, rm, writeFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import ipaddr from "ipaddr.js";
+import { decodeMp3, RATE } from "./audio";
 import type { AdJob } from "@/lib/db/schema";
 
 export function mediaKey(j: AdJob, file: string) {
@@ -136,7 +137,41 @@ export async function withSizedBody<T>(
     await rm(dir, { recursive: true, force: true });
   }
 }
-export async function persist(j: AdJob, url: string) {
+const AUDIO_LIMIT = 25 * 1024 * 1024;
+export async function audioBytes(source: string, download = mediaResponse) {
+  const { body, size } = await download(source);
+  const chunks: Buffer[] = [];
+  for await (const chunk of boundedBody(body, size, AUDIO_LIMIT))
+    chunks.push(Buffer.from(chunk));
+  return Buffer.concat(chunks);
+}
+export async function persistSpeech(
+  j: AdJob,
+  url: string,
+  durationMs?: number,
+  download = mediaResponse,
+  client = createR2Client(),
+) {
+  const key = mediaKey(j, "voiceover.mp3");
+  const data = await audioBytes(url, download);
+  const audio = await decodeMp3(data);
+  if (audio.rate !== RATE) throw new Error("Unexpected speech sample rate");
+  await client.send(
+    new PutObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: key,
+      ContentType: "audio/mpeg",
+      ContentLength: data.length,
+      Body: data,
+    }),
+  );
+  return {
+    url: process.env.R2_PUBLIC_URL!.replace(/\/$/, "") + "/" + key,
+    durationMs: durationMs ?? audio.durationMs,
+  };
+}
+export async function persist(j: AdJob, url: string, durationMs?: number) {
+  if (j.kind === "shot_tts") return persistSpeech(j, url, durationMs);
   const key = mediaKey(j, "result.mp4");
   await withSizedBody(await mediaResponse(url), (Body, ContentLength) =>
     createR2Client().send(

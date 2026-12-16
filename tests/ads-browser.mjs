@@ -137,6 +137,18 @@ async function main() {
     beats: ["0–8s"],
     stale: false,
   }));
+  const voiceId = crypto.randomUUID();
+  shots[0].voiceoverText = "Every beat. Every detail.";
+  shots[1].voiceoverText = "Find your sound.";
+  shots[0].selectedVoiceoverId = voiceId;
+  shots[0].voiceoverVersions = [
+    {
+      id: voiceId,
+      url: base + "/ads/dawn.mp3",
+      durationMs: 10000,
+      fingerprint: JSON.stringify(["en_female_bright", shots[0].voiceoverText]),
+    },
+  ];
   const product = {
     brand: "Studio",
     images: [base + "/ads/3d-1.jpg"],
@@ -174,6 +186,57 @@ async function main() {
   assert.match(decodeURIComponent(srt), /00:00:08,000 --> 00:00:16,000/);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: screenshots + "/commercial-editor.png" });
+  const voice = page.getByRole("combobox", { name: "Voice", exact: true });
+  assert.equal(await voice.inputValue(), "off");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1020 });
+    await voice.selectOption("en_female_bright");
+    const listen = page.getByLabel("Listen to voiceover");
+    await listen.waitFor({ state: "attached" });
+    assert.equal(await listen.getAttribute("preload"), "none");
+    await page.getByText(/Voiceover will be cut/).waitFor();
+    await page.getByText("Generate missing voiceovers · 2 credits").waitFor();
+    await listen.evaluate(async (el) => {
+      await el.play();
+      el.pause();
+    });
+    await page
+      .getByText("Shot 1", { exact: true })
+      .evaluate((el) =>
+        window.scrollBy(0, el.getBoundingClientRect().top - 145),
+      );
+    await page.waitForTimeout(300);
+    const actual = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    assert.ok(actual <= width, String(actual));
+    await page.screenshot({ path: screenshots + "/tts-" + width + ".png" });
+    const script = page
+      .getByRole("textbox", { name: "Voiceover", exact: true })
+      .first();
+    await script.fill("Alternate take");
+    assert.equal(await listen.count(), 0);
+    await page
+      .getByRole("combobox", { name: "Voiceover version" })
+      .selectOption(voiceId);
+    assert.equal(await script.inputValue(), shots[0].voiceoverText);
+    await listen.waitFor({ state: "attached" });
+    await voice.selectOption("zh_male_steady");
+    await page.getByText("Generate missing voiceovers · 4 credits").waitFor();
+    assert.equal(await listen.count(), 0);
+    await voice.selectOption("off");
+    assert.equal(
+      await page.getByLabel("Voiceover", { exact: true }).count(),
+      0,
+    );
+    console.log(
+      "TC-TTS-13",
+      width,
+      actual,
+      "audition, missing counts, duration warning, switch and off",
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 1020 });
   await page.getByText("Add shot", { exact: false }).click();
   await page.getByText("Shot 3", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Remove" }).last().click();

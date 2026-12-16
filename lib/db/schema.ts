@@ -515,7 +515,7 @@ export const adJobs = pgTable(
     projectId: uuid('project_id')
       .notNull()
       .references(() => adProjects.id, { onDelete: 'cascade' }),
-    kind: text('kind').$type<'shot_video' | 'export_compose'>().notNull(),
+    kind: text('kind').$type<'shot_video' | 'shot_tts' | 'export_compose'>().notNull(),
     targetKey: text('target_key').notNull(),
     provider: text('provider').notNull(),
     providerModel: text('provider_model').notNull(),
@@ -535,7 +535,7 @@ export const adJobs = pgTable(
         preparation?: import("@/lib/ad-studio/model").ExportProgress;
       }>()
       .notNull(),
-    result: jsonb('result_json').$type<{ url: string }>(),
+    result: jsonb('result_json').$type<{ url: string; durationMs?: number }>(),
     attemptCount: integer('attempt_count').notNull().default(0),
     lastError: text('last_error'),
     startedAt: timestamp('started_at', { withTimezone: true }),
