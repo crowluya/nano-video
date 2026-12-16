@@ -193,7 +193,7 @@ export async function persistSpeech(
   );
   return {
     url: process.env.R2_PUBLIC_URL!.replace(/\/$/, "") + "/" + key,
-    durationMs: durationMs ?? audio.durationMs,
+    durationMs: Math.max(durationMs ?? 0, audio.durationMs),
   };
 }
 export async function persist(j: AdJob, url: string, durationMs?: number) {

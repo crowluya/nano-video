@@ -82,7 +82,8 @@ export function DurationSlider({
           <>
             <span>
               {t("Video estimate", "视频预估")} · {parts.length}{" "}
-              {t("shots", "镜")} + {end}s {t("end card", "片尾")}
+              {t(parts.length === 1 ? "shot" : "shots", "镜")} + {end}s{" "}
+              {t("end card", "片尾")}
             </span>
             <strong>
               {estimateAdCredits(parts, resolution)} {t("credits", "积分")}

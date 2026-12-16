@@ -486,7 +486,7 @@ export const adProjects = pgTable(
     resolution: text('resolution').$type<Brief['resolution']>().notNull(),
     language: text('language').notNull(),
     product: jsonb('product_profile_json')
-      .$type<Brief['product'] & { appearance?: string }>()
+      .$type<Brief['product'] & { appearance?: string; creative?: import('../ad-studio/creative').Creative }>()
       .notNull(),
     shots: jsonb('storyboard_json').$type<Shot[]>().notNull().default([]),
     timeline: jsonb('timeline_config_json')

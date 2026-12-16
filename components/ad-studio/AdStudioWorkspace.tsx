@@ -11,6 +11,7 @@ import {
 } from "@/lib/ad-studio/templates";
 import type { VariantMode } from "@/lib/ad-studio/variants";
 import { KEYFRAME_CREDITS } from "@/lib/ad-studio/model";
+import { sampleReference } from "./reference-frames";
 import { Steps } from "./Steps";
 import { DurationSlider } from "./DurationSlider";
 import { sample, api } from "./shared";
@@ -61,6 +62,9 @@ export default function AdStudioWorkspace({
   const [login, setLogin] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reference, setReference] = useState<File>();
+  const [referenceLink, setReferenceLink] = useState("");
+  const [hasScript, setHasScript] = useState(false);
   const [style, choose] = useState<TemplateId>("hero_showcase");
   const [link, setLinkMode] = useState(false);
   const [url, setUrl] = useState("");
@@ -157,6 +161,9 @@ export default function AdStudioWorkspace({
   function open(next?: string) {
     if (!next) {
       setFiles([]);
+      setReference(undefined);
+      setReferenceLink("");
+      setHasScript(false);
       setUrl("");
       setCandidates([]);
       pick([]);
@@ -209,29 +216,50 @@ export default function AdStudioWorkspace({
     try {
       const data = Object.fromEntries(new FormData(form));
       const projectId = crypto.randomUUID();
+      async function uploadImage(file: Blob) {
+        const { presignedUrl, publicObjectUrl } = await api(
+          "upload-url",
+          "POST",
+          { projectId, contentType: file.type, size: file.size },
+        );
+        const upload = await fetch(presignedUrl, {
+          method: "PUT",
+          headers: { "Content-Type": file.type },
+          body: file,
+        });
+        if (!upload.ok)
+          throw new Error(t("Image upload failed", "图片上传失败"));
+        return publicObjectUrl;
+      }
+      const ref = reference || referenceLink.trim();
+      const sampled = ref
+        ? await sampleReference(ref).catch(() => {
+            throw new Error(
+              t(
+                "Use a shareable HTTPS video file with CORS or upload a playable 1–600s video up to 100 MB.",
+                "请使用允许跨域读取的 HTTPS 视频直链，或上传 1～600 秒、100 MB 以内的可播放视频。",
+              ),
+            );
+          })
+        : [];
       const images = link
         ? (await api("import-images", "POST", { projectId, images: chosen }))
             .images
-        : await Promise.all(
-            files.map(async (file) => {
-              const { presignedUrl, publicObjectUrl } = await api(
-                "upload-url",
-                "POST",
-                { projectId, contentType: file.type, size: file.size },
-              );
-              const upload = await fetch(presignedUrl, {
-                method: "PUT",
-                headers: { "Content-Type": file.type },
-                body: file,
-              });
-              if (!upload.ok)
-                throw new Error(t("Image upload failed", "图片上传失败"));
-              return publicObjectUrl;
-            }),
-          );
-      await api("projects", "POST", {
+        : await Promise.all(files.map(uploadImage));
+      const frames = await Promise.all(
+        sampled.map(async ({ frame, at }) => ({
+          at,
+          image: await uploadImage(frame),
+        })),
+      );
+      const idea = String(data.idea || "").trim();
+      const script = String(data.script || "").trim();
+      const title =
+        String(data.title || "").trim() || t("My product", "我的商品");
+      const project = await api("projects", "POST", {
+        creative: { idea, script, frames },
         id: projectId,
-        title: data.title,
+        title,
         aspectRatio: data.ratio,
         language: data.language,
         resolution,
@@ -239,7 +267,6 @@ export default function AdStudioWorkspace({
         endCardSeconds: end,
         product: {
           images,
-          templateId: style,
           keyframes: data.keyframes === "on",
           features: data.features,
           cta: data.cta,
@@ -248,7 +275,17 @@ export default function AdStudioWorkspace({
         },
       });
       open(projectId);
-      await api("projects/" + projectId + "/plan", "POST");
+      if (!script || frames.length || !String(data.title || "").trim())
+        await api("projects/" + projectId + "/direct", "POST", {
+          revision: project.revision,
+          action: "analyze",
+          title,
+          features: data.features,
+          idea,
+          direction: "",
+          script,
+          seconds,
+        });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -283,7 +320,12 @@ export default function AdStudioWorkspace({
       {error && <p role="alert">{error}</p>}
       {id ? (
         busy ? (
-          <p role="status">{t("Planning your shots…", "正在规划分镜…")}</p>
+          <p role="status">
+            {t(
+              "Reading your product and references…",
+              "正在分析商品和参考素材…",
+            )}
+          </p>
         ) : (
           <Editor key={id} id={id} open={open} t={t} />
         )
@@ -293,6 +335,7 @@ export default function AdStudioWorkspace({
           <div className={css.studio}>
             <form
               className={css.form}
+              inert={busy}
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit(e.currentTarget);
@@ -421,61 +464,106 @@ export default function AdStudioWorkspace({
                   />
                 </label>
               )}
-              <div className={css.grid}>
-                <label>
-                  {t("Product", "商品名")}
-                  <input
-                    required
-                    {...field("title")}
-                    maxLength={60}
-                    placeholder={t("Ceramic mug", "陶瓷杯")}
-                  />
-                </label>
-                <label>
-                  {t("Selling points · optional", "商品卖点 · 选填")}
-                  <input
-                    {...field("features")}
-                    maxLength={500}
-                    placeholder={t("Or let AI read photos", "留空由 AI 识图")}
-                  />
-                </label>
-              </div>
-              <div
-                className={css.styles}
-                role="group"
-                aria-label={t("Ad style", "广告风格")}
-              >
-                {templateIds.map((key) => {
-                  const preset = templates[key];
-                  return (
-                    <button
-                      type="button"
-                      key={key}
-                      disabled={busy}
-                      aria-pressed={style === key}
-                      onClick={() => {
-                        choose(key);
-                        setSeconds(preset.seconds);
-                        setEnd(preset.end);
-                      }}
-                    >
-                      <b>{labels[key][0]}</b>
-                      <small>{labels[key][1]}</small>
-                      <small>
-                        {preset.seconds}s ·{" "}
-                        {key === "voice_pitch"
-                          ? t("AI voice", "AI 配音")
-                          : t("Music", "纯音乐")}
-                      </small>
-                    </button>
-                  );
-                })}
-              </div>
+              <label>
+                {t("Your idea · optional", "广告想法 · 选填")}
+                <input
+                  name="idea"
+                  maxLength={1000}
+                  placeholder={t(
+                    "Show a quiet evening with this lamp",
+                    "想拍一条下班回家开灯阅读的广告",
+                  )}
+                />
+              </label>
+              <details className={css.tune}>
+                <summary>
+                  {t(
+                    "Add a reference ad or your own script",
+                    "添加参考广告或已有脚本",
+                  )}
+                </summary>
+                <small>
+                  {t(
+                    "We upload 8 frames for visual analysis. Audio stays on your device.",
+                    "仅上传 8 张参考帧分析画面，不上传音轨。",
+                  )}
+                </small>
+                <input
+                  aria-label={t("Reference video", "参考视频")}
+                  type="file"
+                  accept="video/*"
+                  disabled={!!referenceLink.trim()}
+                  onChange={(e) => setReference(e.target.files?.[0])}
+                />
+                {reference && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      const el = e.currentTarget
+                        .closest("details")
+                        ?.querySelector("input");
+                      if (el) el.value = "";
+                      setReference(undefined);
+                    }}
+                  >
+                    {t("Remove video", "移除视频")}
+                  </button>
+                )}
+                <input
+                  aria-label={t("Direct video URL", "视频直链")}
+                  placeholder={t(
+                    "Or paste an HTTPS video file link",
+                    "或粘贴 HTTPS 视频文件直链",
+                  )}
+                  type="url"
+                  disabled={!!reference}
+                  value={referenceLink}
+                  onChange={(e) => setReferenceLink(e.target.value)}
+                />
+                <textarea
+                  aria-label={t("Existing script", "已有脚本")}
+                  name="script"
+                  rows={4}
+                  maxLength={5000}
+                  placeholder={t(
+                    "Paste a script to skip concept selection",
+                    "可粘贴已有脚本，跳过创意选择",
+                  )}
+                  onChange={(e) => setHasScript(!!e.target.value.trim())}
+                />
+              </details>
+              <DurationSlider
+                seconds={seconds}
+                setSeconds={(n) => {
+                  setSeconds(n);
+                  if (Number.isInteger(n) && n >= 6)
+                    setEnd(Math.min(n - 3, end));
+                }}
+                {...{ end, resolution, t }}
+              />
               <details className={css.tune}>
                 <summary>
                   {t("Advanced settings", "高级设置")} · {seconds}s ·{" "}
                   {resolution}
                 </summary>
+                <div className={css.grid}>
+                  <label>
+                    {t("Product", "商品名")}
+                    <input
+                      {...field("title")}
+                      maxLength={60}
+                      placeholder={t("Ceramic mug", "陶瓷杯")}
+                    />
+                  </label>
+                  <label>
+                    {t("Selling points · optional", "商品卖点 · 选填")}
+                    <input
+                      {...field("features")}
+                      maxLength={500}
+                      placeholder={t("Or let AI read photos", "留空由 AI 识图")}
+                    />
+                  </label>
+                </div>
                 <div className={css.grid}>
                   <label>
                     {t("Brand", "品牌")}
@@ -551,15 +639,6 @@ export default function AdStudioWorkspace({
                     </select>
                   </label>
                 </div>
-                <DurationSlider
-                  seconds={seconds}
-                  setSeconds={(n) => {
-                    setSeconds(n);
-                    if (Number.isInteger(n) && n >= 6)
-                      setEnd(Math.min(n - 3, end));
-                  }}
-                  {...{ end, resolution, t }}
-                />
                 <label>
                   <input name="keyframes" type="checkbox" />{" "}
                   {t(
@@ -583,7 +662,9 @@ export default function AdStudioWorkspace({
                 <Clapperboard size={19} />
                 {busy
                   ? t("Preparing…", "正在准备…")
-                  : t("Plan storyboard · 0 credits", "生成分镜 · 0 积分")}
+                  : hasScript
+                    ? t("Review my script · 0 credits", "核对已有脚本 · 0 积分")
+                    : t("Find ad ideas · 0 credits", "开始创作 · 0 积分")}
               </button>
             </form>
             <aside className={css.screen}>
@@ -602,6 +683,28 @@ export default function AdStudioWorkspace({
               <strong>
                 {labels[style][0]} · {t("Sample shot", "单镜示例")}
               </strong>
+              <div
+                className={css.strip}
+                role="group"
+                aria-label={t("Sample shots", "示例镜头")}
+              >
+                {templateIds.map((key) => (
+                  <button
+                    type="button"
+                    key={key}
+                    aria-pressed={style === key}
+                    onClick={() => choose(key)}
+                  >
+                    <span
+                      style={{
+                        backgroundImage:
+                          "url(/ads/" + templates[key].sample + ".jpg)",
+                      }}
+                    />
+                    {labels[key][0]}
+                  </button>
+                ))}
+              </div>
               <p>
                 {t(
                   "Start with one shot. Check the product details before spending credits on the rest.",

@@ -18,6 +18,7 @@ import {
   selectedKeyframe,
   TTS_SHOT_CREDITS,
   voiceFingerprint,
+  overlongVoice,
   needsVoiceover,
 } from "./model";
 import { estimateAdCredits } from "./duration";
@@ -131,6 +132,17 @@ export async function enqueue(
       if (pending.length) throw new AdError(409, "Project is busy");
       if (!p.shots.every(selected))
         throw new AdError(409, "Generate every shot first");
+      const over = p.shots.findIndex((s) => overlongVoice(s, p.timeline.voice));
+      if (over >= 0)
+        throw new AdError(
+          409,
+          "Shorten voiceover or extend shot " + (over + 1),
+        );
+      if (
+        p.shots.reduce((n, s) => n + s.durationSeconds, p.endCardSeconds) !==
+        p.targetDurationSeconds
+      )
+        throw new AdError(409, "Check storyboard duration");
       if (p.shots.some((s) => needsVoiceover(s, p.timeline.voice)))
         throw new AdError(409, "Generate missing voiceovers or turn voice off");
     }

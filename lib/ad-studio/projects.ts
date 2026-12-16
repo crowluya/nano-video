@@ -24,11 +24,14 @@ import { target } from "./duration";
 import { validImage } from "@/lib/kie/omni";
 import { exportMode } from "./providers/fal-compose";
 import { planCommercial } from "./planner";
+import { source } from "./creative";
 import { z } from "zod";
 
 export async function createProject(userId: string, body: unknown) {
   const input = brief.parse(body);
-  const id = z.object({ id: z.string().uuid() }).parse(body).id;
+  const { id, creative } = z
+    .object({ id: z.string().uuid(), creative: source.optional() })
+    .parse(body);
   const root =
     process.env.R2_PUBLIC_URL?.replace(/\/$/, "") +
     "/ad-studio/" +
@@ -37,15 +40,17 @@ export async function createProject(userId: string, body: unknown) {
     id +
     "/";
   if (
-    !input.product.images.every(
-      (url) => url.startsWith(root) && validImage(url, userId),
-    )
+    ![
+      ...input.product.images,
+      ...(creative?.frames.map((f) => f.image) ?? []),
+    ].every((url) => url.startsWith(root) && validImage(url, userId))
   )
     throw new AdError(400, "Use uploaded product images");
   const [p] = await db
     .insert(projects)
     .values({
       ...input,
+      product: { ...input.product, creative },
       id,
       userId,
       timeline: {
@@ -53,7 +58,7 @@ export async function createProject(userId: string, body: unknown) {
         voice:
           input.product.templateId === "voice_pitch"
             ? narrationVoice(input.language)
-            : input.product.templateId
+            : creative || input.product.templateId
               ? "off"
               : defaultVoice(input.language),
       },
@@ -319,7 +324,7 @@ export function variant(
   }
   return {
     ...brief.parse(p),
-    product: { ...p.product, variantMode: mode },
+    product: { ...p.product, creative: undefined, variantMode: mode },
     parentProjectId: p.id,
     userId: p.userId,
     shots,

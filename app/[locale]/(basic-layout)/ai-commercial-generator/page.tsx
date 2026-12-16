@@ -11,8 +11,8 @@ interface Props {
 }
 function description(zh: boolean) {
   return zh
-    ? "上传商品图或粘贴链接，选一种风格，制作 6～120 秒商品广告。"
-    : "Start with photos or a product link. Pick a style for your 6–120 second ad.";
+    ? "上传商品图或粘贴商品链接，AI 帮你选创意、写脚本、制作 6～120 秒广告。"
+    : "Add a product photo or link. Choose an idea, edit the script and film a 6–120 second ad.";
 }
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale } = await params;

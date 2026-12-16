@@ -82,11 +82,11 @@ async function main() {
       { timeout: 90000 },
     );
 
-    const settings = page.locator("form summary");
-    assert.equal(await page.locator("#duration").isVisible(), false);
+    const settings = page.locator("form summary").last();
+    assert.equal(await page.locator("#duration").isVisible(), true);
     assert.equal(
       await page
-        .getByRole("group", { name: "Ad style" })
+        .getByRole("group", { name: "Sample shots" })
         .locator("button")
         .count(),
       4,
@@ -101,8 +101,9 @@ async function main() {
       })
       .waitFor();
     await page.getByRole("button", { name: "Upload photos" }).click();
+    await page.locator("#duration").fill("37");
     await page.getByRole("button", { name: /Before & after/ }).click();
-    assert.equal(await page.locator("#duration").inputValue(), "10");
+    assert.equal(await page.locator("#duration").inputValue(), "37");
     assert.match(
       await page.locator("main aside video").getAttribute("poster"),
       /ugc-1/,
@@ -218,12 +219,16 @@ async function main() {
   );
   process.env.AD_EXPORT_MODE = "cloud";
   await page.reload({ waitUntil: "domcontentloaded" });
+  const navigate = async (name) =>
+    page.locator("main ol button").filter({ hasText: name }).click();
+  await navigate("Export");
   const srt = await page
     .getByRole("link", { name: "Download SRT" })
     .getAttribute("href");
   assert.match(decodeURIComponent(srt), /00:00:08,000 --> 00:00:16,000/);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: screenshots + "/commercial-editor.png" });
+  await navigate("Shoot");
   const voice = page.getByRole("combobox", { name: "Voice", exact: true });
   assert.equal(await voice.count(), 0);
   for (const width of [1440, 390]) {
@@ -257,6 +262,7 @@ async function main() {
     await page
       .getByRole("button", { name: "Listen · 3s" })
       .waitFor({ timeout: 4800 });
+    await navigate("Export");
     await page.getByText("Create a variant", { exact: true }).click();
     for (const name of [
       "Change scene",
@@ -274,6 +280,7 @@ async function main() {
       path: screenshots + "/variants-" + width + ".png",
     });
     await page.getByText("Create a variant", { exact: true }).click();
+    await navigate("Shoot");
     await page
       .getByRole("button", { name: "AI voiceover", exact: true })
       .click();
@@ -281,7 +288,7 @@ async function main() {
     const listen = page.getByLabel("Listen to voiceover");
     await listen.waitFor({ state: "attached" });
     assert.equal(await listen.getAttribute("preload"), "none");
-    await page.getByText(/Voiceover will be cut/).waitFor();
+    await page.getByText(/Export blocked by long voiceover/).waitFor();
     await page.getByText("Generate missing voiceovers · 2 credits").waitFor();
     await listen.evaluate(async (el) => {
       await el.play();
@@ -355,6 +362,8 @@ async function main() {
   process.env.OPENROUTER_API_KEY = "fixture";
   const originalFetch = globalThis.fetch;
   let responseMode = "hook";
+  let target = 6,
+    frameCount = 0;
   const photo = await readFile("public/ads/3d-1.jpg");
   process.env.R2_PUBLIC_URL = "https://ad-media.example.test";
 
@@ -371,15 +380,61 @@ async function main() {
       voiceoverText: "Find your sound.",
     };
     const output =
-      responseMode === "plan"
+      responseMode === "analyze"
         ? {
-            appearance: "Black headphones",
-            shots: [{ ...row, durationSeconds: 4 }],
+            product: "Black padded ear cups",
+            productName: "Headphones",
+            audience: "Commuters",
+            motivation: "Time to unwind",
+            reference: Array.from({ length: frameCount }, (_, i) => ({
+              at: i,
+              observation: "Detail " + i,
+            })),
+            concepts: [
+              {
+                title: "Evening train",
+                hook: "Leave the bustle behind",
+                story:
+                  "A commuter presses play as the lights of the city slide past.",
+              },
+              {
+                title: "Desk break",
+                hook: "Give your screen a rest",
+                story: "Close the laptop and reach for a favorite album.",
+              },
+              {
+                title: "Weekend walk",
+                hook: "What does your city sound like?",
+                story:
+                  "Match the rhythm of the music to steps along the waterfront.",
+              },
+            ],
           }
-        : {
-            ...(responseMode === "localize" ? { cta: "See details" } : {}),
-            shots: responseMode === "hook" ? [row] : [row, row],
-          };
+        : responseMode === "write"
+          ? {
+              script:
+                "0–2s   City lights pass a train window.\nOn the train, press play.\n\n2–4s   The listener puts on the headphones.\nListen your way.\n\n4–6s   Product and price.",
+            }
+          : responseMode === "shot"
+            ? {
+                ...row,
+                prompt: "Evening light on the headphones",
+                sceneSummary: "Headphones at sunset",
+              }
+            : responseMode === "plan"
+              ? {
+                  appearance: "Black headphones",
+                  shots: Array.from(
+                    { length: Math.ceil((target - 2) / 8) },
+                    () => ({ ...row, durationSeconds: 4 }),
+                  ),
+                }
+              : {
+                  ...(responseMode === "localize"
+                    ? { cta: "See details" }
+                    : {}),
+                  shots: responseMode === "hook" ? [row] : [row, row],
+                };
     return Response.json({
       id: "fixture",
       model: "google/gemini-2.5-flash",
@@ -405,6 +460,7 @@ async function main() {
   ]) {
     responseMode = mode;
     await page.goto(url + "?project=" + id, { waitUntil: "domcontentloaded" });
+    await navigate("Shoot");
     await page.getByText("End card, price & captions").click();
     await page.getByText("Fine-tune shot").first().click();
     await page.getByLabel("Price", { exact: true }).fill("$29");
@@ -414,6 +470,7 @@ async function main() {
     await page.getByLabel("Shot duration").first().selectOption("12");
     await page.getByText("12–20s", { exact: true }).waitFor();
     await page.getByText(/Beats 0–4s/).waitFor();
+    await navigate("Export");
     const copied = page.waitForResponse((r) =>
       r.url().endsWith("/projects/" + id + "/variant"),
     );
@@ -510,14 +567,39 @@ async function main() {
     await page.locator("form input[name=title]").inputValue(),
     "Headphones",
   );
-  await page.locator("form summary").click();
+  await page.locator("form summary").last().click();
   await page.locator("#duration").fill("6");
   await page.getByLabel("Quality").selectOption("360p");
-  await page.locator("form summary").click();
+  await page.locator("form summary").last().click();
   await page.screenshot({ path: screenshots + "/import-1440.png" });
+  async function request(action, button) {
+    responseMode = action;
+    const wait = page.waitForResponse((r) => r.url().endsWith("/direct"));
+    await page.getByRole("button", { name: button }).click();
+    const res = await wait;
+    const saved = await res.json();
+    assert.equal(res.status(), 200, JSON.stringify(saved).slice(0, 350));
+    return saved;
+  }
+  const report = await request("analyze", /Find ad ideas/);
+  assert.equal(report.product.creative.analysis.concepts.length, 3);
+  await page.getByRole("button", { name: /Evening train/ }).click();
+  await page.screenshot({ path: screenshots + "/concept.png", fullPage: true });
+  await request("write", /Write script/);
+  const scriptField = page.getByLabel(
+    "Edit the full script before planning shots",
+  );
+  await scriptField.fill("Edit before reload");
+  await page.reload();
+  assert.equal(await scriptField.inputValue(), "Edit before reload");
+  await page.getByLabel("Revision notes").fill("Return to the train");
+  await request("write", /Revise script/);
+  await scriptField.waitFor();
+  await page.screenshot({ path: screenshots + "/script.png", fullPage: true });
+  responseMode = "plan";
   const planning = page.waitForResponse(
     (r) =>
-      r.url().endsWith("/plan") ||
+      r.url().endsWith("/direct") ||
       (r.url().endsWith("/projects") && r.status() >= 400),
   );
   await page.getByRole("button", { name: /Plan storyboard/ }).click();
@@ -530,10 +612,141 @@ async function main() {
     await db`select target_duration_seconds,product_profile_json,timeline_config_json from ad_projects where id=${childId}`;
   assert.equal(created.target_duration_seconds, 6);
   assert.equal(created.timeline_config_json.voice, "off");
-  assert.equal(created.product_profile_json.templateId, "hero_showcase");
+  assert.equal(created.product_profile_json.templateId, undefined);
+  assert.match(
+    created.product_profile_json.creative.direction,
+    /Evening train/,
+  );
+  assert.match(created.product_profile_json.creative.script, /press play/);
   console.log(
     "Link fixture → real project + plan routes → six-second draft with 25-credit trial",
   );
+  await page.route("**/api/ad-studio/upload-url", (route) => {
+    const { projectId } = route.request().postDataJSON();
+    const publicObjectUrl =
+      process.env.R2_PUBLIC_URL +
+      "/ad-studio/" +
+      uid +
+      "/" +
+      projectId +
+      "/" +
+      crypto.randomUUID() +
+      ".jpeg";
+    return route.fulfill({
+      json: { publicObjectUrl, presignedUrl: base + "/fixture-upload" },
+    });
+  });
+  await page.route("**/fixture-upload", (route) =>
+    route.fulfill({ status: 200, body: "" }),
+  );
+  await exec(
+    "ffmpeg",
+    [
+      "-loglevel",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc2=size=320x240:rate=12",
+      "-t",
+      "2",
+      "-f",
+      "webm",
+      "-c:v",
+      "libvpx",
+      "-y",
+      screenshots + "/reference.webm",
+    ],
+    { encoding: "buffer" },
+  );
+  const clip = await readFile(screenshots + "/reference.webm");
+  for (target of [37, 45, 60]) {
+    // Independent browser cases share a disposable account. Advance its quota window.
+    await db`update activity_logs set created_at=now()-interval '2 minutes' where user_id=${uid} and action='ad-creative'`;
+    await page.getByRole("button", { name: "New ad", exact: true }).click();
+    await page.locator("#duration").fill(String(target));
+    if (target === 45) {
+      await page
+        .getByRole("button", { name: "Product link", exact: true })
+        .click();
+      await page
+        .getByLabel("Product URL")
+        .fill("https://store.example/earphones");
+      await page.getByRole("button", { name: "Import", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Photo 1", exact: true })
+        .waitFor();
+    } else
+      await page
+        .getByLabel("Product photos")
+        .setInputFiles("public/ads/3d-1.jpg");
+    await page.locator("form summary").first().click();
+    await page
+      .getByLabel("Existing script")
+      .fill("First listen. Then a product close-up.");
+    if (target === 60) {
+      frameCount = 8;
+      await page.getByLabel("Reference video", { exact: true }).setInputFiles({
+        name: "ref.webm",
+        mimeType: "video/webm",
+        buffer: clip,
+      });
+    }
+    if (target !== 45) {
+      const source = await request("analyze", /Review my script/);
+      assert.equal(source.product.creative.frames.length, frameCount);
+      if (frameCount)
+        assert.equal(source.product.creative.analysis.reference.length, 8);
+    } else await page.getByRole("button", { name: /Review my script/ }).click();
+    await scriptField.waitFor();
+    assert.equal(
+      await scriptField.inputValue(),
+      "First listen. Then a product close-up.",
+    );
+    const board = await request("plan", /Plan storyboard/);
+    assert.equal(board.targetDurationSeconds, target);
+    assert.equal(
+      board.shots.reduce((n, s) => n + s.durationSeconds, board.endCardSeconds),
+      target,
+    );
+    await page.getByText("Shot 1", { exact: true }).waitFor();
+    if (target === 60) {
+      await page.getByText("Revise this shot with AI").first().click();
+      await page
+        .getByLabel("Change request")
+        .first()
+        .fill("Use an evening setting.");
+      const revised = await request("shot", /Rewrite this shot/);
+      assert.equal(revised.shots[0].shotId, board.shots[0].shotId);
+      assert.equal(revised.shots[0].prompt, "Evening light on the headphones");
+      assert.deepEqual(revised.shots.slice(1), board.shots.slice(1));
+      await navigate("Concept");
+      await page.getByText("Reference · sampled frames").waitFor();
+      await page.screenshot({
+        path: screenshots + "/reference.png",
+        fullPage: true,
+      });
+    }
+    console.log("Guided board", target, board.shots.length, frameCount);
+  }
+  await page.getByRole("button", { name: "New ad", exact: true }).click();
+  await page.route("https://store.example/advert.webm", (route) =>
+    route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      contentType: "video/webm",
+      body: clip,
+    }),
+  );
+  await page.getByLabel("Product photos").setInputFiles("public/ads/3d-1.jpg");
+  await page.locator("form summary").first().click();
+  await page
+    .getByLabel("Direct video URL")
+    .fill("https://store.example/advert.webm");
+  const linked = await request("analyze", /Find ad ideas/);
+  assert.equal(linked.product.creative.frames.length, 8);
+  assert.equal(linked.product.creative.frames[0].at, 0);
+  assert.ok(linked.product.creative.frames.at(-1).at > 1.8);
+  console.log("HTTPS direct video sampled in the browser");
   globalThis.fetch = originalFetch;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/zh/ai-commercial-generator", {

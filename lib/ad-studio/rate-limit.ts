@@ -7,9 +7,10 @@ import { AdError } from "./model";
 // Installations without Redis still have an authenticated cross-worker limit.
 export async function limitStudio(
   userId: string,
-  action: "ad-import" | "ad-variant",
+  action: "ad-import" | "ad-variant" | "ad-creative",
 ) {
-  const maxRequests = action === "ad-import" ? 10 : 3;
+  const maxRequests =
+    action === "ad-import" ? 10 : action === "ad-creative" ? 6 : 3;
   const limiter = getRateLimiter({
     prefix: action,
     maxRequests,

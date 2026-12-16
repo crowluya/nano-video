@@ -114,6 +114,10 @@ export function selectedVoiceover(s: Shot, voice: Voice) {
       )
     : undefined;
 }
+export function overlongVoice(s: Shot, voice: Voice) {
+  const audio = selectedVoiceover(s, voice);
+  return !!audio && audio.durationMs > s.durationSeconds * 1000;
+}
 export function needsVoiceover(s: Shot, voice: Voice) {
   return !!voiceFingerprint(s, voice) && !selectedVoiceover(s, voice);
 }

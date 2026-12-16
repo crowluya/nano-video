@@ -60,6 +60,7 @@ async function rewrite(p: AdProject, options: Options) {
       product: {
         ...p.product,
         images: undefined,
+        creative: undefined,
         cta: local ? p.product.cta : undefined,
       },
       shots: shots.map(

@@ -232,9 +232,9 @@ test("TC-TTS-11 Fal payload, callback, status, duration and bounded R2 object", 
     },
   } as unknown as Parameters<typeof persistSpeech>[4];
   process.env.R2_PUBLIC_URL = "https://r2.example.org";
-  for (const ms of [undefined, 9950]) {
+  for (const ms of [undefined, 9950, 10050]) {
     const saved = await persistSpeech(job, result.url, ms, download, client);
-    assert.equal(saved.durationMs, ms ?? 10000);
+    assert.equal(saved.durationMs, Math.max(ms ?? 0, 10000));
     assert.match(saved.url, /voiceover.mp3$/);
   }
   await assert.rejects(

@@ -156,8 +156,8 @@ export function ShotVoiceover({
           {asset.durationMs > shot.durationSeconds * 1000 && (
             <small role="status">
               {t(
-                "Voiceover will be cut at the end of this shot. Shorten the line or extend the shot.",
-                "口播将在镜头末尾截断。建议精简文案或加长镜头。",
+                "Export blocked by long voiceover. Shorten the line or extend the shot.",
+                "口播超时，暂不能导出。请精简文案或加长镜头。",
               )}
             </small>
           )}

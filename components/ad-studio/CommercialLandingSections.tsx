@@ -27,13 +27,13 @@ export function CommercialLandingSections({
   const steps = zh
     ? [
         "粘贴商品链接，或上传同一件商品的照片，最多六张。",
-        "选择广告风格，核对商品信息，可在高级设置中调整时长和画幅。",
+        "选择总时长，可添加参考视频或已有脚本。核对商品信息并选择创意。",
         "检查分镜、节拍和字幕，先试拍一镜，再生成其余镜头。",
         "预览画面和配乐，检查安全区后导出 MP4。",
       ]
     : [
         "Paste a product link or add up to six photos of one product.",
-        "Choose a style and check the product details. Adjust length and format in advanced settings.",
+        "Set the length and optionally add a reference video or script. Check product details and choose a concept.",
         "Review the script and captions. Test one shot before generating the rest.",
         "Preview the music and framing, check the guides and export an MP4.",
       ];

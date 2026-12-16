@@ -1,3 +1,4 @@
+import { direct } from "@/lib/ad-studio/director";
 import { limitStudio } from "@/lib/ad-studio/rate-limit";
 import {
   importProduct,
@@ -113,6 +114,8 @@ async function handle(req: Request, path: string[]) {
     if (req.method === "DELETE") return modify(uid, id, "delete", null);
   }
   if (!post) throw missing();
+  if (path.length === 3 && op === "direct")
+    return direct(uid, id, await body());
   if (path.length === 3 && op === "variant")
     return modify(uid, id, op, await body());
   if (path.length === 3 && op === "plan") return plan(uid, id);
