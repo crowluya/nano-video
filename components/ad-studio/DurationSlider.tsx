@@ -1,5 +1,6 @@
 import {
   splitDuration,
+  trialPacing,
   estimateAdCredits,
   type Resolution,
 } from "@/lib/ad-studio/duration";
@@ -18,8 +19,14 @@ export function DurationSlider({
   resolution: Resolution;
   t: Copy;
 }) {
-  const valid = Number.isInteger(seconds) && seconds >= 15 && seconds <= 120;
-  const parts = valid ? splitDuration(seconds, end, false, resolution) : [];
+  const valid =
+    Number.isInteger(seconds) &&
+    seconds >= 6 &&
+    seconds - end >= 3 &&
+    seconds <= 120;
+  const parts = valid
+    ? trialPacing(splitDuration(seconds, end, false, resolution), resolution)
+    : [];
   return (
     <>
       <div className={css.line}>
@@ -29,7 +36,7 @@ export function DurationSlider({
             type="number"
             id="duration"
             inputMode="numeric"
-            min={15}
+            min={6}
             max={120}
             step={1}
             required
@@ -40,11 +47,11 @@ export function DurationSlider({
         </div>
       </div>
       <div className={css.line}>
-        <small>15s</small>
+        <small>6s</small>
         <input
           type="range"
           aria-label={t("Duration slider", "调整时长")}
-          min={15}
+          min={6}
           max={120}
           step={1}
           value={seconds}
@@ -53,7 +60,7 @@ export function DurationSlider({
         <small>120s</small>
       </div>
       <div className={css.line}>
-        {[15, 30, 45, 60, 90, 120].map((s) => (
+        {[6, 10, 12, 18, 30, 60].map((s) => (
           <button
             key={s}
             type="button"
@@ -64,19 +71,25 @@ export function DurationSlider({
           </button>
         ))}
       </div>
+      {valid && resolution === "360p" && (
+        <small>
+          {t("First shot", "首镜试拍")} · {parts[0]}s ·{" "}
+          {estimateAdCredits([parts[0]], resolution)} {t("credits", "积分")}
+        </small>
+      )}
       <div aria-live="polite" className={css.estimate}>
         {valid ? (
           <>
             <span>
-              {t("Estimate", "预估")} · {parts.length} {t("shots", "镜")} +{" "}
-              {end}s {t("end card", "片尾")}
+              {t("Video estimate", "视频预估")} · {parts.length}{" "}
+              {t("shots", "镜")} + {end}s {t("end card", "片尾")}
             </span>
             <strong>
               {estimateAdCredits(parts, resolution)} {t("credits", "积分")}
             </strong>
           </>
         ) : (
-          t("Choose a whole second from 15 to 120", "请输入 15 到 120 的整数")
+          t("Choose a whole second from 6 to 120", "请输入 6 到 120 的整数")
         )}
       </div>
     </>

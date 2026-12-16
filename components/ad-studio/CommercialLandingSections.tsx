@@ -26,14 +26,14 @@ export function CommercialLandingSections({
   const how = t("How to make a product commercial", "如何制作一条商品广告");
   const steps = zh
     ? [
-        "上传同一件商品的正面和细节图，最多六张。",
-        "填写已确认的卖点，选择总秒数、画幅和片尾。",
+        "粘贴商品链接，或上传同一件商品的照片，最多六张。",
+        "选择广告风格，核对商品信息，可在高级设置中调整时长和画幅。",
         "检查分镜、节拍和字幕，先试拍一镜，再生成其余镜头。",
         "预览画面和配乐，检查安全区后导出 MP4。",
       ]
     : [
-        "Add up to six photos of one product, including details.",
-        "Enter verified benefits and choose the length, format and end card.",
+        "Paste a product link or add up to six photos of one product.",
+        "Choose a style and check the product details. Adjust length and format in advanced settings.",
         "Review the script and captions. Test one shot before generating the rest.",
         "Preview the music and framing, check the guides and export an MP4.",
       ];
@@ -41,7 +41,7 @@ export function CommercialLandingSections({
     ? [
         [
           "能做 37 秒的广告吗？",
-          "可以。15 到 120 秒之间每一秒都能选，片尾包含在总时长里。",
+          "可以。6 到 120 秒之间每一秒都能选，片尾包含在总时长里。",
         ],
         [
           "如何自动拆镜？",
@@ -75,7 +75,7 @@ export function CommercialLandingSections({
     : [
         [
           "Can I make a 37-second commercial?",
-          "Yes. Pick any whole second from 15 to 120. The end card is included in that time.",
+          "Yes. Pick any whole second from 6 to 120. The end card is included in that time.",
         ],
         [
           "How are shots planned?",
@@ -259,7 +259,7 @@ export function CommercialLandingSections({
               </tr>
             </thead>
             <tbody>
-              {[15, 23, 37, 58, 83, 120].map((n, i) => (
+              {[6, 12, 37, 58, 83, 120].map((n, i) => (
                 <tr key={n}>
                   <td>{n}s</td>
                   <td>{splitDuration(n, 2).length}</td>

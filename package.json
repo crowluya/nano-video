@@ -122,6 +122,7 @@
     "framer-motion": "^12.6.3",
     "gray-matter": "^4.0.3",
     "h264-mp4-encoder": "1.0.12",
+    "htmlparser2": "8.0.2",
     "input-otp": "^1.4.2",
     "ipaddr.js": "2.2.0",
     "js-cookie": "^3.0.5",

@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { serverUploadFile } from "@/lib/cloudflare/r2";
 import { getKieClient } from "@/lib/kie/client";
 import { submitSpeech, speechStatus } from "./fal-tts";
-import { videoRequest, kieStatus } from "./kie-video";
+import { framePrompt } from "../model";
+import { frameRequest, videoRequest, kieStatus } from "./kie-video";
 import {
   prepareSequence,
   preparedInput,
@@ -53,6 +54,15 @@ export const provider: Provider = {
         ? site + "/api/ad-studio/jobs/" + j.id + "/callback?token=" + token
         : undefined;
     if (j.kind === "shot_tts") return submitSpeech(j, p, callback);
+    if (j.kind === "shot_keyframe") {
+      const s = p.shots.find((s) => "frame:" + s.shotId === j.targetKey);
+      if (!s || framePrompt(s) !== j.input.fingerprint)
+        throw new Error("Keyframe changed");
+      return getKieClient().generateNanoBananaImage({
+        ...frameRequest(p, s),
+        callBackUrl: callback,
+      });
+    }
     if (j.kind === "shot_video") {
       const s = p.shots.find((s) => "shot:" + s.shotId === j.targetKey);
       if (!s || s.fingerprint !== j.input.fingerprint)
@@ -69,7 +79,7 @@ export const provider: Provider = {
   status: (j) =>
     j.kind === "shot_tts"
       ? speechStatus(j.providerTaskId!)
-      : j.kind === "shot_video"
+      : j.kind === "shot_video" || j.kind === "shot_keyframe"
         ? kieStatus(j.providerTaskId!)
         : falStatus(j.providerTaskId!),
   persist,

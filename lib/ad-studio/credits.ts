@@ -7,11 +7,15 @@ import {
   usage,
   type AdJob,
 } from "@/lib/db/schema";
+import { IMAGE_MODEL_ID } from "@/config/image";
 import { GEMINI_OMNI_MODEL_ID } from "@/config/models";
 import {
   AdError,
   timeline,
   selected,
+  KEYFRAME_CREDITS,
+  framePrompt,
+  selectedKeyframe,
   TTS_SHOT_CREDITS,
   voiceFingerprint,
   needsVoiceover,
@@ -77,7 +81,7 @@ async function ledger(
       subscriptionBalanceAfter: balance.subscriptionCreditsBalance,
       oneTimeBalanceAfter: balance.oneTimeCreditsBalance,
       type: refund ? "refund_failed_generation" : "feature_usage",
-      notes: `[${model === TTS_MODEL ? "audio" : "video"}] [ad:${jobId}] [model:${model}] [bucket:sub=${sub},oneTime=${oneTime}]`,
+      notes: `[${model === TTS_MODEL ? "audio" : model === IMAGE_MODEL_ID ? "image" : "video"}] [ad:${jobId}] [model:${model}] [bucket:sub=${sub},oneTime=${oneTime}]`,
     })
     .returning({ id: creditLogs.id });
   return log.id;
@@ -103,12 +107,16 @@ export async function enqueue(
     const p = await projectFor(tx, userId, projectId, true);
     const exporting = action === "export";
     const tts = action === "tts-batch" || action.startsWith("tts:");
-    const batch = action === "batch" || action === "tts-batch";
+    const frame = action === "frame-batch" || action.startsWith("frame:");
+    const batch =
+      action === "frame-batch" || action === "batch" || action === "tts-batch";
     const model = exporting
       ? "fal-ai/ffmpeg-api/compose"
       : tts
         ? TTS_MODEL
-        : GEMINI_OMNI_MODEL_ID;
+        : frame
+          ? IMAGE_MODEL_ID
+          : GEMINI_OMNI_MODEL_ID;
     const prefix = [userId, projectId, action, key].join(":") + ":";
     const replay = await tx
       .select({ id: jobs.id })
@@ -129,6 +137,10 @@ export async function enqueue(
     const targets = exporting
       ? [null]
       : p.shots.filter((s) => {
+          if (frame)
+            return batch
+              ? !selectedKeyframe(s)
+              : "frame:" + s.shotId === action;
           if (tts)
             return batch
               ? needsVoiceover(s, p.timeline.voice)
@@ -160,8 +172,16 @@ export async function enqueue(
       if (limit.count >= 10) throw new AdError(429, "Export limit reached");
     }
     for (const shot of targets) {
+      if (
+        shot &&
+        !tts &&
+        pending.some(
+          (j) => j.targetKey === (frame ? "shot:" : "frame:") + shot.shotId,
+        )
+      )
+        throw new AdError(409, "Wait for the video or keyframe for this shot");
       const targetKey = shot
-        ? (tts ? "tts:" : "shot:") + shot.shotId
+        ? (tts ? "tts:" : frame ? "frame:" : "shot:") + shot.shotId
         : "export";
       const existing = pending.find((j) => j.targetKey === targetKey);
       if (existing) {
@@ -175,11 +195,13 @@ export async function enqueue(
         ids.push(existing.id);
         continue;
       }
-      const cost = tts
-        ? TTS_SHOT_CREDITS
-        : shot
-          ? estimateAdCredits([shot.durationSeconds], p.resolution)
-          : 0;
+      const cost = frame
+        ? KEYFRAME_CREDITS
+        : tts
+          ? TTS_SHOT_CREDITS
+          : shot
+            ? estimateAdCredits([shot.durationSeconds], p.resolution)
+            : 0;
       if (insufficient.length || subLeft + otherLeft < cost) {
         insufficient.push(targetKey);
         continue;
@@ -198,7 +220,13 @@ export async function enqueue(
         projectId,
         targetKey,
         idempotencyKey: prefix + targetKey,
-        kind: exporting ? "export_compose" : tts ? "shot_tts" : "shot_video",
+        kind: exporting
+          ? "export_compose"
+          : tts
+            ? "shot_tts"
+            : frame
+              ? "shot_keyframe"
+              : "shot_video",
         provider: tts || exporting ? "fal" : "kie",
         providerModel: model,
         creditsCharged: cost,
@@ -210,8 +238,14 @@ export async function enqueue(
           fingerprint:
             tts && shot
               ? voiceFingerprint(shot, p.timeline.voice)
-              : shot?.fingerprint,
-          selection: tts ? shot?.selectedVoiceoverId : shot?.selectedAssetId,
+              : frame && shot
+                ? framePrompt(shot)
+                : shot?.fingerprint,
+          selection: tts
+            ? shot?.selectedVoiceoverId
+            : frame
+              ? shot?.selectedKeyframeId
+              : shot?.selectedAssetId,
         },
       });
       ids.push(id);

@@ -175,7 +175,7 @@ test("callback capability is scoped to job", () => {
   assert.equal(verifyCallback("one", ""), false);
 });
 
-test("Planner requests structured Omni text and parses proposed lengths", async (t) => {
+test("Planner requests structured Gemini text and parses proposed lengths", async (t) => {
   process.env.OPENROUTER_API_KEY = "mock";
   const { planCommercial } = await import("../lib/ad-studio/planner");
   let planned = false;
@@ -188,7 +188,7 @@ test("Planner requests structured Omni text and parses proposed lengths", async 
           headers: { "content-type": "image/jpeg" },
         });
       const req = JSON.parse(String(init?.body));
-      assert.equal(req.model, "google/gemini-omni-1.2-flash");
+      assert.equal(req.model, "google/gemini-2.5-flash");
       assert.equal(
         req.messages
           .at(-1)

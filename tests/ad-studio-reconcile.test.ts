@@ -153,6 +153,9 @@ test(
           ["POST", base + "/plan"],
           ["POST", base + "/generate-batch"],
           ["POST", base + "/generate-voiceover-batch"],
+          ["POST", base + "/generate-keyframe-batch"],
+          ["POST", base + "/shots/" + shot + "/keyframe"],
+          ["POST", base + "/variant"],
           ["POST", base + "/shots/" + shot + "/voiceover"],
           ["POST", base + "/export"],
           ["POST", base + "/shots/" + shot + "/generate"],
@@ -469,20 +472,18 @@ test(
       },
     );
     const voice = "en_male_trust";
-    const spoken = shots
-      .slice(0, 4)
-      .map((s) => ({
-        ...s,
-        selectedAssetId: s.shotId,
-        versions: [
-          {
-            id: s.shotId,
-            fingerprint: s.fingerprint,
-            url: "https://example.org/clip.mp4",
-          },
-        ],
-        voiceoverText: "A fresh cup.",
-      }));
+    const spoken = shots.slice(0, 4).map((s) => ({
+      ...s,
+      selectedAssetId: s.shotId,
+      versions: [
+        {
+          id: s.shotId,
+          fingerprint: s.fingerprint,
+          url: "https://example.org/clip.mp4",
+        },
+      ],
+      voiceoverText: "A fresh cup.",
+    }));
     const [ad] = await db
       .insert(adProjects)
       .values({
@@ -494,13 +495,11 @@ test(
         timeline: { ...defaults, voice },
       })
       .returning();
-    await db
-      .insert(usage)
-      .values({
-        userId: other,
-        subscriptionCreditsBalance: 1,
-        oneTimeCreditsBalance: 4,
-      });
+    await db.insert(usage).values({
+      userId: other,
+      subscriptionCreditsBalance: 1,
+      oneTimeCreditsBalance: 4,
+    });
     const read = () => projectFor(db, other, ad.id);
     const balance = async () => {
       const [u] = await db.select().from(usage).where(eq(usage.userId, other));
@@ -661,6 +660,92 @@ test(
         assert.equal(after.shots[0].voiceoverText, "Changed");
         assert.equal(after.latestExportUrl, null);
         assert.deepEqual(await balance(), [0, 1]);
+      },
+    );
+    await t.test(
+      "V2 keyframe charge, repeated failure, partial batch, conflict and replay",
+      async () => {
+        const before = await read();
+        const rev = before.revision;
+        const action = "frame:" + shot;
+        const count = (await history()).length;
+        await db
+          .update(usage)
+          .set({ subscriptionCreditsBalance: 9, oneTimeCreditsBalance: 11 })
+          .where(eq(usage.userId, other));
+        const requests = await Promise.all(
+          Array.from({ length: 10 }, () => attempt("same-frame", action, rev)),
+        );
+        const key = requests[0].ids[0];
+        assert.ok(requests.every((r) => r.ids[0] === key));
+        assert.deepEqual(await balance(), [0, 5]);
+        assert.equal((await history()).length, count + 1);
+        const [job] = await db.select().from(adJobs).where(eq(adJobs.id, key));
+        assert.deepEqual(
+          [job.kind, job.providerModel, job.creditsCharged],
+          ["shot_keyframe", "nano-banana-3", 15],
+        );
+        await assert.rejects(attempt("conflict", shot, rev), { status: 409 });
+        await advance(key, tts, false);
+        await Promise.all(
+          Array.from({ length: 5 }, () => advance(key, tts, false)),
+        );
+        assert.deepEqual(await balance(), [9, 11]);
+        assert.equal((await history()).length, count + 2);
+        assert.deepEqual((await attempt("same-frame", action, rev)).ids, [key]);
+        const batch = await attempt("frames", "frame-batch", rev);
+        assert.equal(batch.ids.length, 1);
+        assert.equal(batch.insufficient.length, before.shots.length - 1);
+        const success: Provider = {
+          ...tts,
+          status: async () => ({ url: "https://example.org/frame" }),
+          persist: async () => "https://example.org/frame.png",
+        };
+        await advance(batch.ids[0], success, false);
+        await advance(batch.ids[0], success, false);
+        const after = await read();
+        assert.ok(after.shots[0].stale);
+        assert.equal(after.shots[0].selectedKeyframeId, batch.ids[0]);
+        assert.equal(after.shots[0].keyframeVersions?.length, 1);
+        assert.equal(
+          after.shots[0].versions.length,
+          before.shots[0].versions.length,
+        );
+        assert.deepEqual(
+          (await attempt("frames", "frame-batch", rev)).ids,
+          batch.ids,
+        );
+        assert.deepEqual(await balance(), [0, 5]);
+        const { modify } = await import("../lib/ad-studio/projects");
+        const copy = await modify(other, ad.id, "variant", {
+          opening: false,
+          price: "$5",
+          cta: "Shop",
+        });
+        assert.ok(
+          "shots" in copy && copy.shots[0].selectedKeyframeId === batch.ids[0],
+        );
+        await assert.rejects(
+          modify(other, ad.id, "variant", { mode: "price", revision: rev }),
+          { status: 409 },
+        );
+        assert.deepEqual((await read()).product, before.product);
+      },
+    );
+    await t.test(
+      "V2 database enforces the six-second boundary and minimum footage",
+      async () => {
+        await assert.rejects(
+          db
+            .update(adProjects)
+            .set({ targetDurationSeconds: 6, endCardSeconds: 4 })
+            .where(eq(adProjects.id, ad.id)),
+        );
+        await db
+          .update(adProjects)
+          .set({ targetDurationSeconds: 6, endCardSeconds: 3 })
+          .where(eq(adProjects.id, ad.id));
+        assert.equal((await read()).targetDurationSeconds, 6);
       },
     );
   },

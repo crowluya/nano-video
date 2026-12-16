@@ -302,6 +302,9 @@ importers:
       h264-mp4-encoder:
         specifier: 1.0.12
         version: 1.0.12
+      htmlparser2:
+        specifier: 8.0.2
+        version: 8.0.2
       input-otp:
         specifier: ^1.4.2
         version: 1.4.2(react-dom@19.2.1(react@19.2.1))(react@19.2.1)

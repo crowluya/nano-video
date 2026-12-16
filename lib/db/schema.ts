@@ -503,7 +503,7 @@ export const adProjects = pgTable(
     index('ad_owner').on(t.userId, t.updatedAt),
     check(
       'ad_duration',
-      sql`${t.targetDurationSeconds} between 15 and 120 and ${t.endCardSeconds} between 0 and 4`,
+      sql`${t.targetDurationSeconds} between 6 and 120 and ${t.endCardSeconds} between 0 and 4 and ${t.targetDurationSeconds} - ${t.endCardSeconds} >= 3`,
     ),
   ],
 );
@@ -515,7 +515,7 @@ export const adJobs = pgTable(
     projectId: uuid('project_id')
       .notNull()
       .references(() => adProjects.id, { onDelete: 'cascade' }),
-    kind: text('kind').$type<'shot_video' | 'shot_tts' | 'export_compose'>().notNull(),
+    kind: text('kind').$type<'shot_video' | 'shot_keyframe' | 'shot_tts' | 'export_compose'>().notNull(),
     targetKey: text('target_key').notNull(),
     provider: text('provider').notNull(),
     providerModel: text('provider_model').notNull(),

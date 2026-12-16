@@ -2,7 +2,7 @@ import { z } from "zod";
 import { calculateVideoCredits } from "@/config/credits";
 import { GEMINI_OMNI_MODEL_ID, OMNI_FRAME_MAX_SECONDS } from "@/config/models";
 
-export const target = z.number().int().min(15).max(120);
+export const target = z.number().int().min(6).max(120);
 export const ending = z.number().int().min(0).max(4);
 export type Resolution = "360p" | "720p" | "1080p";
 export function estimateAdCredits(seconds: number[], resolution: Resolution) {
@@ -23,6 +23,8 @@ export function splitDuration(
   proposed: number[] = [],
 ) {
   const length = target.parse(total) - ending.parse(end);
+  if (length < 3)
+    throw new RangeError("Leave at least three seconds for footage");
   const max = frames ? OMNI_FRAME_MAX_SECONDS : 15;
   if (
     proposed.length &&
@@ -66,4 +68,16 @@ export function beats(seconds: number) {
       Math.round((seconds * (i + 1)) / parts) +
       "s",
   );
+}
+
+// Keep the first 360p test within the welcome balance. Five seconds cannot
+// be split into two legal shots, so show the full cost for that case.
+export function trialPacing(parts: number[], resolution: Resolution) {
+  if (resolution !== "360p" || parts[0] <= 4) return parts;
+  const total = parts.reduce((sum, n) => sum + n, 0);
+  if (total === 5) return parts;
+  const first = total === 6 ? 3 : 4;
+  const tail = total - first;
+  if (tail < 6) return [first, tail];
+  return [first, ...splitDuration(tail, 0, false, resolution, parts.slice(1))];
 }

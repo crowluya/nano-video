@@ -13,8 +13,12 @@ import {
 import { GEMINI_OMNI_MODEL_ID } from "../config/models";
 for (const frames of [false, true])
   test(frames ? "TC-02 frame pairs" : "TC-01 all durations", () => {
-    for (let t = 15; t <= 120; t++)
+    for (let t = 6; t <= 120; t++)
       for (let e = 0; e <= 4; e++) {
+        if (t - e < 3) {
+          assert.throws(() => splitDuration(t, e, frames));
+          continue;
+        }
         const parts = splitDuration(t, e, frames);
         assert.ok(
           parts.every(
@@ -28,7 +32,7 @@ for (const frames of [false, true])
       }
   });
 test("TC-03 invalid seconds", () => {
-  for (const d of [14, 121, 15.5, NaN, Infinity]) {
+  for (const d of [5, 121, 15.5, NaN, Infinity]) {
     assert.throws(() => splitDuration(d));
     assert.equal(target.safeParse(d).success, false);
   }
@@ -36,7 +40,7 @@ test("TC-03 invalid seconds", () => {
 test("TC-04 existing price and welcome grant", () => {
   assert.equal(WELCOME_BONUS_CREDITS, 25);
   for (const r of ["360p", "720p", "1080p"] as const)
-    for (let t = 15; t <= 120; t++) {
+    for (let t = 6; t <= 120; t++) {
       const parts = splitDuration(t, 0, false, r);
       assert.equal(
         estimateAdCredits(parts, r),

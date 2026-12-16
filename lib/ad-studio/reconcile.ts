@@ -18,7 +18,13 @@ import {
   type AdProject,
 } from "@/lib/db/schema";
 import { active, projectFor, refund } from "./credits";
-import { selected, voiceFingerprint, needsVoiceover } from "./model";
+import {
+  editShot,
+  framePrompt,
+  selected,
+  voiceFingerprint,
+  needsVoiceover,
+} from "./model";
 
 type Result = NonNullable<AdJob["result"]>;
 export interface Provider {
@@ -51,7 +57,7 @@ const current = (j: AdJob) =>
 // Only the scheduled worker may start export work. Polling and callbacks
 // can still settle submitted jobs without running encoders.
 const pollable = or(
-  inArray(jobs.kind, ["shot_video", "shot_tts"]),
+  inArray(jobs.kind, ["shot_video", "shot_tts", "shot_keyframe"]),
   isNotNull(jobs.providerTaskId),
 );
 async function claim(id: string, worker: boolean) {
@@ -161,7 +167,24 @@ async function finish(j: AdJob, provider: Provider, result?: Result) {
       })
       .where(current(j));
     const patch: Partial<AdProject> = {};
-    if (url && j.kind === "shot_video") {
+    if (url && j.kind === "shot_keyframe") {
+      const shot = p.shots.find((s) => "frame:" + s.shotId === j.targetKey);
+      const fingerprint = j.input.fingerprint;
+      if (!shot || !fingerprint) throw new Error("Invalid keyframe settlement");
+      (shot.keyframeVersions ??= []).push({ id: j.id, url, fingerprint });
+      if (
+        framePrompt(shot) === fingerprint &&
+        (shot.selectedKeyframeId ?? null) === (j.input.selection ?? null)
+      ) {
+        Object.assign(
+          shot,
+          editShot({ ...shot, selectedKeyframeId: j.id }, shot),
+        );
+        patch.latestExportUrl = null;
+      }
+      patch.shots = p.shots;
+      patch.revision = p.revision + 1;
+    } else if (url && j.kind === "shot_video") {
       const shot = p.shots.find((s) => "shot:" + s.shotId === j.targetKey);
       if (shot && j.input.fingerprint) {
         shot.versions.push({ id: j.id, url, fingerprint: j.input.fingerprint });

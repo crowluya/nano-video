@@ -4,13 +4,14 @@ export interface ScrapingResult {
   formats?: any;
 }
 
-export async function scrapeWebsite(url: string): Promise<ScrapingResult> {
+export async function scrapeWebsite(url: string, signal?:AbortSignal): Promise<ScrapingResult> {
   if (!process.env.FIRECRAWL_API_KEY) {
     throw new Error("Firecrawl API key not configured");
   }
 
   const response = await fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
+    signal,
     headers: {
       "Authorization": `Bearer ${process.env.FIRECRAWL_API_KEY}`,
       "Content-Type": "application/json",

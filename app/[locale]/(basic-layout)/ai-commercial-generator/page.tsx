@@ -11,15 +11,15 @@ interface Props {
 }
 function description(zh: boolean) {
   return zh
-    ? "选择 15～120 秒任意时长，按 Omni 1.2 的镜头节奏自动拆镜，把商品照片制作成多镜头广告。"
-    : "Turn product photos into a 15–120 second ad with automatic shot planning, Omni 1.2 footage and a single MP4.";
+    ? "上传商品图或粘贴链接，选一种风格，制作 6～120 秒商品广告。"
+    : "Start with photos or a product link. Pick a style for your 6–120 second ad.";
 }
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale } = await params;
   const title =
     locale === "zh"
-      ? "AI Commercial Generator – 15～120 秒商品广告生成器"
-      : "AI Commercial Generator – Product Ad Videos in 15–120s";
+      ? "AI Commercial Generator – 6～120 秒商品广告生成器"
+      : "AI Commercial Generator – Product Ad Videos in 6–120s";
   const meta = await buildSeoMetadata(
     {
       href: "/ai-commercial-generator",

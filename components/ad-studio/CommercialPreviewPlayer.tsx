@@ -1,12 +1,29 @@
 "use client";
 import { Player } from "@remotion/player";
-import { AbsoluteFill, Audio, Sequence } from "remotion";
+import { Img, Audio, Sequence } from "remotion";
 import { VideoComposition } from "@/components/remotion/VideoComposition";
 import type { TimelineTrack } from "@/lib/remotion/types";
 import type { AdProject } from "@/lib/db/schema";
-import { selected, selectedVoiceover } from "@/lib/ad-studio/model";
+import { captionSvg } from "@/lib/ad-studio/captions";
+import {
+  selectedKeyframe,
+  selected,
+  selectedVoiceover,
+} from "@/lib/ad-studio/model";
 
 function Cut({ p }: { p: AdProject }) {
+  const vertical = p.aspectRatio === "9:16";
+  const overlay = (text: string, card: boolean) =>
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(
+      captionSvg(
+        text,
+        card,
+        vertical ? 720 : 1280,
+        vertical ? 1280 : 720,
+        p.timeline.captionPosition,
+      ),
+    );
   const tracks: TimelineTrack[] = [];
   const captions = [];
   const narration = [];
@@ -39,7 +56,7 @@ function Cut({ p }: { p: AdProject }) {
         ...base,
         id: s.shotId,
         type: "image",
-        src: p.product.images[0],
+        src: selectedKeyframe(s)?.url ?? p.product.images[0],
         layer: 0,
         fit: "contain",
       });
@@ -50,28 +67,12 @@ function Cut({ p }: { p: AdProject }) {
           from={at * 30}
           durationInFrames={s.durationSeconds * 30}
         >
-          <div
-            style={{
-              position: "absolute",
-              left: "8%",
-              width: "84%",
-              bottom: "24%",
-              fontSize: 34,
-              fontWeight: 650,
-              color: "white",
-              background: "#101519cc",
-              borderRadius: 12,
-              padding: "10px 14px",
-              textAlign: "center",
-            }}
-          >
-            {s.subtitleText}
-          </div>
+          <Img src={overlay(s.subtitleText, false)} />
         </Sequence>,
       );
     at += s.durationSeconds;
   }
-  const vertical = p.aspectRatio === "9:16";
+
   return (
     <>
       <VideoComposition
@@ -92,21 +93,14 @@ function Cut({ p }: { p: AdProject }) {
       )}
       {!!p.endCardSeconds && (
         <Sequence from={at * 30} durationInFrames={p.endCardSeconds * 30}>
-          <AbsoluteFill
-            style={{
-              background: "#12202e",
-              justifyContent: "center",
-              textAlign: "center",
-              color: "white",
-              fontSize: 42,
-              padding: "10%",
-              overflowWrap: "anywhere",
-            }}
-          >
-            <b style={{ color: "#fadc69" }}>{p.product.brand || p.title}</b>
-            <span>{p.product.price}</span>
-            <span>{p.product.cta}</span>
-          </AbsoluteFill>
+          <Img
+            src={overlay(
+              [p.product.brand || p.title, p.product.price, p.product.cta]
+                .filter(Boolean)
+                .join("\n"),
+              true,
+            )}
+          />
         </Sequence>
       )}
       {vertical && p.timeline.safe && (

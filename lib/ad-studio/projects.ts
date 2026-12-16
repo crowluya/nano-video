@@ -8,16 +8,21 @@ import {
 import { projectFor, idle, active } from "./credits";
 import {
   brief,
+  briefFields,
   changes,
   defaultVoice,
+  narrationVoice,
   defaults,
   editShot,
   selected,
   needsVoiceover,
   AdError,
 } from "./model";
+import { planVariant, variantOptions } from "./variants";
+import { limitStudio } from "./rate-limit";
 import { target } from "./duration";
 import { validImage } from "@/lib/kie/omni";
+import { exportMode } from "./providers/fal-compose";
 import { planCommercial } from "./planner";
 import { z } from "zod";
 
@@ -43,7 +48,15 @@ export async function createProject(userId: string, body: unknown) {
       ...input,
       id,
       userId,
-      timeline: { ...defaults, voice: defaultVoice(input.language) },
+      timeline: {
+        ...defaults,
+        voice:
+          input.product.templateId === "voice_pitch"
+            ? narrationVoice(input.language)
+            : input.product.templateId
+              ? "off"
+              : defaultVoice(input.language),
+      },
     })
     .onConflictDoNothing()
     .returning();
@@ -76,7 +89,29 @@ export async function details(userId: string, id: string) {
     .where(and(eq(jobs.projectId, id), eq(jobs.status, "failed")))
     .orderBy(desc(jobs.completedAt))
     .limit(3);
-  return { ...p, pending, failures };
+  // A completed export may have been encoded by a different worker.
+  const [last] = p.latestExportUrl
+    ? await db
+        .select({ input: jobs.input })
+        .from(jobs)
+        .where(
+          and(
+            eq(jobs.projectId, id),
+            eq(jobs.kind, "export_compose"),
+            eq(jobs.status, "succeeded"),
+            sql`${jobs.result}->>'url'=${p.latestExportUrl}`,
+          ),
+        )
+        .orderBy(desc(jobs.completedAt))
+        .limit(1)
+    : [];
+  const mode = last?.input.preparation?.mode ?? (await exportMode());
+  return {
+    ...p,
+    pending,
+    failures,
+    exportCapabilities: { burnedCaptions: mode === "local" },
+  };
 }
 export async function plan(userId: string, id: string) {
   const p = await db.transaction(async (tx) => {
@@ -138,13 +173,13 @@ export async function plan(userId: string, id: string) {
     throw new AdError(502, "Planning failed. Check the images and retry.");
   }
 }
-export function modify(
+export async function modify(
   userId: string,
   id: string,
   action: "edit" | "delete" | "variant",
   body: unknown,
 ) {
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const p = await projectFor(tx, userId, id, true);
     // Allow script corrections in flight, but never detach a paid job from its shot.
     const running =
@@ -169,11 +204,13 @@ export function modify(
     // to the inserted row only, including unsaved shot and timeline edits.
     const isCopy = action === "variant";
     const copy = isCopy
-      ? z
-          .object({
-            opening: z.boolean(),
-            price: brief.shape.product.shape.price,
-            cta: brief.shape.product.shape.cta,
+      ? variantOptions
+          .extend({
+            price: briefFields.shape.product.shape.price.default(
+              p.product.price,
+            ),
+            cta: briefFields.shape.product.shape.cta.default(p.product.cta),
+            revision: z.number().int().optional(),
             shots: z.array(z.unknown()).optional(),
           })
           .parse(body)
@@ -185,7 +222,7 @@ export function modify(
             shots: p.shots,
             timeline: p.timeline,
             endCardSeconds: p.endCardSeconds,
-            revision: p.revision,
+            revision: copy.revision ?? p.revision,
           }
         : body,
     );
@@ -213,9 +250,12 @@ export function modify(
       product: { ...p.product, price: data.price, cta: data.cta },
     };
     if (copy) {
+      if (copy.mode && copy.mode !== "price")
+        return { source: { ...p, ...draft }, options: copy };
+
       const [created] = await tx
         .insert(projects)
-        .values(variant({ ...p, ...draft }, copy.opening))
+        .values(variant({ ...p, ...draft }, !copy.mode && !!copy.opening))
         .returning();
       return created;
     }
@@ -236,6 +276,20 @@ export function modify(
       .where(eq(projects.id, id))
       .returning();
     return updated;
+  });
+  if (!("source" in result) || !result.source) return result;
+  await limitStudio(userId, "ad-variant");
+  const changed = await planVariant(result.source, result.options);
+  return db.transaction(async (tx) => {
+    const current = await projectFor(tx, userId, id, true);
+    if (current.revision !== changed.revision)
+      throw new AdError(409, "Storyboard changed. Refresh and retry.");
+    await idle(tx, id);
+    const [created] = await tx
+      .insert(projects)
+      .values(variant(changed, false))
+      .returning();
+    return created;
   });
 }
 export function variant(p: AdProject, opening: boolean) {

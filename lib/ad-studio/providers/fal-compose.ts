@@ -1,3 +1,4 @@
+import { captionSvg } from "../captions";
 import { clipClock, matchClock } from "./mp4-clock";
 import { submit, poll } from "./fal-queue";
 import { execFile } from "node:child_process";
@@ -56,58 +57,16 @@ export function composeInput(p: AdProject, clips: string[], music?: string) {
     });
   return { tracks };
 }
-export function wrapCaption(text: string, width: number) {
-  const lines: string[] = [];
-  for (const paragraph of text.split("\n")) {
-    let chars = Array.from(paragraph.trim());
-    while (chars.length > width) {
-      const space = chars.slice(0, width + 1).lastIndexOf(" ");
-      const cut = space >= width / 3 ? space : width;
-      lines.push(chars.slice(0, cut).join("").trim());
-      chars = chars.slice(cut);
-      if (chars[0] === " ") chars.shift();
-    }
-    if (chars.length) lines.push(chars.join(""));
-  }
-  return lines;
-}
-export function overlay(text: string, card: boolean, w: number, h: number) {
-  const lines = wrapCaption(text, w < h ? 19 : 32);
-  const size = Math.round(Math.min(w, h) * 0.066);
-  const y = (card ? 0.48 : 0.73) * h - (lines.length - 1) * size * 0.64;
-  const labels = lines
-    .map((line, i) => {
-      const clean = line
-        .replace(/[\x00-\x1f]/g, "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-      const px = Math.min(
-        size,
-        Math.floor(
-          (w * 0.76) /
-            Math.max(
-              1,
-              Array.from(line).reduce(
-                (n, c) => n + (/^[ -~]$/.test(c) ? 0.64 : 1),
-                0,
-              ),
-            ),
-        ),
-      );
-      return `<text x="50%" y="${y + i * size * 1.28}" font-size="${px}" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${card && i === 0 ? "#fadc69" : "white"}">${clean}</text>`;
-    })
-    .join("");
-  const rect = card
-    ? `<rect width="100%" height="100%" fill="#12202e"/>`
-    : lines.length
-      ? `<rect x="8%" y="${y - size * 1.1}" width="84%" height="${size * (lines.length * 1.28 + 0.34)}" rx="8" fill="#101519" opacity=".76"/>`
-      : "";
-  return sharp(
-    Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${rect}${labels}</svg>`,
-    ),
-  )
+export { wrapCaption } from "../captions";
+
+export function overlay(
+  text: string,
+  card: boolean,
+  w: number,
+  h: number,
+  position?: "center" | "lower",
+) {
+  return sharp(Buffer.from(captionSvg(text, card, w, h, position)))
     .png()
     .toBuffer();
 }
@@ -118,12 +77,7 @@ export type Upload = (
 ) => Promise<string>;
 export async function exportMode() {
   const mode = process.env.AD_EXPORT_MODE ?? "auto";
-  if (
-    mode === "cloud" ||
-    (mode === "auto" &&
-      (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME))
-  )
-    return "cloud";
+  if (mode === "cloud") return "cloud";
   if (!["local", "auto"].includes(mode))
     throw new Error("Invalid AD_EXPORT_MODE");
   try {
@@ -294,7 +248,7 @@ export async function prepareSequence(
     if (item) {
       await writeFile(
         join(dir, "caption.png"),
-        await overlay(item.text, item.card, w, h),
+        await overlay(item.text, item.card, w, h, p.timeline.captionPosition),
       );
       if (!item.card) {
         const { body } = await download(item.url);

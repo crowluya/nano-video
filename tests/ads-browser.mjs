@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import postgres from "postgres";
 import next from "next";
 const requireModule = createRequire(import.meta.url);
@@ -58,7 +58,7 @@ async function main() {
   );
   browser = await chromium.launch({ channel: "chrome", headless: true });
   const ctx = await browser.newContext({
-    viewport: { width: 1440, height: 960 },
+    viewport: { width: 1440, height: 900 },
     locale: "en-US",
   });
   const page = await ctx.newPage();
@@ -67,12 +67,12 @@ async function main() {
     process.exitCode = 1;
   });
   for (const [width, height] of [
-    [1440, 960],
+    [1440, 900],
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(url, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#duration");
+    await page.waitForSelector("#duration", { state: "attached" });
     await page.waitForFunction(
       () =>
         Object.keys(document.querySelector("#duration")).some((s) =>
@@ -82,6 +82,26 @@ async function main() {
       { timeout: 90000 },
     );
 
+    const settings = page.locator("form summary");
+    assert.equal(await page.locator("#duration").isVisible(), false);
+    assert.equal(
+      await page
+        .getByRole("group", { name: "Ad style" })
+        .locator("button")
+        .count(),
+      4,
+    );
+    await page.getByRole("button", { name: "Product link" }).click();
+    await page.getByLabel("Product URL").waitFor();
+    await page.getByRole("button", { name: "Upload photos" }).click();
+    await page.getByRole("button", { name: /Before & after/ }).click();
+    assert.equal(await page.locator("#duration").inputValue(), "10");
+    assert.match(
+      await page.locator("main aside video").getAttribute("poster"),
+      /ugc-1/,
+    );
+    await page.getByRole("button", { name: /Product close-up/ }).click();
+    await settings.click();
     console.log("ready", width, await page.locator("#duration").inputValue());
     await page.locator("#duration").fill("37");
     await page.waitForFunction(
@@ -89,6 +109,9 @@ async function main() {
     );
     await page.locator("#duration").blur();
     await page.waitForTimeout(1600);
+    await page.locator("#duration").fill("12");
+    await settings.click();
+    await page.evaluate(() => window.scrollTo(0, 0));
     const view = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       bottom: Array.from(document.querySelectorAll("main form button"))
@@ -109,6 +132,8 @@ async function main() {
         view.bottom <= height &&
         view.visibleSections === 7,
     );
+    await settings.click();
+    await page.locator("input[type=range]").scrollIntoViewIfNeeded();
     const bar = await page.locator("input[type=range]").boundingBox();
     await page.mouse.move(bar.x + bar.width * 0.21, bar.y + bar.height * 0.5);
     await page.mouse.down();
@@ -120,7 +145,7 @@ async function main() {
     await page.locator("input[type=range]").press("End");
     assert.equal(await page.locator("#duration").inputValue(), "120");
     await page.locator("input[type=range]").press("Home");
-    assert.equal(await page.locator("#duration").inputValue(), "15");
+    assert.equal(await page.locator("#duration").inputValue(), "6");
   }
   await db`insert into "user"(id,name,email) values (${uid},'Studio QA',${uid + "@example.test"})`;
   await db`insert into session (user_id,token,expires_at) values (${uid},${token},now()+interval '30 minutes')`;
@@ -168,7 +193,7 @@ async function main() {
   await ctx.addCookies([
     { name: "better-auth.session_token", value, url: base },
   ]);
-  await page.setViewportSize({ width: 1440, height: 1020 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url + "?project=" + id, { waitUntil: "domcontentloaded" });
   await page.getByText("Shot 1", { exact: true }).waitFor({ timeout: 13000 });
   assert.equal(
@@ -180,6 +205,12 @@ async function main() {
   );
   await page.getByText("0–8s", { exact: true }).waitFor();
   await page.getByText("8–16s", { exact: true }).waitFor();
+  assert.equal(
+    await page.getByRole("link", { name: "Download SRT" }).count(),
+    0,
+  );
+  process.env.AD_EXPORT_MODE = "cloud";
+  await page.reload({ waitUntil: "domcontentloaded" });
   const srt = await page
     .getByRole("link", { name: "Download SRT" })
     .getAttribute("href");
@@ -187,9 +218,58 @@ async function main() {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: screenshots + "/commercial-editor.png" });
   const voice = page.getByRole("combobox", { name: "Voice", exact: true });
-  assert.equal(await voice.inputValue(), "off");
+  assert.equal(await voice.count(), 0);
   for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: width === 390 ? 844 : 1020 });
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    const prompt = page.getByLabel("Camera direction").first();
+    assert.equal(await prompt.isVisible(), false);
+    await page.getByText("Fine-tune shot").first().click();
+    assert.equal(await prompt.inputValue(), shots[0].prompt);
+    await page.getByText("Fine-tune shot").first().click();
+    await page.getByLabel("Nano Banana keyframes").check();
+    await page
+      .getByText("Create keyframe · 15 credits", { exact: true })
+      .first()
+      .waitFor();
+    await page.getByText("Create missing keyframes · 30 credits").waitFor();
+    await page
+      .getByText("Shot 1", { exact: true })
+      .evaluate((el) =>
+        window.scrollBy(0, el.getBoundingClientRect().top - 100),
+      );
+    assert.ok(
+      (await page.evaluate(() => document.documentElement.scrollWidth)) <=
+        width,
+    );
+    await page.screenshot({
+      path: screenshots + "/keyframes-" + width + ".png",
+    });
+    await page.getByLabel("Nano Banana keyframes").uncheck();
+    await page.getByRole("button", { name: "Listen · 3s" }).click();
+    await page.getByRole("button", { name: "Stop", exact: true }).waitFor();
+    await page
+      .getByRole("button", { name: "Listen · 3s" })
+      .waitFor({ timeout: 4800 });
+    await page.getByText("Create a variant", { exact: true }).click();
+    for (const name of [
+      "Change scene",
+      "New opening",
+      "Translate",
+      "Copy for new price",
+    ])
+      assert.ok(
+        await page.getByRole("button", { name, exact: true }).isVisible(),
+      );
+    await page
+      .getByText("Create a variant", { exact: true })
+      .scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: screenshots + "/variants-" + width + ".png",
+    });
+    await page.getByText("Create a variant", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "AI voiceover", exact: true })
+      .click();
     await voice.selectOption("en_female_bright");
     const listen = page.getByLabel("Listen to voiceover");
     await listen.waitFor({ state: "attached" });
@@ -224,7 +304,7 @@ async function main() {
     await voice.selectOption("zh_male_steady");
     await page.getByText("Generate missing voiceovers · 4 credits").waitFor();
     assert.equal(await listen.count(), 0);
-    await voice.selectOption("off");
+    await page.getByRole("button", { name: /Music only/ }).click();
     assert.equal(
       await page.getByLabel("Voiceover", { exact: true }).count(),
       0,
@@ -236,10 +316,12 @@ async function main() {
       "audition, missing counts, duration warning, switch and off",
     );
   }
-  await page.setViewportSize({ width: 1440, height: 1020 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByText("Add shot", { exact: false }).click();
   await page.getByText("Shot 3", { exact: true }).waitFor();
+  await page.getByText("Fine-tune shot").last().click();
   await page.getByRole("button", { name: "Remove" }).last().click();
+  await page.getByText("Fine-tune shot").last().click();
   await page.getByRole("button", { name: "Move up" }).last().click();
   const saved = page.waitForResponse(
     (res) =>
@@ -251,7 +333,7 @@ async function main() {
   await page.reload();
   await page.getByText("Shot 1", { exact: true }).waitFor();
   assert.equal(
-    await page.locator("textarea").first().inputValue(),
+    await page.getByLabel("Camera direction").first().inputValue(),
     shots[1].prompt,
   );
   assert.equal(new URL(page.url()).pathname, "/ai-commercial-generator");
@@ -262,8 +344,62 @@ async function main() {
       await db`select revision,latest_export_url,product_profile_json,storyboard_json from ad_projects where id=${id}`
     )[0];
   const original = await readOriginal();
-  for (const name of ["Copy for new price", "New opening"]) {
+  // Exercise the real authorization, revision and insert paths without a paid planner call.
+  process.env.OPENROUTER_API_KEY = "fixture";
+  const originalFetch = globalThis.fetch;
+  let responseMode = "hook";
+  const photo = await readFile("public/ads/3d-1.jpg");
+  process.env.R2_PUBLIC_URL = "https://ad-media.example.test";
+
+  globalThis.fetch = async (input, init) => {
+    if (String(input).startsWith(process.env.R2_PUBLIC_URL + "/"))
+      return new Response(photo, { headers: { "content-type": "image/jpeg" } });
+    if (!String(input).startsWith("https://openrouter.ai/"))
+      return originalFetch(input, init);
+    const row = {
+      sceneSummary: "Reveal the ear cups",
+      prompt: "Macro on the padded headband",
+      keyframePrompt: "Soft studio light",
+      subtitleText: "Listen",
+      voiceoverText: "Find your sound.",
+    };
+    const output =
+      responseMode === "plan"
+        ? {
+            appearance: "Black headphones",
+            shots: [{ ...row, durationSeconds: 4 }],
+          }
+        : {
+            cta: "See details",
+            shots: responseMode === "hook" ? [row] : [row, row],
+          };
+    return Response.json({
+      id: "fixture",
+      model: "google/gemini-2.5-flash",
+      created: 1,
+      choices: [
+        {
+          index: 0,
+          message: {
+            role: "assistant",
+            content: JSON.stringify(output),
+          },
+          finish_reason: "stop",
+        },
+      ],
+      usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    });
+  };
+  for (const [name, mode] of [
+    ["Copy for new price", "price"],
+    ["New opening", "hook"],
+    ["Change scene", "scene"],
+    ["Translate", "localize"],
+  ]) {
+    responseMode = mode;
     await page.goto(url + "?project=" + id, { waitUntil: "domcontentloaded" });
+    await page.getByText("End card, price & captions").click();
+    await page.getByText("Fine-tune shot").first().click();
     await page.getByLabel("Price", { exact: true }).fill("$29");
     await page
       .getByLabel("Call to action", { exact: true })
@@ -274,6 +410,8 @@ async function main() {
     const copied = page.waitForResponse((r) =>
       r.url().endsWith("/projects/" + id + "/variant"),
     );
+    if (!(await page.getByRole("button", { name, exact: true }).isVisible()))
+      await page.getByText("Create a variant", { exact: true }).click();
     await page.getByRole("button", { name, exact: true }).click();
     const res = await copied;
     assert.equal(res.status(), 200);
@@ -285,18 +423,97 @@ async function main() {
     assert.equal(child.latestExportUrl, null);
     assert.equal(
       child.shots[0].shotId === shots[1].shotId,
-      name === "Copy for new price",
+      mode === "price" || mode === "localize",
     );
     assert.deepEqual(await readOriginal(), original);
     await page.waitForURL(url + "?project=" + child.id);
   }
   console.log(
-    "Both variants preserve original export, timeline, price, CTA and revision",
+    "Four variants preserve original export, timeline, price, CTA and revision",
   );
+  responseMode = "plan";
+  const denied = await ctx.request.post(base + "/api/ad-studio/import-url", {
+    data: { url: "https://127.0.0.1/product" },
+  });
+  assert.equal(denied.status(), 422);
+  // Browser fixtures substitute only the storefront, R2 and the model response.
+  await page.route("**/api/ad-studio/import-url", (route) =>
+    route.fulfill({
+      json: {
+        title: "Headphones",
+        brand: "Studio",
+        price: "$29",
+        language: "English",
+        features: "Over-ear",
+        candidateImages: ["https://store.example/a.jpg"],
+        previews: ["data:image/jpeg;base64," + photo.toString("base64")],
+      },
+    }),
+  );
+  await page.route("**/api/ad-studio/import-images", (route) => {
+    const { projectId, images } = route.request().postDataJSON();
+    assert.deepEqual(images, ["https://store.example/a.jpg"]);
+    return route.fulfill({
+      json: {
+        images: [
+          process.env.R2_PUBLIC_URL +
+            "/ad-studio/" +
+            uid +
+            "/" +
+            projectId +
+            "/" +
+            crypto.randomUUID() +
+            ".webp",
+        ],
+      },
+    });
+  });
+  await page.route("https://ad-media.example.test/**", (route) =>
+    route.fulfill({ contentType: "image/jpeg", body: photo }),
+  );
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page
+    .getByLabel("My projects")
+    .locator("option")
+    .nth(1)
+    .waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Product link", exact: true }).click();
+  await page.getByLabel("Product URL").fill("https://store.example/lamp");
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByRole("button", { name: "Photo 1", exact: true }).waitFor();
+  assert.equal(
+    await page.locator("form input[name=title]").inputValue(),
+    "Headphones",
+  );
+  await page.locator("form summary").click();
+  await page.locator("#duration").fill("6");
+  await page.getByLabel("Quality").selectOption("360p");
+  await page.locator("form summary").click();
+  await page.screenshot({ path: screenshots + "/import-1440.png" });
+  const planning = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/plan") ||
+      (r.url().endsWith("/projects") && r.status() >= 400),
+  );
+  await page.getByRole("button", { name: /Plan storyboard/ }).click();
+  assert.equal((await planning).status(), 200);
+  await page
+    .getByText("Generate shot · 25 credits", { exact: true })
+    .waitFor({ timeout: 15000 });
+  const childId = new URL(page.url()).searchParams.get("project");
+  const [created] =
+    await db`select target_duration_seconds,product_profile_json,timeline_config_json from ad_projects where id=${childId}`;
+  assert.equal(created.target_duration_seconds, 6);
+  assert.equal(created.timeline_config_json.voice, "off");
+  assert.equal(created.product_profile_json.templateId, "hero_showcase");
+  console.log(
+    "Link fixture → real project + plan routes → six-second draft with 25-credit trial",
+  );
+  globalThis.fetch = originalFetch;
 }
 main()
   .catch((e) => {
-    console.error(e.name, e.message.slice(0, 450));
+    console.error(e.name, e.message.slice(0, 2400));
     process.exitCode = 1;
   })
   .finally(async () => {

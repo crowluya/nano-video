@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { ending, target, beats } from "./duration";
 
-export const brief = z.object({
+import { templateIds } from "./templates";
+import { calculateImageCredits, IMAGE_MODEL_ID } from "@/config/image";
+export const KEYFRAME_CREDITS = calculateImageCredits(IMAGE_MODEL_ID, "2K");
+export const briefFields = z.object({
   title: z.string().trim().min(1).max(60),
   targetDurationSeconds: target,
   endCardSeconds: ending,
@@ -9,6 +12,8 @@ export const brief = z.object({
   resolution: z.enum(["360p", "720p", "1080p"]),
   language: z.string().trim().min(1).max(30),
   product: z.object({
+    templateId: z.enum(templateIds).optional(),
+    keyframes: z.boolean().optional(),
     images: z.array(z.string().url().max(1024)).min(1).max(6),
     brand: z.string().max(40),
     features: z.string().max(500),
@@ -16,6 +21,10 @@ export const brief = z.object({
     cta: z.string().max(48),
   }),
 });
+export const brief = briefFields.refine(
+  (p) => p.targetDurationSeconds - p.endCardSeconds >= 3,
+  { path: ["endCardSeconds"], message: "Leave at least 3s of footage" },
+);
 export const TTS_SHOT_CREDITS = 2;
 export const VOICE_PRESETS = [
   "off",
@@ -32,15 +41,22 @@ export function defaultVoice(language: string): Voice {
   if (/^(en\b|English|英语)/i.test(language)) return "en_female_warm";
   return "off";
 }
+// Keep language_boost on auto. Use the warm voice when no preset matches.
+export function narrationVoice(language: string) {
+  const preset = defaultVoice(language);
+  return preset === "off" ? "en_female_warm" : preset;
+}
 export const timeline = z.object({
   voice: z.enum(VOICE_PRESETS).default("off"),
   music: z.enum(["pulse", "dawn", "drift", "bloom", "glass", "tide", "off"]),
+  captionPosition: z.enum(["center", "lower"]).optional(),
   captions: z.boolean(),
   safe: z.boolean(),
 });
 export const defaults: z.infer<typeof timeline> = {
   voice: "off",
   music: "dawn",
+  captionPosition: "center",
   captions: true,
   safe: true,
 };
@@ -48,6 +64,9 @@ export const shotInput = z.object({
   shotId: z.string().uuid(),
   durationSeconds: z.number().int().min(3).max(15),
   prompt: z.string().trim().min(1).max(2000),
+  sceneSummary: z.string().max(240).optional(),
+  keyframePrompt: z.string().max(2000).optional(),
+  selectedKeyframeId: z.string().uuid().nullable().optional(),
   subtitleText: z.string().max(80),
   voiceoverText: z.string().max(300).optional(),
   selectedVoiceoverId: z.string().uuid().nullable().optional(),
@@ -72,6 +91,8 @@ export interface AudioAsset extends Asset {
   durationMs: number;
 }
 export interface Shot extends ShotInput {
+  keyframeFingerprint?: string;
+  keyframeVersions?: Asset[];
   voiceoverVersions?: AudioAsset[];
   versions: Asset[];
   stale: boolean;
@@ -96,6 +117,14 @@ export function selectedVoiceover(s: Shot, voice: Voice) {
 export function needsVoiceover(s: Shot, voice: Voice) {
   return !!voiceFingerprint(s, voice) && !selectedVoiceover(s, voice);
 }
+export function framePrompt(s: ShotInput) {
+  return s.keyframePrompt?.trim() || s.prompt.trim();
+}
+export function selectedKeyframe(s: Shot) {
+  return s.keyframeVersions?.find(
+    (a) => a.id === s.selectedKeyframeId && a.fingerprint === framePrompt(s),
+  );
+}
 export function selected(s: Shot) {
   return s.versions.find(
     (a) => a.id === s.selectedAssetId && a.fingerprint === s.fingerprint,
@@ -103,9 +132,21 @@ export function selected(s: Shot) {
 }
 export function editShot(input: ShotInput, prior?: Shot): Shot {
   // Project-level source images, aspect ratio and resolution are immutable.
+  const keyframeVersions = prior?.keyframeVersions ?? [];
+  const keyframePrompt = input.keyframePrompt ?? prior?.keyframePrompt;
+  const keyframeFingerprint = framePrompt({ ...input, keyframePrompt });
+  const frameId =
+    input.selectedKeyframeId === undefined
+      ? prior?.selectedKeyframeId
+      : input.selectedKeyframeId;
+  const frame = keyframeVersions.find((a) => a.id === frameId);
+  if (frameId && !frame) throw new AdError(400, "Unknown keyframe");
+  const selectedKeyframeId =
+    frame?.fingerprint === keyframeFingerprint ? frame.id : null;
   const fingerprint = JSON.stringify([
     input.durationSeconds,
     input.prompt.trim(),
+    ...(selectedKeyframeId ? [selectedKeyframeId] : []),
   ]);
   const versions = prior?.versions ?? [];
   const selectedAssetId =
@@ -126,6 +167,11 @@ export function editShot(input: ShotInput, prior?: Shot): Shot {
     throw new AdError(400, "Unknown voiceover");
   return {
     ...input,
+    sceneSummary: input.sceneSummary ?? prior?.sceneSummary,
+    keyframePrompt,
+    keyframeFingerprint,
+    keyframeVersions,
+    selectedKeyframeId,
     voiceoverText: input.voiceoverText ?? prior?.voiceoverText ?? "",
     voiceoverVersions,
     selectedVoiceoverId,
