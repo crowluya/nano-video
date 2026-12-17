@@ -638,7 +638,7 @@ async function main() {
   );
   assert.match(created.product_profile_json.creative.script, /press play/);
   console.log(
-    "Link fixture → real project + plan routes → six-second draft with 25-credit trial",
+    "Link fixture → real project + plan routes → six-second draft with a 32-credit four-second shot and free end card",
   );
   await page.route("**/api/ad-studio/upload-url", (route) => {
     const { projectId } = route.request().postDataJSON();
