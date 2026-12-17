@@ -1,7 +1,7 @@
 import { generateObject } from "ai";
 import { z } from "zod";
 import type { AdProject } from "@/lib/db/schema";
-import { AdError, narrationVoice, editShot } from "./model";
+import { packagingDirection, AdError, narrationVoice, editShot } from "./model";
 import { plannerModel, claimGuard } from "./planner";
 import { languages } from "./templates";
 
@@ -34,7 +34,7 @@ async function rewrite(p: AdProject, options: Options) {
   const task = local
     ? "Translate only the scene summary, caption, voiceover and CTA. Preserve blank lines and all factual details."
     : options.mode === "hook"
-      ? "Replace the opening with a different angle. Hook attention within the first three seconds."
+      ? "Replace the opening with a different visual hook. Hook attention within the first three seconds."
       : "Change the physical setting of each shot consistently. Keep product identity and purpose.";
   const { object } = await generateObject<z.infer<typeof schema>>({
     model: plannerModel(),
@@ -52,7 +52,9 @@ async function rewrite(p: AdProject, options: Options) {
       " Keep order and shot lengths. Each shot needs sceneSummary (plain language), subtitleText (under 40 characters), voiceoverText in the target language." +
       (local
         ? ""
-        : " Include prompt (English camera motion, silent, no overlays) and keyframePrompt (English still composition)."),
+        : " Include prompt (English camera motion, silent, no overlays) and keyframePrompt (English still composition). " +
+          packagingDirection +
+          (p.timeline.voice === "off" ? " Leave voiceoverText empty." : "")),
     prompt: JSON.stringify({
       target: local ? options.language : p.language,
       scene: options.scene,
@@ -103,7 +105,7 @@ export async function planVariant(
     const shots = p.shots.map((s, i) => {
       if (options.mode === "hook" && i > 0) return s;
       const row = result.shots[i];
-      if (!Object.values(row).every(guard))
+      if (![row.subtitleText, row.voiceoverText].every(guard))
         throw new Error("Unconfirmed claim");
       if (local) {
         const translated = copy.parse(row);
@@ -120,6 +122,7 @@ export async function planVariant(
         };
       }
       const updated = visual.parse(row);
+      if (p.timeline.voice === "off") updated.voiceoverText = "";
       if (updated.prompt === s.prompt) throw new Error("Unchanged scene");
       return editShot({
         ...updated,

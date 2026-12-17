@@ -2,7 +2,13 @@ import { GEMINI_OMNI_MODEL_ID, KIE_VIDEO_MODELS } from "@/config/models";
 import { omniInput } from "@/lib/kie/omni";
 import { getKieClient } from "@/lib/kie/client";
 import { IMAGE_MODEL_ID } from "@/config/image";
-import { framePrompt, selectedKeyframe, type Brief, type Shot } from "../model";
+import {
+  packagingDirection,
+  framePrompt,
+  selectedKeyframe,
+  type Brief,
+  type Shot,
+} from "../model";
 
 export function frameRequest(p: Brief, s: Shot) {
   return {
@@ -38,7 +44,8 @@ export function videoRequest(p: Brief, s: Shot) {
       (frame ? "Use reference 1 as opening composition. " : "") +
       s.prompt +
       (s.beats.length > 1 ? "\nCamera beats: " + s.beats.join(" / ") : "") +
-      " Preserve reference product shape, color and material. No captions, titles or added graphics. Silent footage, no spoken dialogue.",
+      " Preserve reference product shape, color and material. No captions, titles or added graphics. Silent footage, no spoken dialogue. " +
+      packagingDirection,
   });
   return {
     generationType,

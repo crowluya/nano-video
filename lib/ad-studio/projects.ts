@@ -10,7 +10,6 @@ import {
   brief,
   briefFields,
   changes,
-  defaultVoice,
   narrationVoice,
   defaults,
   editShot,
@@ -58,9 +57,7 @@ export async function createProject(userId: string, body: unknown) {
         voice:
           input.product.templateId === "voice_pitch"
             ? narrationVoice(input.language)
-            : creative || input.product.templateId
-              ? "off"
-              : defaultVoice(input.language),
+            : "off",
       },
     })
     .onConflictDoNothing()

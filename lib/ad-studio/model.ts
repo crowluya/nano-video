@@ -56,10 +56,13 @@ export const timeline = z.object({
 export const defaults: z.infer<typeof timeline> = {
   voice: "off",
   music: "dawn",
-  captionPosition: "center",
-  captions: true,
+  captionPosition: "lower",
+  captions: false,
   safe: true,
 };
+export const packagingDirection =
+  "For printed or branded bottles, cans and packaging, keep the original label and logo legible and unchanged. Favor a front-facing slow axial push-in, a moving light sweep or a steady hand presentation. Without a real side view, no 360 orbit, wide side arc or side spin.";
+
 export const shotInput = z.object({
   shotId: z.string().uuid(),
   durationSeconds: z.number().int().min(3).max(15),

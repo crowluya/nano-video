@@ -64,9 +64,13 @@ test("TC-13 explicit Omni references", () => {
   assert.equal(generationType, "REFERENCE_2_VIDEO");
   assert.deepEqual(request.input.image_urls, input.product.images);
   assert.equal(request.input.last_frame_url, undefined);
+  assert.match(request.input.prompt, /slow axial push-in.*no 360 orbit/);
 });
 test("TC-14 single silent visual track with matching captions, card and music", () => {
-  const frames = sequence(project);
+  const frames = sequence({
+    ...project,
+    timeline: { ...defaults, captions: true },
+  });
   assert.deepEqual(
     frames.map((f) => [f.text, f.muted, f.timestamp, f.duration]),
     [
@@ -188,7 +192,7 @@ test("Planner requests structured Gemini text and parses proposed lengths", asyn
           headers: { "content-type": "image/jpeg" },
         });
       const req = JSON.parse(String(init?.body));
-      assert.equal(req.model, "google/gemini-2.5-flash");
+      assert.equal(req.model, "google/gemini-3.6-flash");
       assert.equal(
         req.messages
           .at(-1)
@@ -209,7 +213,8 @@ test("Planner requests structured Gemini text and parses proposed lengths", asyn
               content: JSON.stringify({
                 appearance: "White lamp",
                 shots: ["5", 9].map((durationSeconds) => ({
-                  prompt: "Slide left",
+                  prompt: "Push in by 10%",
+                  voiceoverText: "Unrequested narration",
                   durationSeconds,
                   subtitleText: "Soft light",
                 })),
@@ -222,7 +227,20 @@ test("Planner requests structured Gemini text and parses proposed lengths", asyn
       });
     },
   );
-  const script = await planCommercial(input);
+  const script = await planCommercial({ ...input, timeline: defaults });
+  assert.equal(defaults.voice, "off");
+  assert.equal(defaults.captions, false);
+  assert.equal(defaults.captionPosition, "lower");
+  assert.ok(
+    script.shots.every(
+      (s) => s.voiceoverText === "" && s.prompt === "Push in by 10%",
+    ),
+  );
+  const spoken = await planCommercial({
+    ...input,
+    timeline: { voice: "en_female_warm" },
+  });
+  assert.equal(spoken.shots[0].voiceoverText, "Unrequested narration");
   assert.ok(planned);
   assert.deepEqual(
     script.shots.map((s) => s.durationSeconds),

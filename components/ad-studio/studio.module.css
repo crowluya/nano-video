@@ -277,7 +277,8 @@
   align-self: start;
   background: #f4f8fa;
 }
-.tools video {
+.tools > video {
+  object-fit: contain;
   max-height: 440px;
 }
 .page [role="alert"] {

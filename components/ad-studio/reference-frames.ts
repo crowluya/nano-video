@@ -68,12 +68,11 @@ export async function sampleReference(source: File | string) {
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas unavailable");
     const result = [];
-    for (const fraction of [0, 0.04, 0.15, 0.3, 0.5, 0.7, 0.87, 0.97]) {
+    for (const fraction of [0.02, 0.04, 0.15, 0.3, 0.5, 0.7, 0.87, 0.97]) {
       const at = Math.round(duration * fraction * 1000) / 1000;
-      if (at)
-        await waitForMedia(video, "seeked", signal, () => {
-          video.currentTime = at;
-        });
+      await waitForMedia(video, "seeked", signal, () => {
+        video.currentTime = at;
+      });
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const frame = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(

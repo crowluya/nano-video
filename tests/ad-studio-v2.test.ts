@@ -353,6 +353,7 @@ test("V2 FFmpeg 6s portrait capsule stays inside safe bounds in both positions",
   const p = fixture();
   p.shots = [p.shots[0]];
   p.shots[0].durationSeconds = 6;
+  p.timeline.captions = true;
   for (const position of ["center", "lower"] as const) {
     p.timeline.captionPosition = position;
     let checked = false;
