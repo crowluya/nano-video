@@ -8,6 +8,9 @@ export function validImage(value: string, userId: string) {
     return true;
   const base = process.env.R2_PUBLIC_URL?.replace(/\/$/, "");
   if (!base?.startsWith("https://")) return false;
+  const adPrefix = base + "/ad-studio/" + userId + "/";
+  if (value.startsWith(adPrefix))
+    return /^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(png|jpeg|webp)$/.test(value.slice(adPrefix.length));
   const prefix = base + "/video-inputs/" + userId + "/";
   return (
     value.startsWith(prefix) &&

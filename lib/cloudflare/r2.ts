@@ -40,7 +40,7 @@ export const serverUploadFile = async ({
       ContentType: contentType,
     }));
 
-    const url = `${process.env.R2_PUBLIC_URL}/${finalKey}`;
+    const url = `${process.env.R2_PUBLIC_URL.replace(/\/$/, "")}/${finalKey}`;
 
     return { url, key: finalKey };
   } catch (error) {

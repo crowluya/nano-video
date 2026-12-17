@@ -1,3 +1,4 @@
+import { Link } from "@/i18n/routing";
 import NanoBananaVideoPage from "@/components/nanabananvideo";
 import { faqCredits, homepageSchemas } from "@/lib/seo/homepage";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -27,6 +28,9 @@ export default async function Home() {
         />
       ))}
       <NanoBananaVideoPage />
+      <Link className="block py-5 text-center font-medium underline underline-offset-4" href="/ai-commercial-generator">
+        {locale === "zh" ? "用商品照片制作 6～120 秒广告" : "AI Commercial Generator · Create a 6–120 second product ad"}
+      </Link>
     </>
   );
 }

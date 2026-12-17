@@ -28,10 +28,11 @@ test("sitemap, canonical, hreflang and fallback indexing", async () => {
   assert.ok(!rules.disallow.includes("/_next/"));
   assert.ok(rules.disallow.includes("/api/"));
   const urls = (await sitemap()).map((entry) => entry.url);
-  assert.equal(urls.length, 78);
+  assert.equal(urls.length, 80);
   assert.ok(urls.every((url) => !url.includes("/nanabananvideo")));
   const { homepageSchemas } = await import("../lib/seo/homepage");
-  assert.equal(editorialPaths.length, 9);
+  assert.equal(editorialPaths.length, 10);
+  assert.ok(editorialPaths.includes("/ai-commercial-generator"));
   for (const locale of LOCALES) {
     const root = host + (locale === "en" ? "" : "/" + locale);
     for (const path of [
