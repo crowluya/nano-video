@@ -4,13 +4,16 @@ import { activityLogs } from "@/lib/db/schema";
 import { getRateLimiter } from "@/lib/upstash";
 import { AdError } from "./model";
 
+const limits = {
+  "ad-uploads": 30,
+  "ad-import": 10,
+  "ad-creative": 6,
+  "ad-variant": 3,
+};
+
 // Installations without Redis still have an authenticated cross-worker limit.
-export async function limitStudio(
-  userId: string,
-  action: "ad-import" | "ad-variant" | "ad-creative",
-) {
-  const maxRequests =
-    action === "ad-import" ? 10 : action === "ad-creative" ? 6 : 3;
+export async function limitStudio(userId: string, action: keyof typeof limits) {
+  const maxRequests = limits[action];
   const limiter = getRateLimiter({
     prefix: action,
     maxRequests,

@@ -1,25 +1,22 @@
 import { z } from "zod";
-import { calculateVideoCredits } from "@/config/credits";
-import { GEMINI_OMNI_MODEL_ID, OMNI_FRAME_MAX_SECONDS } from "@/config/models";
+import { OMNI_FRAME_MAX_SECONDS } from "@/config/models";
 
 export const target = z.number().int().min(6).max(120);
 export const ending = z.number().int().min(0).max(4);
-export type Resolution = "360p" | "720p" | "1080p";
+export const studioRates = { "360p": 8, "720p": 15, "1080p": 22 } as const;
+export type Resolution = keyof typeof studioRates;
 export function estimateAdCredits(seconds: number[], resolution: Resolution) {
-  return seconds.reduce(
-    (n, d) =>
-      n + calculateVideoCredits(GEMINI_OMNI_MODEL_ID, resolution, String(d)),
-    0,
-  );
+  const rate = studioRates[resolution];
+  if (!rate || seconds.some((d) => !Number.isInteger(d) || d < 3 || d > 15))
+    throw new Error("Invalid Studio video configuration");
+  return seconds.reduce((sum, d) => sum + d, 0) * rate;
 }
 
-// Keep the model's proposed pacing where feasible. For invalid plans, find
-// the least expensive legal allocation, then prefer even, balanced shots.
+// Keep valid model pacing. Otherwise prefer even, balanced shots.
 export function splitDuration(
   total: number,
   end = 0,
   frames = false,
-  resolution: Resolution = "720p",
   proposed: number[] = [],
 ) {
   const length = target.parse(total) - ending.parse(end);
@@ -38,19 +35,12 @@ export function splitDuration(
       : Math.ceil(length / Math.min(max, 9));
   const best = new Map<number, { score: number; path: number[] }>();
   best.set(0, { score: 0, path: [] });
-  const cost = Array.from({ length: max + 1 }, (_, d) =>
-    d < 3 ? 0 : estimateAdCredits([d], resolution),
-  );
   for (let i = 0; i < count; i++) {
     const prior = Array.from(best);
     best.clear();
     for (const [t, entry] of prior)
       for (let d = 3; d <= max && d + t <= length; d++) {
-        const score =
-          entry.score +
-          cost[d] * 1e6 +
-          (d % 2) * 10000 +
-          (d - length / count) ** 2;
+        const score = entry.score + (d % 2) * 10000 + (d - length / count) ** 2;
         if (score < (best.get(t + d)?.score ?? Infinity))
           best.set(t + d, { score, path: [...entry.path, d] });
       }
@@ -70,14 +60,12 @@ export function beats(seconds: number) {
   );
 }
 
-// Keep the first 360p test within the welcome balance. Five seconds cannot
-// be split into two legal shots, so show the full cost for that case.
+// Four or five seconds of footage cannot be split into two legal shots.
 export function trialPacing(parts: number[], resolution: Resolution) {
-  if (resolution !== "360p" || parts[0] <= 4) return parts;
+  if (resolution !== "360p" || parts[0] === 3) return parts;
   const total = parts.reduce((sum, n) => sum + n, 0);
-  if (total === 5) return parts;
-  const first = total === 6 ? 3 : 4;
-  const tail = total - first;
-  if (tail < 6) return [first, tail];
-  return [first, ...splitDuration(tail, 0, false, resolution, parts.slice(1))];
+  if (total < 6) return parts;
+  const tail = total - 3;
+  if (tail < 6) return [3, tail];
+  return [3, ...splitDuration(tail, 0, false, parts.slice(1))];
 }

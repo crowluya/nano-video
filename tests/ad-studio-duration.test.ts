@@ -37,20 +37,28 @@ test("TC-03 invalid seconds", () => {
     assert.equal(target.safeParse(d).success, false);
   }
 });
-test("TC-04 existing price and welcome grant", () => {
+test("TC-04 Studio rates are independent of shot count and homepage pricing", () => {
   assert.equal(WELCOME_BONUS_CREDITS, 25);
-  for (const r of ["360p", "720p", "1080p"] as const)
+  const rates = { "360p": 8, "720p": 15, "1080p": 22 };
+  for (const r of ["360p", "720p", "1080p"] as const) {
     for (let t = 6; t <= 120; t++) {
-      const parts = splitDuration(t, 0, false, r);
+      const parts = splitDuration(t);
+      assert.equal(estimateAdCredits(parts, r), t * rates[r]);
       assert.equal(
-        estimateAdCredits(parts, r),
-        parts.reduce(
-          (a, d) =>
-            a + calculateVideoCredits(GEMINI_OMNI_MODEL_ID, r, String(d)),
-          0,
-        ),
+        parts.reduce((sum, d) => sum + estimateAdCredits([d], r), 0),
+        t * rates[r],
       );
     }
+    for (const parts of [[10], [5, 5], [3, 3, 4]])
+      assert.equal(estimateAdCredits(parts, r), 10 * rates[r]);
+    for (const d of [2, 3.5, 16, NaN])
+      assert.throws(() => estimateAdCredits([d], r));
+  }
+  assert.equal(estimateAdCredits(splitDuration(15, 2), "720p"), 195);
+  assert.equal(estimateAdCredits([15], "720p"), 225);
+  assert.equal(calculateVideoCredits(GEMINI_OMNI_MODEL_ID, "360p", "4"), 25);
+  assert.equal(calculateVideoCredits(GEMINI_OMNI_MODEL_ID, "720p", "5"), 63);
+  assert.equal(calculateVideoCredits(GEMINI_OMNI_MODEL_ID, "1080p", "4"), 70);
 });
 test("TC-05 captions and price do not invalidate footage", () => {
   const input = {

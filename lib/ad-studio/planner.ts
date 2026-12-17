@@ -72,7 +72,6 @@ export function normalizePlan(p: Brief, raw: z.input<typeof output>) {
     p.targetDurationSeconds,
     p.endCardSeconds,
     false,
-    p.resolution,
     plan.shots.map((s) => s.durationSeconds),
   );
   const seconds = p.product.templateId
@@ -121,12 +120,7 @@ export async function planCommercial(
   const silent = p.timeline.voice === "off";
   const length = p.targetDurationSeconds - p.endCardSeconds;
   const suggested = trialPacing(
-    splitDuration(
-      p.targetDurationSeconds,
-      p.endCardSeconds,
-      false,
-      p.resolution,
-    ),
+    splitDuration(p.targetDurationSeconds, p.endCardSeconds),
     p.resolution,
   );
   const { object } = await generateObject({
@@ -172,7 +166,7 @@ export async function planCommercial(
               structure: script
                 ? "Follow the approved script in order. Preserve the message. Never invent claims or add narration to a silent script."
                 : templates[p.product.templateId ?? "hero_showcase"].direction,
-              task: `Describe the intent of each shot in ${p.language} as sceneSummary. Give a short English still-image keyframePrompt. If no features are given use only visible attributes. ${p.resolution === "360p" ? "Follow the suggested lengths exactly." : ""} Pick the shot count and integer lengths to total exactly ${length} seconds for Gemini Omni 1.2 Flash. Each clip is 3 to 15 seconds. Prefer even lengths like ${suggested.join(",")}. Start with a hook, show detail then finish on product. Include camera transitions for longer shots. Write visual prompts in English. Use subtitleText only for an optional short selling point in ${p.language}, never a transcript.`,
+              task: `Describe the intent of each shot in ${p.language} as sceneSummary. Give a short English still-image keyframePrompt. If no features are given use only visible attributes. ${p.resolution === "360p" ? `Use exactly ${suggested.length} shots with these lengths in seconds, in order: ${suggested.join(",")}.` : `Pick the shot count and integer lengths to total exactly ${length} seconds. Prefer even lengths like ${suggested.join(",")}.`} Each Gemini Omni 1.2 Flash clip is 3 to 15 seconds. Start with a hook, show detail then finish on product. Include camera transitions for longer shots. Write visual prompts in English. Use subtitleText only for an optional short selling point in ${p.language}, never a transcript.`,
               narration: silent
                 ? "Use visual action and music beats only. Leave voiceoverText empty in every shot."
                 : script

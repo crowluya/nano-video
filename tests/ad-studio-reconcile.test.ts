@@ -43,7 +43,7 @@ test(
     await db.insert(usage).values({
       userId: uid,
       subscriptionCreditsBalance: 11,
-      oneTimeCreditsBalance: 39,
+      oneTimeCreditsBalance: 53,
     });
     const [p] = await db
       .insert(adProjects)
@@ -88,9 +88,10 @@ test(
       );
       id = responses[0].ids[0];
       assert.equal((await jobs()).length, 1);
+      assert.equal((await jobs())[0].creditsCharged, 32);
       assert.deepEqual(
         (await logs()).map((l) => l.amount),
-        [-25],
+        [-32],
       );
       await Promise.all(responses.map(() => advance(id, provider)));
       assert.equal(calls, 1);
@@ -101,11 +102,11 @@ test(
       const [b] = await db.select().from(usage).where(eq(usage.userId, uid));
       assert.deepEqual(
         [b.subscriptionCreditsBalance, b.oneTimeCreditsBalance],
-        [11, 39],
+        [11, 53],
       );
       assert.deepEqual(
         (await logs()).map((l) => l.amount).sort((a, b) => a - b),
-        [-25, 25],
+        [-32, 32],
       );
     });
     await t.test("TC-07 permanent key after terminal state", async () => {
@@ -122,7 +123,7 @@ test(
       assert.equal(result.insufficient.length, 3);
       assert.equal(
         (await logs()).reduce((a, b) => a + b.amount, 0),
-        -50,
+        -64,
       );
       id = result.ids[0];
       await reconcile(provider, p.id);
@@ -209,14 +210,15 @@ test(
     await t.test("TC-12 cron auth and settle", async () => {
       process.env.CRON_SECRET = crypto.randomUUID();
       assert.deepEqual(await health().json(), { ok: true, status: "healthy" });
-      const run = (token: string) =>
-        cron(
-          new Request("http://localhost", {
-            method: "POST",
-            headers: { authorization: token },
-          }),
-          provider,
-        );
+      const { GET } = await import("../app/api/cron/reconcile-ads/route");
+      const run = (token: string, method = "POST") => {
+        const request = new Request("http://localhost", {
+          method,
+          headers: { authorization: token },
+        });
+        return method === "GET" ? GET(request) : cron(request, provider);
+      };
+      assert.equal((await run("Bearer bad", "GET")).status, 401);
       for (const token of ["", "Bearer bad"])
         assert.equal((await run(token)).status, 401);
       fail = false;
@@ -227,6 +229,10 @@ test(
       assert.equal(
         (await jobs()).filter((j) => j.status === "succeeded").length,
         2,
+      );
+      assert.deepEqual(
+        await (await run("Bearer " + process.env.CRON_SECRET, "GET")).json(),
+        { ok: true, checked: 0 },
       );
     });
     await t.test("TC-09 stale failure cannot undo success", async () => {
@@ -474,7 +480,7 @@ test(
       async () => {
         await db
           .update(usage)
-          .set({ oneTimeCreditsBalance: 125 })
+          .set({ oneTimeCreditsBalance: 160 })
           .where(eq(usage.userId, uid));
         const p2 = (
           await db
@@ -778,6 +784,68 @@ test(
           .set({ targetDurationSeconds: 6, endCardSeconds: 3 })
           .where(eq(adProjects.id, ad.id));
         assert.equal((await read()).targetDurationSeconds, 6);
+      },
+    );
+    await t.test(
+      "Welcome trial, paid redo and 720p batch match the displayed prices",
+      async () => {
+        for (const [resolution, seconds, available, expected] of [
+          ["360p", [3, 7], 25, 24],
+          ["720p", [3, 5, 5], 195, 195],
+        ] as const) {
+          const trial = resolution === "360p";
+          const [project] = await db
+            .insert(adProjects)
+            .values({
+              ...p,
+              id: crypto.randomUUID(),
+              userId: other,
+              resolution,
+              endCardSeconds: 2,
+              targetDurationSeconds: trial ? 12 : 15,
+              shots: seconds.map((durationSeconds, i) =>
+                editShot({ ...shots[i], durationSeconds }),
+              ),
+            })
+            .returning();
+          await db
+            .update(usage)
+            .set({
+              subscriptionCreditsBalance: 0,
+              oneTimeCreditsBalance: available,
+            })
+            .where(eq(usage.userId, other));
+          const result = await enqueue(other, project.id, "batch", "price", 0);
+          assert.equal(result.ids.length, trial ? 1 : 3);
+          assert.equal(result.insufficient.length, trial ? 1 : 0);
+          assert.deepEqual(await balance(), [0, available - expected]);
+          for (const id of result.ids) {
+            await advance(id, tts, false);
+            await advance(id, tts, false);
+          }
+          assert.deepEqual(await balance(), [0, available]);
+          if (trial) {
+            const [redo] = await db
+              .insert(adProjects)
+              .values({
+                ...ad,
+                id: crypto.randomUUID(),
+                resolution,
+                timeline: defaults,
+              })
+              .returning();
+            const insufficient = await enqueue(other, redo.id, shot, "redo", 0);
+            assert.equal(insufficient.ids.length, 0);
+            assert.deepEqual(await balance(), [0, 25]);
+            await db
+              .update(usage)
+              .set({ oneTimeCreditsBalance: 32 })
+              .where(eq(usage.userId, other));
+            const paid = await enqueue(other, redo.id, shot, "paid-redo", 0);
+            assert.equal(paid.ids.length, 1);
+            assert.deepEqual(await balance(), [0, 0]);
+          }
+        }
       },
     );
   },

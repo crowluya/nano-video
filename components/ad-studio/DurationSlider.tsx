@@ -1,5 +1,6 @@
 import {
   splitDuration,
+  studioRates,
   trialPacing,
   estimateAdCredits,
   type Resolution,
@@ -25,7 +26,7 @@ export function DurationSlider({
     seconds - end >= 3 &&
     seconds <= 120;
   const parts = valid
-    ? trialPacing(splitDuration(seconds, end, false, resolution), resolution)
+    ? trialPacing(splitDuration(seconds, end), resolution)
     : [];
   return (
     <>
@@ -81,9 +82,9 @@ export function DurationSlider({
         {valid ? (
           <>
             <span>
-              {t("Video estimate", "视频预估")} · {parts.length}{" "}
-              {t(parts.length === 1 ? "shot" : "shots", "镜")} + {end}s{" "}
-              {t("end card", "片尾")}
+              {seconds - end}s × {studioRates[resolution]}{" "}
+              {t("credits/s", "积分/秒")}
+              {end > 0 && ` · ${end}s ${t("free end card", "免费片尾")}`}
             </span>
             <strong>
               {estimateAdCredits(parts, resolution)} {t("credits", "积分")}

@@ -102,21 +102,22 @@ test("V2 duration, presets and 360p trial pricing", () => {
   );
   for (let total = 6; total <= 120; total++)
     for (let end = 0; end <= Math.min(total - 3, 4); end++) {
-      const parts = trialPacing(
-        splitDuration(total, end, false, "360p"),
-        "360p",
-      );
+      const parts = trialPacing(splitDuration(total, end), "360p");
       assert.ok(parts.every((n) => n >= 3 && n <= 15));
       assert.equal(
         parts.reduce((a, b) => a + b, end),
         total,
       );
-      if (total - end !== 5)
-        assert.ok(estimateAdCredits([parts[0]], "360p") <= 25);
+      const footage = total - end;
+      assert.equal(parts[0], footage < 6 ? footage : 3);
+      assert.equal(
+        estimateAdCredits([parts[0]], "360p"),
+        footage < 6 ? footage * 8 : 24,
+      );
     }
   assert.deepEqual(
-    [3, 4].map((n) => estimateAdCredits([n], "360p")),
-    [19, 25],
+    [3, 4, 5].map((n) => estimateAdCredits([n], "360p")),
+    [24, 32, 40],
   );
 });
 test("V2 rejects invented offers across all five planner fields", () => {

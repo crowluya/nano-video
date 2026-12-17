@@ -1,7 +1,8 @@
 import { Link } from "@/i18n/routing";
 import { siteConfig } from "@/config/site";
 import { getLocalizedInternalLinks } from "@/lib/seo/internal-links-localized";
-import { splitDuration } from "@/lib/ad-studio/duration";
+import { KEYFRAME_CREDITS, TTS_SHOT_CREDITS } from "@/lib/ad-studio/model";
+import { splitDuration, studioRates } from "@/lib/ad-studio/duration";
 import { sample, pricing } from "./shared";
 import css from "./studio.module.css";
 
@@ -14,6 +15,9 @@ export function CommercialLandingSections({
 }) {
   const zh = locale === "zh";
   const t = (en: string, cn: string) => (zh ? cn : en);
+  const rates = Object.entries(studioRates)
+    .map(([r, rate]) => `${r} ${rate}`)
+    .join(zh ? "、" : ", ");
   const url = siteConfig.url + (zh ? "/zh" : "") + "/ai-commercial-generator";
   const gallery = [
     ["realistic-2", t("Coffee · Follow the pour", "咖啡 · 跟拍拉花")],
@@ -49,7 +53,7 @@ export function CommercialLandingSections({
         ],
         [
           "什么时候扣积分？",
-          "生成分镜和浏览器预览不扣积分。每次生成或重做视频按分辨率和秒数逐镜向上取整扣费。",
+          `生成或重做视频只按本次生成的动态画面时长计费，每秒积分为 ${rates}。关键帧每张 ${KEYFRAME_CREDITS} 积分，AI 配音每镜 ${TTS_SHOT_CREDITS} 积分。创意、脚本、分镜、预览、配乐、字幕、静态片尾和导出免费。`,
         ],
         [
           "生成失败怎么办？",
@@ -83,7 +87,7 @@ export function CommercialLandingSections({
         ],
         [
           "When do I spend credits?",
-          "Planning and browser previews cost zero credits. Each generated or repeated shot is charged by resolution and duration, rounded up individually.",
+          `Pay only for the footage you generate or redo. Rates in credits per second are ${rates}. Optional keyframes cost ${KEYFRAME_CREDITS} credits per image and AI voiceover costs ${TTS_SHOT_CREDITS} per shot. Ideas, scripts, storyboards, previews, music, captions, static end cards and exports are free.`,
         ],
         [
           "What if a shot fails?",

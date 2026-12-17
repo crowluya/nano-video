@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
-import { estimateAdCredits } from "@/lib/ad-studio/duration";
+import { estimateAdCredits, studioRates } from "@/lib/ad-studio/duration";
 import {
   selected,
   overlongVoice,
@@ -337,6 +337,13 @@ export function Editor({
               </div>
             ) : (
               <>
+                <small>
+                  {p.resolution} · {studioRates[p.resolution]}{" "}
+                  {t(
+                    "credits/s of generated footage",
+                    "积分/秒，仅计生成的动态画面",
+                  )}
+                </small>
                 {p.shots.map((s, i) => {
                   const start = p.shots
                     .slice(0, i)

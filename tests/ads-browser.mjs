@@ -117,6 +117,20 @@ async function main() {
     );
     await page.locator("#duration").blur();
     await page.waitForTimeout(1600);
+    await page.locator("#duration").fill("15");
+    const quality = page.getByLabel("Quality");
+    for (const [resolution, credits] of [
+      ["720p", 195],
+      ["1080p", 286],
+      ["360p", 104],
+    ]) {
+      await quality.selectOption(resolution);
+      await page.getByText(credits + " credits", { exact: true }).waitFor();
+    }
+    await page.getByText("First shot · 3s · 24 credits").waitFor();
+    await page.locator("#duration").fill("7");
+    await page.getByText("First shot · 5s · 40 credits").waitFor();
+    await quality.selectOption("720p");
     await page.locator("#duration").fill("12");
     await settings.click();
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -229,6 +243,11 @@ async function main() {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: screenshots + "/commercial-editor.png" });
   await navigate("Shoot");
+  assert.equal(
+    await page.getByText("Generate shot · 64 credits", { exact: true }).count(),
+    2,
+  );
+  await page.getByText("Generate missing shots · 128 credits").waitFor();
   const voice = page.getByRole("combobox", { name: "Voice", exact: true });
   assert.equal(await voice.count(), 0);
   for (const width of [1440, 390]) {
@@ -605,7 +624,7 @@ async function main() {
   await page.getByRole("button", { name: /Plan storyboard/ }).click();
   assert.equal((await planning).status(), 200);
   await page
-    .getByText("Generate shot · 25 credits", { exact: true })
+    .getByText("Generate shot · 32 credits", { exact: true })
     .waitFor({ timeout: 15000 });
   const childId = new URL(page.url()).searchParams.get("project");
   const [created] =

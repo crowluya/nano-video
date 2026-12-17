@@ -12,7 +12,6 @@ import { getSession } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { adJobs as jobs } from "@/lib/db/schema";
 import { createPresignedUploadUrl } from "@/lib/cloudflare/r2";
-import { getRateLimiter } from "@/lib/upstash";
 import {
   MAX_VIDEO_IMAGE_BYTES,
   VIDEO_IMAGE_TYPES,
@@ -29,11 +28,6 @@ import {
   modify,
 } from "@/lib/ad-studio/projects";
 
-const limit = getRateLimiter({
-  prefix: "ad-uploads",
-  maxRequests: 30,
-  window: "1 m",
-});
 const uuid = z.string().uuid();
 const upload = z.object({
   projectId: uuid,
@@ -76,8 +70,7 @@ async function handle(req: Request, path: string[]) {
   }
   if (resource === "upload-url" && post && path.length === 1) {
     const { projectId, contentType, size } = upload.parse(await body());
-    if (limit && !(await limit.limit(uid)).success)
-      throw new AdError(429, "Upload limit reached");
+    await limitStudio(uid, "ad-uploads");
     requireStorage();
     const key = `ad-studio/${uid}/${projectId}/${crypto.randomUUID()}.${contentType.split("/")[1]}`;
     return createPresignedUploadUrl({
