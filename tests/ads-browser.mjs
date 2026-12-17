@@ -763,7 +763,11 @@ async function main() {
     .fill("https://store.example/advert.webm");
   const linked = await request("analyze", /Find ad ideas/);
   assert.equal(linked.product.creative.frames.length, 8);
-  assert.equal(linked.product.creative.frames[0].at, 0);
+  // The 2s fixture starts sampling at 2% to avoid the initial unloaded frame.
+  assert.deepEqual(
+    linked.product.creative.frames.map((frame) => frame.at),
+    [0.04, 0.08, 0.3, 0.6, 1, 1.4, 1.74, 1.94],
+  );
   assert.ok(linked.product.creative.frames.at(-1).at > 1.8);
   console.log("HTTPS direct video sampled in the browser");
   globalThis.fetch = originalFetch;
